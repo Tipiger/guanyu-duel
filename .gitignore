@@ -1,0 +1,25 @@
+# 公开仓库仅跟踪游戏运行文件和 Pages 站点。采集记录、原始素材与测试输出留在本地。
+/*
+!/.gitignore
+!/README.md
+!/二爷换大盏.html
+!/docs/
+/docs/*
+!/docs/index.html
+!/docs/.nojekyll
+!/scripts/
+/scripts/*
+!/scripts/build.py
+!/酒局/
+/酒局/*
+!/酒局/席间.css
+!/酒局/牌库.js
+!/酒局/engine.js
+!/酒局/残局.js
+!/酒局/声音.js
+!/酒局/过场配置.js
+!/酒局/过场.js
+!/酒局/剪影.js
+!/酒局/杯具.js
+!/酒局/动作.js
+!/酒局/席间.js
