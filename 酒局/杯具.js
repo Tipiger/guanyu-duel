@@ -27,7 +27,6 @@ function banquetArt(){
   plum:'<path d="M49 58Q61 17 80 14Q60 18 40 38" fill="none" stroke="#6f5327" stroke-width="5"/><path d="M60 23Q15 32 12 8Q39 5 60 23Z" fill="#388657"/><circle cx="30" cy="49" r="22" fill="#bfcf5a"/><circle cx="67" cy="54" r="21" fill="#8ab040"/><circle cx="45" cy="68" r="20" fill="#d3d364"/><path d="M17 45Q18 38 25 36M36 62Q39 56 43 57M62 45L68 41" fill="none" stroke="#fff4bd" stroke-width="4"/>',
   arrow:'<path d="M9 44H68L65 36 94 48 65 60 68 52H9Z" fill="#e7d9b9"/><path d="M3 33H21L33 46H14ZM3 63H21L33 50H14Z" fill="#b24229"/>',
   fire:'<path d="M21 82Q0 64 21 31L31 46Q50 31 39 3Q67 16 65 45L79 29Q101 65 74 84Q52 100 21 82Z" fill="#e94b18" stroke="#ffc564"/><path d="M29 75Q25 67 36 52L44 65 53 37Q76 62 68 74Q54 95 29 75Z" fill="#ffd65c" stroke="#fee18c"/>',
-  bowl:'<ellipse cx="48" cy="74" rx="25" ry="6" fill="#a26a37"/><path d="M7 36Q12 70 48 72Q83 70 89 36Z" fill="#dfab66"/><ellipse cx="48" cy="36" rx="41" ry="16" fill="#fff1ca"/><ellipse cx="48" cy="37" rx="35" ry="12" fill="#f1b749" stroke="#b57d47"/><path d="M16 54Q43 71 81 54" fill="none" stroke="#64331d" stroke-width="4"/>',
   brush:'<path d="M19 69Q14 82 3 91Q37 90 42 71L33 61Z" fill="#17221c"/><path d="M24 64L79 6Q91 1 90 17L38 74Z" fill="#b46d34"/><path d="M29 57L42 68 47 62 34 51Z" fill="#efd18b"/>',
   fan:'<path d="M47 86L2 36Q8 12 44 10Q80 11 94 35L51 86Z" fill="#e6cb8c"/><path d="M49 84L15 24M49 84L32 16M49 84L48 12M49 84L68 16M49 84L84 27" fill="none" stroke="#bd8b58" stroke-width="2"/><path d="M47 86L2 36M51 86L94 35" stroke="#684025" stroke-width="6"/><circle cx="49" cy="85" r="5" fill="#e2953d"/>',
   scale:'<path d="M46 80V19H50V80M23 84H73M9 25H87" fill="none" stroke="#efc686" stroke-width="6"/><path d="M17 25L2 57H31ZM79 25L64 57H94Z" fill="none" stroke="#f5d597"/><path d="M2 57H31Q17 77 2 57ZM64 57H94Q79 77 64 57Z" fill="#cd944a"/><circle cx="48" cy="22" r="8" fill="#ac3226"/>',
@@ -39,6 +38,7 @@ function banquetArt(){
  const tool={table:'desk',cover:'rice',fork:'fork',flag:'flag',letter:'scroll',sour:'plum',sword:'sword',median:'sword',bare:'sword',pain:'sword',seal:'sword',middle:'arrow',listen:'sword',doctor:'plum',edit:'brush',paper:'scroll',oath:'brush',book:'fire',fire:'fire',water:'fire',mild:'scale',half:'horse',wind:'fan',swap:'fan',eat:'bowl',love:'bowl',wine:'bowl',zhao:'bowl',big:'bowl',deer:'stove',honey:'bowl',spring:'scroll',guess:'flag',joke:'bowl',back:'scroll',bird:'fan',far:'flag',create:'brush',shark:'fan',heart:'bowl',duck:'plum',marry:'scale',calm:'fan',assist:'scroll'};
  function prop(op,cls=''){
    const which=tool[op]||op;
+   if(which==='bowl')return '<svg class="prop '+cls+'" aria-hidden="true" viewBox="0 0 132 101">'+vessels.paint()+'</svg>';
    return '<svg class="prop '+cls+'" aria-hidden="true" viewBox="0 0 96 96" fill-rule="evenodd" stroke="#4b2b19" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">'+(shapes[which]||shapes.seal)+'</svg>';
  }
  function print(x,cls=''){

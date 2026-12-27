@@ -189,7 +189,7 @@ body[data-result="win"] .report{background:linear-gradient(115deg,#1e463c,#304c3
 .increment{font:bold 31px/1.1 Georgia,serif;color:#ffba70;text-shadow:0 2px 1px #45200e,0 0 6px #230800,1px 0 #291005,-1px 0 #291005}
 .increment.good{color:#94f2c9}
 .spark,.drop{width:4px;height:13px;border-radius:70% 30% 55% 45%;background:#f6c986;box-shadow:0 0 7px #f8c274}
-.drop{height:10px;width:6px;background:#fee7a4;border-radius:65% 12% 78% 40%}
+.drop{height:10px;width:6px;background:linear-gradient(135deg,#ff997a,#bc1d35 50%,#730d21);box-shadow:0 0 6px #f04940;border-radius:65% 12% 78% 40%}
 .slash{height:5px;width:146px;background:linear-gradient(90deg,transparent,#fff 25% 75%,transparent);box-shadow:0 0 8px #ffe5a5;border-radius:100%}
 #still{position:absolute;inset:0 -5px;min-height:115px;z-index:5;display:flex;align-items:center;overflow:hidden;justify-content:center;background:radial-gradient(ellipse at 26% 50%,#354538,#102e29 70%);pointer-events:none;isolation:isolate}
 .silk,.rays{position:absolute;inset:6% 0;z-index:-2;background:linear-gradient(103deg,#572416,#bd4820 40%,#89351f 60%,#512318);clip-path:polygon(0 11%,33% 7%,10% 6%,60% 5%,98% 0,90% 10%,100% 10%,98% 33%,100% 55%,96% 77%,100% 94%,58% 91%,75% 98%,0 94%,6% 87%,0 77%,1% 53%,0 35%,8% 20%,0 21%)}
@@ -690,7 +690,9 @@ body.special-mode main{--hero:clamp(78px,13.5svh,140px);--gap:clamp(4px,.76svh,9
 .vessel{bottom:5%;left:50%;transform:translateX(-50%);transform-origin:50% 78%}
 .bowl .lid{z-index:2;width:100%;inset:0;transform-origin:50% 100%;filter:drop-shadow(0 4px 1px #190e0660)}
 .vessel svg,.bowl .lid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
-.cup .vessel .value,.mini .vessel .value{font-size:clamp(17px,30cqw,39px);transform:translateY(-33%);line-height:1}
+.cup .vessel .value,.mini .vessel .value{position:absolute;top:37%;transform:translateY(-50%);font-size:clamp(16px,29cqw,39px);line-height:1;color:#fff5d5;text-shadow:0 1px 2px #36051a,0 0 3px #450312}
+.vessel.strong .value{color:#fff8b0}
+.cup .vessel.strong svg{filter:drop-shadow(0 0 4px #ffac3391)}
 .cup .lid .value.secret{font-size:clamp(19px,29cqw,39px);transform:translateY(17%);color:#ffdf9d}
 .cup .bowl .sticker,.bowl .prop.planted{z-index:4}
 .cup .bowl .sticker{top:-2%}
@@ -895,15 +897,8 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 #portrait.silver :is([fill="#111c1b"],[fill="#0e1918"],[fill="#151c18"],[fill="#131c18"],[fill="#111614"],[fill="#131b19"]){fill:#fff9e9;stroke:#4a4640}
 #portrait.silver #sun stop:first-child{stop-color:#e7f4ec}
 #portrait.silver #sun stop:last-child{stop-color:#628b9b}
-[data-campaign="endless"] main{
- background:radial-gradient(ellipse 88% 42% at 26% 18%,#4b777b73,transparent),
- radial-gradient(ellipse 86% 37% at 55% 59%,#27545386,transparent),
- linear-gradient(159deg,#12333c,#10292c 57%,#0d2026)
-}
 .round:has(small){padding:2px 8px;line-height:1.17}
 .round small{display:block;font:600 11px/1.35 -apple-system,"PingFang SC",sans-serif;color:#e9c384}
-[data-campaign="endless"] .round{background:#143f50;border:1px solid #95c1ca85;color:#eff8ef}
-[data-campaign="endless"] .round small{color:#afd9df}
 .scoreRank{align-self:center;min-height:var(--row);font:500 13px/1.2 -apple-system,"PingFang SC",sans-serif;padding:0 7px;white-space:nowrap;border:1px solid #daa96d73;border-radius:5px;color:#f8dba4;background:#102525}
 .scoreRank b{color:#ffce80;margin-inline:6px 4px;padding-left:6px;border-left:1px solid #daa96d73}
 .playcard.changesMax .filigree{border-color:#6ec2c7;box-shadow:inset 0 0 8px #5fcbd350}
@@ -966,3 +961,184 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  #verdict.campaign{overflow:auto;max-height:96svh}
  #verdict.campaign .blades,#verdict.campaign .inkHalo{display:none}
 }
+
+/* 无尽 · 江上夜宴。长卷和焰火都在游戏层后面，不参与酒桌的布局或命中。 */
+#night{
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict;
+ background:radial-gradient(ellipse 60% 32% at 19% 22%,#285563a8,transparent),
+ radial-gradient(ellipse 70% 23% at 60% 49%,#e36736,transparent),
+ linear-gradient(#081723,#102937 25%,#483043 39%,#b83c2c 52%,#250f25 68%,#081822);
+}
+#night .panorama{position:absolute;width:max(100%,166.67svh);height:100%;left:50%;translate:-50% 0}
+#night canvas{position:absolute;inset:0;width:100%;height:100%}
+#night .pendants{position:absolute;top:0;width:clamp(99px,19vw,272px);height:auto}
+#night .west{left:0}
+#night .east{right:0;transform:scale(-1,1)}
+#night .lantern{transform-origin:45px 0;animation:lampSwing 7.2s ease-in-out infinite alternate}
+#night .east .near{animation-delay:-4s}
+#night .far{transform-origin:148px 0;animation-delay:-2s;animation-duration:5.1s}
+#night .east .far{animation-delay:-6.3s}
+#night .nightMist{animation:nightWind 32s ease-in-out infinite alternate}
+#night:not(.playing) :is(.lantern,.nightMist){animation-play-state:paused}
+@keyframes lampSwing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes nightWind{from{transform:translateX(-34px)}to{transform:translateX(68px)}}
+@media(max-width:720px){
+ #night .pendants{width:clamp(93px,14svh,130px)}
+ #night .west{left:-16px}
+ #night .east{right:-17px}
+}
+@media(prefers-reduced-motion:reduce){#night canvas{display:none}}
+
+[data-campaign=endless] main{
+ --line:#d6a3545c;
+ background:linear-gradient(#050e1be6,#0f1524b8 10%,#160c1b22 19%,#160e2066 28%,#150e1f99 42%,#290d1a40 54%,#2d0d2455 61%,#07141ec9 70%,#07161f87),
+ radial-gradient(ellipse 85% 15% at 45% 44%,#231225c7,transparent);
+ box-shadow:0 0 54px #06101ace,inset 0 0 0 1px #f4bf6640;
+}
+[data-campaign=endless] header{border-image:linear-gradient(90deg,#ffa7581c,#e8b461b8 25%,#ffc87966 76%,#eeb56c15) 1}
+[data-campaign=endless] h1{color:#ffedbc;text-shadow:0 1px #a02721,0 0 14px #f88f2a66}
+[data-campaign=endless] h1 span{background:#b12919;border-color:#ffc37e;box-shadow:inset 0 0 0 2px #b24229,inset 0 0 0 3px #ffd29b,0 0 10px #eb622278}
+[data-campaign=endless] .round{
+ background:linear-gradient(120deg,#681720,#a43122 56%,#771324);border:1px solid #e5aa62;color:#fff0c2;
+ box-shadow:0 0 8px #f7813740,inset 0 0 0 2px #5b13167a;
+}
+[data-campaign=endless] .round small{color:#ffda86}
+[data-campaign=endless] :is(#score,.table-title,.place,.foot,#player,.handCap){text-shadow:0 1px 2px #170614,0 0 5px #120c18,0 2px 8px #120c18}
+[data-campaign=endless] #steps{background:#101c27de;border-color:#f3c1778c}
+[data-campaign=endless] #steps .current:before{background:linear-gradient(125deg,#ce4a23,#941b21);border-color:#ffd88a}
+[data-campaign=endless] #quote{
+ background:linear-gradient(112deg,#fff6dd,#f7dba4);
+ box-shadow:inset 0 0 0 3px #fee4af,inset 0 0 0 4px #ae62247a,0 4px 8px #19091966;
+}
+[data-campaign=endless] #line #portrait{filter:none}
+[data-campaign=endless] #line:before{
+ content:"";position:absolute;left:-2%;width:40%;height:100%;pointer-events:none;
+ background:radial-gradient(circle closest-side at 48% 49%,#ffd275 45%,#ff832a4d 77%,transparent);
+}
+[data-campaign=endless] #portrait .sunWheel{display:inline;transform-origin:90px 83px;animation:sunTurn 48s linear infinite paused}
+#night.playing+main #portrait .sunWheel{animation-play-state:running}
+@keyframes sunTurn{to{transform:rotate(360deg)}}
+[data-campaign=endless] #portrait #sun stop:first-child{stop-color:#fff6b8}
+[data-campaign=endless] #portrait #sun stop:last-child{stop-color:#ed702d}
+[data-campaign=endless] #portrait>circle[fill=none]{stroke:#ffe395;stroke-width:2}
+[data-campaign=endless] #player{border-color:#e3aa6a70}
+[data-campaign=endless] .scoreRank{background:linear-gradient(110deg,#2e1724,#451925);border-color:#d49b58b8}
+[data-campaign=endless] .cup:enabled .place{color:#fff0bf}
+[data-campaign=endless] .cup:enabled .foot{color:#ffe9ba}
+[data-campaign=endless]:not([data-mini]) .desk:not(.overturn .desk){
+ border-color:#ffbe65;
+ background:radial-gradient(ellipse at 49% 38%,#ffb14d52,transparent 75%),
+ repeating-linear-gradient(177deg,#f8a23d0c 0 2px,transparent 3px 5px),
+ linear-gradient(#491321,#72201b 67%,#310918);
+ box-shadow:inset 0 0 0 3px #531722,inset 0 0 0 4px #ffe07e9c,0 4px #371225,0 5px #ffb154,0 8px 14px #100b18d1,0 0 24px #ff862448;
+}
+[data-campaign=endless] .table-title small{color:#f7ddc8}
+
+/* 立绘原有的战况表情留在 #line 上。待机结束或出牌打断时立即恢复。 */
+#portrait :is(.warrior,.beard,.ribbon,.freeArm,.wrist,.cupGlint,.aroma,.laughMouth,.laughMarks,.hiccup){transform-box:view-box}
+#portrait .warrior{transform-origin:93px 149px}
+#portrait .beard{transform-origin:89px 80px}
+#portrait .ribbon{transform-origin:55px 41px}
+#portrait .freeArm{transform-origin:31px 144px}
+#portrait .wrist{transform-origin:146px 119px}
+#portrait .aroma{transform-origin:150px 73px}
+#portrait .cupGlint{transform-origin:165px 79px}
+#portrait .laughMouth{transform-origin:98px 83px}
+#portrait .laughMarks{transform-origin:131px 51px}
+#portrait .hiccup{transform-origin:110px 85px}
+#portrait[data-idle] :is(.eyes,.mouth){display:none}
+#portrait[data-idle=stroke] :is(.eyes.raised,.mouth),
+#portrait:is([data-idle=toast],[data-idle=savor],[data-idle=laugh]) .eyes.smile,
+#portrait[data-idle=hiccup] .eyes.tipsy{display:inline}
+
+/* 闪卡的色带走在底纸与人物之间。不同位置错峰，2× 也不加速。 */
+[data-campaign=endless] :is(.entry.rule,.playcard,.ruleHero,.preview,.cardInfo){
+ --foil-lag:-6s;--foil-power:.68;
+ isolation:isolate;position:relative;overflow:hidden;
+}
+[data-campaign=endless] .entry.rule:not(.raised){
+ background:radial-gradient(ellipse at 6% 85%,#336957,transparent 67%),linear-gradient(115deg,#184441,#122f39 60%,#25293c);
+ border-color:#c39d5da6;
+}
+[data-campaign=endless] :is(.ruleHero,.cardInfo,.preview){
+ background:linear-gradient(110deg,#36514b,#18343a 40%,#172437);
+}
+[data-campaign=endless] .cardInfo{
+ border-radius:8px;border:1px solid #daba7747;padding-right:7px;gap:8px;
+}
+[data-campaign=endless] .cardInfo p{padding-block:6px}
+[data-campaign=endless] .playcard{--foil-lag:-4s}
+[data-campaign=endless] .playcard:nth-child(2){--foil-lag:-7.6s}
+[data-campaign=endless] .playcard:nth-child(3){--foil-lag:-11.2s}
+[data-campaign=endless] .cardInfo:nth-child(3n+1){--foil-lag:-10s}
+[data-campaign=endless] .cardInfo:nth-child(3n+2){--foil-lag:-3s}
+[data-campaign=endless] .playcard:not(.ready,.selecting,.sleeping,.spent,.fresh){
+ background:linear-gradient(143deg,#5a3326,#381f26 44%,#211926);border-color:#d8a059;
+}
+[data-campaign=endless] .hand .playcard.changesMax:not(.ready,.selecting,.sleeping,.spent){
+ background:linear-gradient(130deg,#17494b,#182e35 70%,#16393a);
+}
+[data-campaign=endless] .playcard:is(.sleeping,.spent){--foil-power:.22}
+[data-campaign=endless] .playcard:is(.ready,.selecting){--foil-power:.85}
+[data-campaign=endless] .playcard .plate{
+ background:repeating-conic-gradient(from 1deg at 50% 90%,#ffe9af1c 0deg 3deg,transparent 4deg 12deg),
+ linear-gradient(128deg,#b4302173,#f1bc547d 35%,#178b876b 78%,#90445266);
+}
+[data-campaign=endless] .playcard .plate:before{
+ background:radial-gradient(ellipse closest-side at 50% 55%,#f8c671,#bb4327 88%,#ffd276 90%,#ffcb6944 94%,transparent 96%);
+}
+[data-campaign=endless] .playcard.changesMax .plate:before{
+ background:radial-gradient(ellipse closest-side at 50% 55%,#e8cd74,#238783 88%,#ffea99 90%,transparent 95%);
+}
+[data-campaign=endless] #still .silk{--foil-lag:-5s;--foil-power:.68}
+[data-campaign=endless] #still .silk::before,
+[data-campaign=endless] :is(.playcard,.entry.rule,.ruleHero,.preview,.cardInfo)::before,
+[data-campaign=endless] :is(.playcard,.entry.rule,.ruleHero,.cardInfo) .plate::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:
+  linear-gradient(113deg,transparent 33%,#fa7ba52b 40%,#ffc67344 44%,#ffed9022 47%,#fffad74a 48%,#7cf8d433 53%,#99d6ff45 57%,#bd7ae431 61%,transparent 67%),
+  repeating-linear-gradient(135deg,transparent 0 7px,#f5eac20a 7px 8px,transparent 8px 15px),
+  repeating-linear-gradient(45deg,transparent 0 7px,#eedb9510 7px 8px,transparent 8px 15px);
+ background-size:330% 100%,auto,auto;background-position:50% 0,0 0,0 0;
+ --foil-alpha:var(--foil-power);opacity:var(--foil-alpha);
+ animation:slowFoil 15s var(--foil-lag) linear infinite;
+}
+[data-campaign=endless] :is(.playcard,.entry.rule,.ruleHero,.cardInfo) .plate::after{
+ background-image:linear-gradient(113deg,transparent 34%,#ff51643d 39%,#ffbe5555 44%,#fff6b591 47%,#82ffd466 52%,#49fff34f 56%,#a09dff55 60%,transparent 66%);
+ --foil-alpha:calc(var(--foil-power) * 1.35);
+}
+[data-campaign=endless] .filigree{
+ border-color:#f6ce8487;box-shadow:inset 0 0 5px #fbad555e;
+}
+[data-campaign=endless] .changesMax .filigree{border-color:#7fe9db;box-shadow:inset 0 0 8px #71e6de5c}
+[data-campaign=endless] .filigree:before,[data-campaign=endless] .filigree:after{
+ position:absolute;content:"";width:9px;height:12px;
+ background:#fff2ad;clip-path:polygon(50% 0,65% 36%,100% 50%,65% 62%,50% 100%,36% 62%,0 50%,36% 36%);
+}
+[data-campaign=endless] .filigree:before{top:-2px;left:-2px}
+[data-campaign=endless] .filigree:after{right:-2px;bottom:-2px}
+@keyframes slowFoil{
+ /* 窄长牌面的斜光可能触及边角，回到起点时让色带完全透明。 */
+ 0%,86%,100%{opacity:0}
+ 10%,76%{opacity:var(--foil-alpha)}
+ 0%{background-position:100% 0,0 0,0 0}
+ 86%,100%{background-position:0 0,0 0,0 0}
+}
+[data-campaign=endless]:is(.busy,.dragging,:has(dialog[open])) #game :is(.playcard,.entry.rule,.preview)::before,
+[data-campaign=endless]:is(.busy,.dragging,:has(dialog[open])) #game :is(.playcard,.entry.rule) .plate::after{animation-play-state:paused}
+
+[data-campaign=endless] #edict .bigRule[aria-pressed=false]{border-color:#edbe74}
+[data-campaign=endless] #briefing::backdrop{background:#16061594;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.nightCrest{
+ position:absolute;z-index:-2;bottom:100%;left:0;width:100%;pointer-events:none;
+ filter:drop-shadow(0 0 7px #ff981664);animation:unfurl .68s cubic-bezier(.17,.75,.23,1) both;
+}
+.nightCrest .petals{animation:petals 2.75s .18s ease-out both}
+.nightCrest g+g .petals{animation-delay:.59s}
+@keyframes unfurl{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+@keyframes petals{
+ from{opacity:0;transform:scale(.18)}
+ 22%{opacity:.95}
+ to{opacity:0;transform:scale(1.46) translateY(10px)}
+}
+@media(max-height:500px){.nightCrest{display:none}}

@@ -77,27 +77,13 @@ function banquetIntro({$,media,reduced}){
    <rect x="-1800" y="438" width="4000" height="260" fill="url(#scroll)"/>
    <ellipse data-part="shadow" cx="195" cy="468" rx="147" ry="17" fill="#031413"/>
    <g data-part="bowl">
-    <g stroke="#30241f" stroke-width="4" stroke-linejoin="round">
-     <path d="M151 440L147 463Q195 479 243 463L239 440Z" fill="url(#lacquer)"/>
-     <path d="M146 456Q195 470 244 456L245 464Q195 481 145 464Z" fill="url(#metal)" stroke-width="2.5"/>
-     <path d="M65 371Q83 459 195 457Q307 459 325 371Z" fill="url(#lacquer)"/>
-     <path d="M78 398Q195 437 312 398L302 413Q201 449 87 413Z" fill="#193d36" stroke-width="2"/>
-     <path d="M81 397Q195 435 309 397M87 414Q195 451 303 414" fill="none" stroke="#f3bd62" stroke-width="3"/>
-     <path d="M64 365Q47 364 50 375Q56 392 105 397Q200 417 287 397Q331 391 340 375Q343 364 326 365Z" fill="url(#metal)"/>
-     <ellipse cx="195" cy="366" rx="145" ry="31" fill="url(#goldLeaf)"/>
-     <ellipse cx="195" cy="366" rx="129" ry="23" fill="#7f2a1d" stroke-width="2.5"/>
-    </g>
-    <ellipse cx="195" cy="370" rx="122" ry="18" fill="#ef9b37"/>
-    <ellipse data-part="ripple" cx="195" cy="369" rx="96" ry="13" stroke="#ffe490" fill="none" stroke-width="2.2"/>
-    <path d="M106 369Q159 346 276 361Q194 354 138 367M206 380L268 373L254 378Z" fill="#ffe7a2"/>
-    <path d="M102 409L112 408L114 416L124 412L126 421L137 415L140 423L151 418L154 427L164 421L168 429M288 409L278 408L276 416L266 412L264 421L253 415L250 423L239 418L236 427L226 421L222 429" fill="none" stroke="#f7c76b" stroke-width="2.7" stroke-linejoin="round"/>
-    <path d="M195 399L221 423L195 447L169 423Z" fill="#133f39" stroke="#ffd27a" stroke-width="3"/>
-    <path d="M195 409L209 423L195 437L181 423Z" fill="url(#goldLeaf)"/><path d="M195 417L201 423L195 429L189 423Z" fill="#bb2e19"/>
+    <g transform="translate(29 298) scale(2.515 1.915)">${vessels.paint()}</g>
+    <ellipse data-part="ripple" cx="195" cy="369" rx="96" ry="21" stroke="#ff9a84" fill="none" stroke-width="2.2"/>
    </g>
-   <g data-part="splash" fill="#ffc95e" stroke="#fff0bc" stroke-width="1.25">
+   <g data-part="splash" fill="#a2142b" stroke="#ff976e" stroke-width="1.25">
     <path d="M115 367Q74 352 73 326Q80 339 93 336Q98 334 94 320Q132 366 152 367ZM277 367Q314 351 321 318Q306 333 300 330Q292 329 302 314Q267 351 252 353Q245 355 240 349L238 363Z"/>
    </g>
-   <g data-part="drops">${sequence(18,i=>`<ellipse rx="${1.8+i%4}" ry="${2.8+i%5}" fill="${i%3?'#ffcd62':'#fff0bc'}"/>`)}</g>
+   <g data-part="drops">${sequence(18,i=>`<ellipse rx="${1.8+i%4}" ry="${2.8+i%5}" fill="${i%3?'#d63142':'#ff926c'}"/>`)}</g>
    <g data-part="speech" text-anchor="middle">
     <text x="195" y="546" fill="#fff0bd" font-size="28" font-weight="bold" letter-spacing="1.5" font-family="var(--serif)">我是不会客气的。</text>
     <path d="M84 568H172M218 568H306" stroke="#c79a5c"/>
@@ -107,13 +93,10 @@ function banquetIntro({$,media,reduced}){
    ${lettering()}
    </svg>`;
    parts=Object.fromEntries([...scene.querySelectorAll('[data-part]')].map(el=>[el.dataset.part,el]));
-   const model=$('portrait').querySelector(':scope > g').cloneNode(true);
+   const model=$('portrait').querySelector('.warrior').cloneNode(true);
    head=model.querySelector('#heroHead');arm=model.querySelector('#toastArm');
    head.removeAttribute('id');arm.removeAttribute('id');
-   small=arm.ownerDocument.createElementNS('http://www.w3.org/2000/svg','g');
-   // 酒爵在掌心后方，取出时保留手指和袖口。
-   for(const node of [...arm.children].slice(1,5))small.append(node);
-   arm.insertBefore(small,arm.children[1]);
+   small=arm.querySelector('.handCup');
    parts.hero.append(model);
    marks=[...parts.title.children].map(el=>({el,origin:el.getAttribute('transform')}));
    drops=[...parts.drops.children];

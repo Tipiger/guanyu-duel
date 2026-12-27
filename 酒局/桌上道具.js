@@ -1,19 +1,51 @@
 'use strict';
 // 罩住时连杯身都不生成，不让尺寸、色泽、阴影或读屏标签暴露点数。
 const vessels=(()=>{
- function drawCup(i,n){
-   const gold='brass'+i;
-   return '<svg viewBox="0 0 132 101" aria-hidden="true"><defs>'+
-   '<linearGradient id="'+gold+'"><stop stop-color="#966439"/><stop offset=".25" stop-color="#f9ddb1"/><stop offset=".58" stop-color="#daa563"/><stop offset=".87" stop-color="#f3cb90"/><stop offset="1" stop-color="#87512d"/></linearGradient>'+
-   '</defs>'+
-   '<ellipse cx="66" cy="87" rx="40" ry="7" fill="#051c1b" opacity=".65"/>'+
-   '<g stroke="#a37246" stroke-width="1.4"><path d="M53 73L49 84Q66 91 83 84L79 73Z" fill="url(#'+gold+')"/>'+
-   '<path d="M11 36Q16 75 52 78Q66 82 80 78Q115 75 121 36" fill="url(#'+gold+')"/>'+
-   '<path d="M15 51Q67 83 117 51L111 61Q66 88 21 61Z" fill="#70432c"/>'+
-   '<path d="M37 66L46 68M86 68L95 66M60 71L66 75L72 71" fill="none" stroke="#edc682"/>'+
-   '<ellipse cx="66" cy="35" rx="55" ry="25" fill="#fff0cb"/><ellipse cx="66" cy="35" rx="49" ry="20.5" fill="#cd782d"/>'+
-   '<ellipse cx="66" cy="38" rx="47" ry="17.5" fill="'+(n>=5?'#eca450':n<3?'#ffdda0':'#f7c578')+'" stroke="none"/><path d="M27 34Q30 28 45 26M88 49L95 46" fill="none" stroke="#fff4ce" stroke-width="2.6" stroke-linecap="round"/>'+
-   (n>=5?'<path d="M24 58Q66 84 108 58M32 65Q66 83 100 65" stroke="#fff0b9" fill="none" stroke-width="1.6"/><path d="M56 71L66 67 76 71 66 76Z" fill="#8e2b12" stroke="#f7ce7e"/>':'')+'</g></svg>';
+ // 桌上的漆耳杯、开场大盏和牌上的小图共用一套图形。碰杯、补饮时可同时出现多个副本。
+ const strongAt=10;
+ const isStrong=(n,s)=>s.endless&&n>=strongAt;
+ let serial=0;
+ function paint(strong=false){
+   const id='zhan'+(++serial),gold='url(#'+id+'G)',body='url(#'+id+'B)';
+   const pair=side=>side+'<g transform="translate(132 0) scale(-1 1)">'+side+'</g>';
+   const ears=strong?`
+     <path fill="${gold}" d="M26 18Q15 12 6 3L9 17 2 14 3 28Q-1 46 13 54L25 57 22 46Q9 44 10 34L18 38 30 34Z"/>
+     <path d="M19 20L10 12 13 23 6 21 7 30 15 34 20 30" fill="#88261e" stroke="#ffed99" stroke-width="1.5"/>
+     <path d="M8 24L16 28 11 30Z" fill="#fff2a3" stroke="none"/>
+     <path fill="none" stroke="#ffea97" stroke-width="2" d="M4 32Q1 46 15 50M15 20L10 9"/>`:`
+     <path d="M26 26C-5 19 -7 49 12 54Q20 55 29 48Z" fill="${gold}"/>
+     <path d="M21 32C6 26 1 41 11 48L23 47Z" fill="#281917" stroke="#812819"/>
+     <path d="M17 35Q8 32 9 40L12 43 15 40" fill="none" stroke="#ed6336" stroke-width="2.5"/>`;
+   const ornament=strong?`
+     <path d="M35 76L29 86Q66 99 103 86L97 76" fill="${gold}"/>
+     <path d="M34 83Q66 92 98 83L96 79H36Z" fill="#942416" stroke="none"/>
+     <path d="M14 34Q13 86 66 86T118 34Z" fill="${body}"/>
+     ${pair(`<path fill="${gold}" d="M16 49L39 63 59 65 55 81 43 73 39 76 29 69Z"/>
+       <path fill="#521a17" stroke="#ffe597" stroke-width="1.5" d="M26 58Q43 66 57 68L48 72Z"/>
+       <path d="M37 64L49 68 43 69Z" fill="#fffdd0" stroke="none"/>`)}
+     <path d="M46 62L66 64 86 62 76 77 66 85 56 77Z" fill="${gold}"/>
+     <path d="M56 69L66 63 76 69 66 80Z" fill="#0f4c48" stroke="#ffefb3" stroke-width="2"/>
+     <path d="M62 69L66 66 70 69 66 74Z" fill="#8dffdf" stroke="none"/>`:`
+     <path d="M42 76L39 85Q66 93 93 85L90 76Z" fill="${gold}"/>
+     <path d="M43 83Q66 88 89 83" stroke="#5e1c15" fill="none" stroke-width="3"/>
+     <path d="M14 35Q14 83 66 83T118 35Z" fill="${body}"/>
+     <path d="M19 54Q66 83 113 54L108 64Q66 92 24 64Z" fill="#21191b" stroke="#f3b55f" stroke-width="1.5"/>
+     ${pair(`<path d="M29 62Q43 73 54 71C60 70 60 76 54 75L49 74M41 70L36 69" fill="none" stroke="#fa9b50" stroke-width="2"/>`)}
+     <path d="M59 71L66 67 73 71 66 77Z" fill="#d94a28" stroke="#ffdc8b" stroke-width="1.5"/>`;
+   return `<defs>
+     <linearGradient id="${id}G"><stop stop-color="#b86a22"/><stop offset=".18" stop-color="#ffe892"/><stop offset=".34" stop-color="#c1782d"/><stop offset=".58" stop-color="#fff6bf"/><stop offset=".84" stop-color="#eca53c"/><stop offset="1" stop-color="#ffc870"/></linearGradient>
+     <linearGradient id="${id}B"><stop stop-color="#250e13"/><stop offset=".23" stop-color="${strong?'#fc9e33':'#a62316'}"/><stop offset=".52" stop-color="${strong?'#852017':'#481113'}"/><stop offset=".84" stop-color="${strong?'#f4a949':'#e2552c'}"/><stop offset="1" stop-color="#210e14"/></linearGradient>
+     <radialGradient id="${id}W" cx=".52" cy=".4" r=".65"><stop stop-color="#41091b"/><stop offset=".61" stop-color="#790e23"/><stop offset=".86" stop-color="#b51c30"/><stop offset="1" stop-color="#eb5244"/></radialGradient>
+   </defs>
+   <g fill-rule="nonzero" stroke="#361b15" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+     ${pair(ears)}${ornament}
+     <ellipse cx="66" cy="36" rx="52" ry="28" fill="${gold}" stroke="${strong?'#ffefac':'#f2bd76'}"/>
+     <ellipse cx="66" cy="36" rx="48.5" ry="24.5" fill="#260d15" stroke="#892b20"/>
+     <ellipse class="wine" cx="66" cy="38" rx="46" ry="21.5" fill="url(#${id}W)" stroke="none"/>
+     <path d="M23 34Q27 25 46 21Q30 28 29 35ZM82 56Q101 52 109 42Q105 53 82 56Z" fill="#ffb18e" stroke="none"/>
+     <path d="M27 32Q29 28 36 26M101 48L104 46" stroke="#fff6da" stroke-width="2.4" fill="none"/>
+     <path d="M22 22Q41 5 76 9M99 56L105 54" stroke="#fffbca" fill="none" stroke-width="2.1"/>
+   </g>`.replace(/>\s+</g,'><');
  }
  function lid(i){
    const id='cover'+i;
@@ -31,12 +63,13 @@ const vessels=(()=>{
      '</svg><span class="value secret">?</span></span>';
  }
  const span=(n,max=9)=>max===9?[56,62,68,74,80,85,90,94,97,100][n]:Number((56+44*Math.pow(n/max,.8)).toFixed(3));
- function glass(i,n,max=9){
+ function glass(n,s){
+   const max=s.level.spirit,strong=isStrong(n,s);
    const width=span(n,max),digits=String(n).length;
    const size=digits>2?' style="font-size:min(30cqw,'+(114/digits)+'cqw)"':'';
-   return '<span class="vessel" style="width:'+width+'%">'+drawCup(i,n*9/max)+'<span class="value"'+size+'>'+n+'</span></span>';
+   return '<span class="vessel'+(strong?' strong':'')+'" style="width:'+width+'%"><svg viewBox="0 0 132 101" aria-hidden="true"><ellipse cx="66" cy="89" rx="43" ry="7" fill="#100911" opacity=".57"/>'+paint(strong)+'</svg><span class="value"'+size+'>'+n+'</span></span>';
  }
- return {lid,glass,span};
+ return {lid,glass,span,paint,strongAt,strong:isStrong};
 })();
 
 // 送鹿肉时，锅和炉是两个独立的拿取位置。甘露寺两扇帘只在演示声响时显出兵器。

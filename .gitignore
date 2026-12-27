@@ -14,6 +14,7 @@
 !/scripts/test-progression.cjs
 !/scripts/test-browser.cjs
 !/scripts/test-endless-music.cjs
+!/scripts/test-night.cjs
 !/酒局/
 /酒局/*
 !/酒局/席间.css
@@ -33,4 +34,5 @@
 !/酒局/杯具.js
 !/酒局/动作.js
 !/酒局/开场.js
+!/酒局/夜宴.js
 !/酒局/席间.js

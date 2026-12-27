@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#0e2927">
 <meta name="description" content="和关羽对饮。选择酒杯、使用特殊牌，抢在自己醉倒前赢下这场对局。">
 <title>二爷，换大盏！</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2261%22%20height%3D%2261%22%20rx%3D%2214%22%20fill%3D%22%23163730%22%20stroke%3D%22%23d59654%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20fill%3D%22%23c54c2c%22%20d%3D%22M8%2026q4%2020%2020%2021l-5%205h18l-5-5q16-1%2020-21z%22%2F%3E%3Cpath%20d%3D%22M8%2025q3%2022%2024%2022t24-22M23%2052h18%22%20fill%3D%22none%22%20stroke%3D%22%23ffd58e%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2225%22%20rx%3D%2224%22%20ry%3D%229%22%20fill%3D%22%23eaad55%22%20stroke%3D%22%23ffe2a9%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M16%2025q4-4%2013-4%22%20stroke%3D%22%23fff1cc%22%20fill%3D%22none%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2261%22%20height%3D%2261%22%20rx%3D%2214%22%20fill%3D%22%23143230%22%20stroke%3D%22%23db9e51%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M11%2025Q0%2024%207%2035L14%2036M53%2025Q64%2024%2057%2035L50%2036M11%2026Q13%2049%2032%2049T53%2026Z%22%20fill%3D%22%238d2219%22%20stroke%3D%22%23efb65a%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M23%2052H41M17%2040Q32%2047%2047%2040%22%20stroke%3D%22%23f9c77a%22%20fill%3D%22none%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2226%22%20rx%3D%2221%22%20ry%3D%2211%22%20fill%3D%22%23800d23%22%20stroke%3D%22%23ffe2a4%22%20stroke-width%3D%224%22%2F%3E%3Cpath%20d%3D%22M18%2026Q20%2022%2028%2022%22%20stroke%3D%22%23ffb086%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="酒局/席间.css">
 </head>
 <body>
+<div id="night" aria-hidden="true" hidden></div>
 <main id="game">
 <header>
   <h1><span>酒</span>二爷，换大盏！</h1>
@@ -41,14 +42,27 @@
   <linearGradient id="face" x1=".9" y1=".2" x2=".15" y2=".8"><stop stop-color="#f2804a"/><stop offset=".55" stop-color="#cd4c2c"/><stop offset="1" stop-color="#963323"/></linearGradient>
   <linearGradient id="metal" x2=".9" y2=".35"><stop stop-color="#9d6337"/><stop offset=".35" stop-color="#f6d086"/><stop offset="1" stop-color="#c98642"/></linearGradient>
   <path id="scale" d="M0 0Q6 11 12 0M2 0Q6 6 10 0" stroke="#eed294" fill="none" stroke-width=".8"/>
+  <g id="sunKnot">
+    <path d="M90 1L97 7 90 13 83 7Z" fill="#963123" stroke="#ffcd70" stroke-width="1.4"/>
+    <path d="M87 7L90 4 93 7 90 10Z" fill="#fff2b4"/>
+    <path d="M100 7A77 77 0 0 1 138 23M109 4Q125 8 134 15" stroke="#ffe39c" stroke-width="1.6" fill="none"/>
+  </g>
 </defs>
+<g class="sunWheel" display="none">
+  <use href="#sunKnot"/><use href="#sunKnot" transform="rotate(45 90 83)"/>
+  <use href="#sunKnot" transform="rotate(90 90 83)"/><use href="#sunKnot" transform="rotate(135 90 83)"/>
+  <use href="#sunKnot" transform="rotate(180 90 83)"/><use href="#sunKnot" transform="rotate(225 90 83)"/>
+  <use href="#sunKnot" transform="rotate(270 90 83)"/><use href="#sunKnot" transform="rotate(315 90 83)"/>
+</g>
 <circle cx="90" cy="83" r="68" fill="url(#sun)"/>
 <circle cx="90" cy="83" r="72" fill="none" stroke="#dab473"/>
 <path d="M9 56h35m-17 5h30m72-13h35m-15-5h26M2 91h50m73-16h40" fill="none" stroke="#fde6b5" opacity=".67" stroke-linecap="round" stroke-width="2"/>
-<g stroke-linejoin="round" stroke-linecap="round" stroke="#0b201f" stroke-width="2.1">
+<g class="warrior" stroke-linejoin="round" stroke-linecap="round" stroke="#0b201f" stroke-width="2.1">
+  <g class="ribbon">
   <path d="M57 41Q34 32 25 50Q18 64 4 55Q13 73 29 62L26 69Q41 64 57 41Z" fill="#056251"/>
   <path d="M55 38Q25 27 19 41Q14 47 8 43Q14 57 26 47Q38 38 50 51Z" fill="url(#robe)"/>
   <path d="M19 43Q28 35 37 37M24 58L40 49" stroke="#61aa80" fill="none" stroke-width="1.4"/>
+  </g>
   <path class="locks" d="M58 45Q36 55 41 91L32 105L74 110L110 89L114 45Z" fill="#192626"/>
   <g class="frost" display="none">
     <path d="M53 48Q32 56 35 76Q36 94 22 100Q39 99 44 89L41 101Q56 94 55 66Z" fill="url(#frostHair)"/>
@@ -74,12 +88,14 @@
   <path d="M58 36Q58 26 91 26Q123 27 120 56L119 81Q116 103 93 109Q67 107 54 79L48 68Z" fill="url(#face)"/>
   <path d="M58 64Q48 54 44 66Q44 79 58 80" fill="#cf5739"/>
   <path d="M48 68Q51 62 55 73L51 71M61 45L63 65L71 73L59 72" stroke="#8c3424" fill="none" stroke-width="2"/>
+  <g class="beard">
   <path d="M57 40Q59 77 75 81Q92 90 105 80L119 69Q119 109 129 131L120 126Q119 152 106 162Q95 156 88 144L92 161Q72 157 65 143Q53 132 51 107Q48 90 57 67Z" fill="url(#hair)"/>
   <path d="M63 80Q64 107 90 145M56 86Q55 119 70 138M83 96Q84 130 104 153M93 103Q96 120 106 132M113 96Q114 114 121 121M111 126L108 147" stroke="#39504a" stroke-width="1.5" fill="none"/>
   <path d="M61 91L69 112M71 125L83 141M99 135L106 148" stroke="#788273" opacity=".8" stroke-width=".9" fill="none"/>
   <g class="frost" display="none" stroke-width="1.2" fill="none">
     <path d="M54 84Q40 129 78 151M71 94Q77 132 104 156M103 94Q99 119 113 141M121 101Q125 120 134 128" stroke="#fffced" stroke-width="2.1"/>
     <path d="M73 90Q73 116 90 135M64 98Q65 124 79 135M116 106Q117 129 125 137M98 118Q98 133 110 143" stroke="#8097a3"/>
+  </g>
   </g>
   <path d="M59 41L66 51Q69 60 74 65L72 73L82 81L95 87L112 83L119 68L117 45L109 39Z" stroke="none" fill="url(#face)"/>
   <g class="eyes stern">
@@ -118,6 +134,11 @@
   <path class="eyes smile" d="M86 82Q99 84 112 79Q104 92 96 89Q93 90 86 82Z" fill="#ffe7bb" stroke="#5f2a1e" stroke-width="1.2"/>
   <path class="eyes shock" d="M92 86Q98 78 105 84L106 87Q98 91 92 86Z" fill="#d97657" stroke="#bc4e38" stroke-width="1.3"/>
   <path class="eyes tipsy" d="M91 85Q98 80 105 85L103 87Q99 85 91 87Z" fill="#eca478" stroke="none"/>
+  <g class="laughMouth" opacity="0" stroke-width="1.5">
+    <path d="M84 82Q101 85 114 78Q111 99 100 99Q91 99 84 82Z" fill="#541f27" stroke="#401c19"/>
+    <path d="M87 83Q101 85 112 80L109 86Q101 89 90 87Z" fill="#fff5cb" stroke="none"/>
+    <path d="M94 95Q101 90 107 94Q101 101 94 95Z" fill="#ff8267" stroke="none"/>
+  </g>
   <path d="M44 56Q33 35 50 24L56 14Q70 10 76 6Q91 1 100 8L116 12Q125 14 123 29L121 41L102 36Q79 35 60 47L58 59Z" fill="url(#robe)"/>
   <path d="M46 48Q64 23 119 26M46 35Q54 19 81 13M63 33Q89 16 115 19M99 12L109 17" fill="none" stroke="#67ac79" stroke-width="2"/>
   <path d="M50 41Q75 23 120 27L116 32Q74 31 55 47Z" fill="#093d35" stroke="none"/>
@@ -126,17 +147,40 @@
   <path d="M94 34L103 25L112 33L104 42Z" fill="#f4d282" stroke-width="1.5"/>
   <path d="M100 34L104 30L107 33L104 38Z" stroke="none" fill="#23836a"/>
   </g>
+  <g class="freeArm" opacity="0">
+    <path d="M44 126Q46 112 55 104L57 93Q59 88 63 92L64 100L81 91Q88 90 86 96L80 100 88 98Q94 98 90 104L86 107Q89 111 83 115Q84 119 74 122L66 128Z" fill="url(#face)"/>
+    <path d="M80 100L70 104M86 107L74 112M83 115L76 118M55 103L62 101" stroke="#832820" fill="none" stroke-width="1.9"/>
+    <path d="M34 119L46 108Q63 116 70 129L57 143Z" fill="#fff0bd"/>
+    <path d="M13 141Q25 119 40 114Q58 123 65 138Q51 158 30 157Q17 156 13 141Z" fill="url(#robe)"/>
+    <path d="M24 135L39 121Q51 128 58 139L45 150" stroke="#f4c977" fill="none" stroke-width="2.8"/>
+  </g>
   <g id="toastArm">
+  <g class="wrist">
   <path d="M128 124L130 112L141 105L149 110L152 119Z" fill="#b94828"/>
-  <path d="M141 114L142 103Q129 100 126 86L172 86Q170 101 155 103L156 113L163 117L134 118Z" fill="url(#metal)"/>
-  <path d="M137 97Q152 101 166 94M146 105L147 112" stroke="#90552e" fill="none" stroke-width="1.7"/>
-  <ellipse cx="149" cy="86" rx="24" ry="5.2" fill="#ffe1a0" stroke-width="1.8"/>
-  <ellipse cx="149" cy="87" rx="19" ry="2.4" fill="#b6642e" stroke="none"/>
+  <g class="handCup">
+    <path d="M130 84Q113 81 121 94L134 97M168 84Q185 81 177 94L163 97" fill="url(#metal)"/>
+    <path d="M136 104L135 111Q149 116 163 111L162 104Z" fill="url(#metal)"/>
+    <path d="M126 86Q127 107 149 107T172 86Z" fill="#8f201a"/>
+    <path d="M129 94Q149 103 169 94L166 99Q149 106 132 99Z" fill="#1e2120" stroke="#ffbf60" stroke-width="1.4"/>
+    <ellipse cx="149" cy="86" rx="23.5" ry="7.2" fill="url(#metal)" stroke-width="1.8"/>
+    <ellipse cx="149" cy="86.5" rx="20" ry="4.8" fill="#830d21" stroke="#ffe595" stroke-width="1.4"/>
+    <path d="M133 86Q138 83 150 84" stroke="#ff9884" stroke-width="1.4" fill="none"/>
+  </g>
+  <g class="aroma" opacity="0" stroke="#ffe6bd" fill="none" stroke-width="3.1">
+    <path d="M138 74C127 64 152 60 139 47M152 70C142 59 167 53 152 38M164 73Q161 67 169 61"/>
+  </g>
+  <path class="cupGlint" opacity="0" d="M165 63Q166 78 178 79Q166 80 165 95Q164 80 152 79Q164 78 165 63Z" fill="#fff7be" stroke="#ffba46" stroke-width="1.3"/>
   <path d="M154 128Q167 123 165 116Q164 111 162 111Q162 107 156 106Q151 101 145 108L139 110Q132 102 128 107Q127 110 133 118L140 127Z" fill="url(#face)"/>
   <path d="M145 110L141 116M154 109L147 116M160 112L154 118" stroke="#882f20" stroke-width="1.8" fill="none"/>
+  </g>
   <path d="M121 139L134 117L159 129L148 149Z" fill="#fae6bb"/>
   <path d="M96 148Q110 139 128 119L156 141L146 158Q125 164 111 157Z" fill="url(#robe)"/>
   <path d="M111 144L126 128L147 144" stroke="#edc67a" stroke-width="2" fill="none"/>
+  </g>
+  <path class="laughMarks" opacity="0" d="M131 37L144 9 153 16ZM141 46L167 28 171 39ZM147 55L176 54 173 63Z" fill="#ffca46" stroke="#853822"/>
+  <g class="hiccup" opacity="0" fill="#fff4ce" stroke="#854637" stroke-width="1.7">
+    <path d="M106 85Q117 83 125 73C118 58 135 50 143 58C159 45 173 63 163 75Q164 87 147 85Q140 94 128 84Z"/>
+    <circle cx="163" cy="41" r="6"/><circle cx="147" cy="32" r="3"/>
   </g>
 </g>
 </svg><!--立绘结束--><p id="quote"><button id="quoteVoice" data-a="quoteVoice" aria-pressed="false" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><span aria-live="polite" id="quoteText"></span></p>
@@ -180,5 +224,6 @@
 <script src="酒局/桌上道具.js"></script>
 <script src="酒局/动作.js"></script>
 <script src="酒局/开场.js"></script>
+<script src="酒局/夜宴.js"></script>
 <script src="酒局/席间.js"></script>
 </body></html>

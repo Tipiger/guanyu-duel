@@ -194,6 +194,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      fresh.innerHTML=cup(view,i);
      const replacement=fresh.content.firstElementChild,glass=replacement.querySelector('.bowl');
      el.querySelector('.bowl').replaceWith(glass);
+     el.setAttribute('aria-label',replacement.getAttribute('aria-label'));
      el.querySelector('.foot').textContent=replacement.querySelector('.foot').textContent;
      if(lid){
        sound('tap');glass.append(lid);
@@ -237,6 +238,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
          move(glass,[{opacity:1},{opacity:0}],96,124+i*42,true)
        ]);
        glass?.remove();
+       at(i).setAttribute('aria-label',pos[i]+' 点数未知');
        part(i,'.foot').textContent='未翻开';
      }));
      brief('shuffle');stage(0,'打乱位置','点数　'+s.menu.join(' · '));sound('move');
@@ -309,7 +311,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      const [xx,yy]=center(desk);
      tray.classList.add('overturn');
      // 酒桌已经确定整桌更换，罩子甩开时才画出即将退场的酒杯。
-     for(const i of ids)if(part(i,'.lid')&&!part(i,'.vessel'))bowl(i).insertAdjacentHTML('afterbegin',vessels.glass('toss'+i,old.cups[i],s.level.spirit));
+     for(const i of ids)if(part(i,'.lid')&&!part(i,'.vessel'))bowl(i).insertAdjacentHTML('afterbegin',vessels.glass(old.cups[i],s));
      await move(desk,[{transform:'none'},{transform:'perspective(450px) rotateX(15deg) translateY(9px)'}],233,0,true);
      sound('sweep');
      const toss=(one,i)=>{
@@ -599,7 +601,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      async function raise(one,start,dir,delay){
        // 以各自的杯口碰撞。小盏要多抬一些，不能用相同的位移。
        const rim=one.querySelector('.vessel')?.getBoundingClientRect()||one.getBoundingClientRect();
-       const dx=mid[0]-start[0]-dir*rim.width*.419;
+       const dx=mid[0]-start[0]-dir*rim.width*.475;
        const dy=mid[1]-43-(rim.top+rim.height*.35);
        return move(one,[{transform:'none'},{transform:xy(dx*.36,-27,-dir*12,1.09),offset:.38},{transform:xy(dx,dy,dir*12,1.045),offset:.69},{transform:xy(dx-dir*5,dy+2,dir*9,1.03),offset:.83},{transform:xy(dx-dir*9,dy,dir*7,1.04)}],462-delay,delay,true,'cubic-bezier(.4,.13,.34,.94)');
      }
@@ -614,7 +616,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      const n=bowl(p.i);
      if(!p.copy){sound('pour');await drink(n,center(n),p.side,p.side?-1:1);return}
      const [xx,yy]=center(at(p.i));
-     const shot=float(xx,yy,vessels.glass('echo',s.cups[p.i],s.level.spirit),'tool mini');
+     const shot=float(xx,yy,vessels.glass(s.cups[p.i],s),'tool mini');
      shot.style.width=n.offsetWidth+'px';shot.style.height=n.offsetHeight+'px';
      await move(shot,[{opacity:0,transform:xy(0,26,0,.52)},{opacity:1,transform:'none'}],208);
      sound('pour');await drink(shot,[xx,yy],p.side,p.side?-1:1);shot.remove();
@@ -666,7 +668,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
        const i=row.cup,prior=part(i,'.vessel');
        if(prior&&old.info[i].open&&prior.style.width!==(vessels.span(row.to,s.level.spirit))+'%'){
          const width=prior.style.width;
-         prior.outerHTML=vessels.glass(i,row.to,s.level.spirit);
+         prior.outerHTML=vessels.glass(row.to,s);
          const resized=part(i,'.vessel');
          await move(resized,[{width},{width:resized.style.width}],270);
        }

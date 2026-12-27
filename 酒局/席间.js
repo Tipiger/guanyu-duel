@@ -65,6 +65,7 @@
    const ms=auto?Math.min(4650,1820+desc.length*57):0;
    const emphasize=esc(desc).replace(/(再喝\d+次原杯|多加\d+点|少加\d+点|减少\d+点|增加\d+点|额外增加\d+点|补喝剩余杯|免除首杯醉意|转给关羽|锁定|由你选择|你替关羽选杯|换大盏|减半|翻开|双方各喝|同点|点数较[低高]|至少\d+点|不超过\d+点|\d+点)/g,'<em>$1</em>');
    box.innerHTML='<div class="ruleCard"><div class="ruleTrim"></div>'+
+     (auto&&s.endless&&s.round===1?nightCrest(s.stage-2):'')+
      '<div class="ruleHero">'+art.print(x)+'<div><span>第 '+s.round+' 轮　·　本轮规则</span><h2 id="ruleName">'+esc(x.short)+'</h2></div></div>'+
      '<p id="ruleDesc">'+emphasize+'</p>'+
      '<small>'+(auto?'点任意处收起':'点任意处返回')+'</small>'+(auto?'<div class="ruleTimer" style="--read:'+ms+'ms"></div>':'')+'</div>';
@@ -188,8 +189,9 @@
    const tag=marks.filter(x=>!['插标','火 ×2','漏半'].includes(x)).slice(0,1).join('')+delta;
    const label=tag+(tag&&mods.some(k=>['fire','seal'].includes(k))?' ':'')+(mods.includes('fire')?'火×2':'')+(mods.includes('seal')?'漏半':'');
    const sticker=label?'<span class="sticker '+(inf.delta<0?'green':'')+'">'+esc(label)+'</span>':'';
-   const face=secret||covered?vessels.lid(i):vessels.glass(i,n,s.level.spirit);
-   const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+(secret||covered?'点数未知':n+'点')+' '+esc(label)+' '+action;
+   const face=secret||covered?vessels.lid(i):vessels.glass(n,s);
+   const points=secret||covered?'点数未知':n+'点'+(vessels.strong(n,s)?' 金色兽耳盏':'');
+   const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+points+' '+esc(label)+' '+action;
    return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1?action+' ›':'':action||'')+'</span></button>';
  }
  function formatted(text){return esc(text).replace(/([＋+−]?\d+(?:至\d+)?(?:点|杯|张|次|轮|%)?)/g,'<em>$1</em>')}
@@ -497,7 +499,7 @@
    sheet('怎么玩',
     '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
     (game===free?'<p><b>普通模式</b>　连赢两局解锁无尽。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
-      '<p><b>无尽模式</b>　'+unlockText+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。你喝吐时结束，同时喝吐也算输。</p>'+
+      '<p><b>无尽模式</b>　'+unlockText+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
       '<p><b>每次击倒 1000 分</b>　击倒时你的醉意越高，险胜加分越多，累计最多再加 999 分。菜单里可以查本地榜。进度自动保存在这个浏览器，清除网站数据会清空存档。</p>':'')+
     '<p><b>先看酒，再点杯</b>　酒越烈，杯越大。每点酒默认增加 1 点醉意。点任意杯开始打乱。酒罩一样大，揭罩后才看得到杯型和点数。'+(s.challenge?'残局只打一轮。':s.trial?'试梗固定杯位，只打一轮。':'每局备酒时可换酒 1 次，不换规则和牌。')+'</p>'+
     '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，最多存 3 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
@@ -1095,5 +1097,6 @@
      $('loadingNote')?.remove();syncSound();
    }else if($('loadingNote'))$('loadingNote').textContent=loadText();
  };
+ banquetNight({$,motion:touchMotion});
  syncSound();begin();
 })();
