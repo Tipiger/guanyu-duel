@@ -56,7 +56,8 @@ function director(){
  }
  // 关羽之歌随单页离线运行。滑动变阻器只使用导入的原声。本机替换只在当前浏览器生效。
  // 常驻背景音乐有独立的播放器。短界面音、过场和跳过动画都不更改它的播放位置。
- let interacted=false,bed=null,runId=0,resumeAt=0,level=.52,paused=false;
+ let interacted=false,bed=null,runId=0,themeKey='theme',level=.52,paused=false;
+ const positions={theme:0,remix:0};
  try{
    const saved=localStorage.getItem('duel.bgm.level');
    if(saved!=null&&Number.isFinite(+saved))level=Math.max(0,Math.min(1,+saved));
@@ -64,13 +65,18 @@ function director(){
  }catch{}
  // 台词只占一个声道。压低伴奏和桌面拟音，常驻曲的播放头始终向前。
  const voices=window.SGVOICES||{};
- let voice=null,voiceLevel=.90;
+ const sayings=new Set(window.SGDATA.items.filter(item=>item.type==='T').map(item=>item.id));
+ const replies=new Map(Object.entries(voices).filter(([,v])=>sayings.has(v.sg)).map(([key,v])=>[v.sg,key]));
+ const replyKey=item=>replies.get(item?.id);
+ let voice=null,voiceLevel=.90,silenceAt=0;
  try{
    const saved=localStorage.getItem('duel.voice.level');
    if(saved!==null&&Number.isFinite(+saved))voiceLevel=Math.max(0,Math.min(1,+saved));
  }catch{}
  function syncLevel(){
    const talking=!!voice?.node&&voiceLevel>0;
+   const replay=document.getElementById('quoteVoice');
+   if(replay&&!replay.hidden)replay.setAttribute('aria-pressed',String(talking&&voice.key===replay.dataset.key));
    const target=music?0:level*(talking ? .37 : 1);
    const ramp=talking ? .018 : .125;
    if(bed?.gain)bed.gain.gain.setTargetAtTime(target,context.currentTime,ramp);
@@ -94,7 +100,8 @@ function director(){
    if(old.node){
      const now=context.currentTime;
      old.gain.gain.setTargetAtTime(.0001,now,.003);
-     try{old.node.stop(now+.016)}catch{}
+     silenceAt=now+.016;
+     try{old.node.stop(silenceAt)}catch{}
    }
    syncLevel();old.done?.(false);
  }
@@ -102,7 +109,6 @@ function director(){
  function playVoice(key,done){
    const clip=voices[key];
    if(!clip?.audio||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
-   const delay=voice?.node ? .018 : 0;
    stopVoice();
    const entry=voice={key,done};
    decodeTrack('voice/'+key).then(buffer=>{
@@ -116,7 +122,8 @@ function director(){
        if(voice!==entry)return;
        voice=null;syncLevel();done?.(true);
      };
-     syncLevel();node.start(context.currentTime+delay);
+     // 切关和换试听都会先停旧句。即使新片段已缓存，也让上一句先淡出。
+     syncLevel();node.start(Math.max(context.currentTime,silenceAt));
    }).catch(()=>{if(voice===entry)stopVoice()});
    return clip.ms;
  }
@@ -126,20 +133,27 @@ function director(){
    syncLevel();
  }
  function position(){
-   if(!bed)return resumeAt;
+   if(!bed)return positions[themeKey];
    if(bed.el)return bed.el.currentTime;
-   if(!bed.node)return resumeAt;
+   if(!bed.node)return positions[themeKey];
    const elapsed=bed.startAt+context.currentTime-bed.at;
    return elapsed<bed.hi?elapsed:bed.lo+(elapsed-bed.hi)%(bed.hi-bed.lo);
  }
- function haltTheme(reset=false){
+ function haltTheme(reset=false,fade=false){
    runId++;
-   resumeAt=reset?0:position();
+   positions[themeKey]=reset?0:position();
    const old=bed;bed=null;
    if(!old)return;
    if(old.el){
      clearInterval(old.timer);old.el.ontimeupdate=old.el.onended=null;
      old.el.pause();old.el.removeAttribute('src');old.el.load();
+   }
+   if(fade&&old.node&&!old.el&&context.state==='running'){
+     const now=context.currentTime;
+     old.gain.gain.cancelScheduledValues(now);
+     old.gain.gain.setTargetAtTime(0,now,.012);
+     old.node.onended=()=>{old.node.disconnect();old.gain.disconnect()};
+     old.node.stop(now+.075);return;
    }
    try{old.node?.stop()}catch{}
    old.node?.disconnect();old.gain?.disconnect();
@@ -161,17 +175,29 @@ function director(){
    }
  }
  function allowed(){return enabled&&!paused&&interacted&&!document.hidden}
+ // 只在切换模式时换曲。保留两首歌各自的位置，手机只缓存当前背景乐的 PCM。
+ function selectTheme(endless){
+   const next=endless?'remix':'theme';
+   if(themeKey===next)return;
+   haltTheme(false,true);
+   buffers.delete(themeKey);
+   themeKey=next;
+   startTheme();
+ }
  async function startTheme(restart=false){
    if(restart)haltTheme(true);
    if(!allowed())return false;
    if(bed)return true;
-   const track=clips.get('theme'),ticket=++runId,entry={};
+   const key=themeKey,track=clips.get(key)||(key==='remix'?builtInRemix:null);
+   const ticket=++runId,entry={},resumeAt=positions[key];
    bed=entry;
    const offset=track?.offset||0,end=track?.end||Infinity;
-   const from=resumeAt>=offset&&resumeAt<end?resumeAt:offset;
+   // 带首播前奏的曲目从零开始，暂停时也可以停在循环区之前。
+   const first=track?.intro?0:offset;
+   const from=resumeAt>=first&&resumeAt<end?resumeAt:first;
    const current=()=>bed===entry&&ticket===runId&&allowed();
    try{
-     const buffer=await decodeTrack('theme');
+     const buffer=await decodeTrack(key);
      if(!current())return false;
      if(!buffer||!master)throw Error('native');
      const lo=track?Math.min(offset,Math.max(0,buffer.duration-.1)):overlap,hi=Math.min(end,buffer.duration);
@@ -186,7 +212,7 @@ function director(){
    }catch{
      // 长音频和长视频用浏览器的原生音频通道播放，只读本机文件。
      if(!current())return false;
-     const el=entry.el=new Audio(track?.url||'data:audio/mpeg;base64,'+window.SGAUDIO.theme);
+     const el=entry.el=new Audio(track?.url||'data:audio/mpeg;base64,'+window.SGAUDIO[key]);
      el.preload='auto';el.playsInline=true;
      el.loop=!track||offset===0&&Math.abs(end-track.duration)<.02;
      if(context&&master&&context.createMediaElementSource){
@@ -222,8 +248,8 @@ function director(){
    if(document.hidden){stopVoice();haltTheme()}
    else if(interacted&&enabled)unlock();
  }
- const clips=new Map(),clipNames={theme:'关羽之歌',slide:'滑动变阻器'},limits={slide:12};
- const requests={theme:0,slide:0},buffers=new Map(),decoding=new Map();
+ const clips=new Map(),clipNames={theme:'关羽之歌',remix:'换大盏 Remix',slide:'滑动变阻器'},limits={slide:12};
+ const requests={theme:0,remix:0,slide:0},buffers=new Map(),decoding=new Map();
  let bg,requestDb;
 
  const dbReady=new Promise(resolve=>{
@@ -234,37 +260,78 @@ function director(){
      requestDb.onerror=requestDb.onblocked=()=>resolve(null);
    }catch{resolve(null)}
  });
- function bind(key,file,duration=0,buffer=null){
-   if(key==='theme')haltTheme(true);
-   else stopTrack();
+ // 只认导出时写入的整组 ID3v2.3 采样帧标记。无标签或不完整时沿用普通选段。
+ function readThemeLoop(bytes,duration){
+   if(!(bytes instanceof ArrayBuffer)||bytes.byteLength<10)return;
+   const u=new Uint8Array(bytes),view=new DataView(bytes);
+   if(view.getUint32(0)!==0x49443303||u[5]!==0||u.subarray(6,10).some(b=>b>127))return;
+   const limit=10+u.subarray(6,10).reduce((n,b)=>n*128+b,0);
+   if(limit>u.length||limit>65536)return;
+   const marks={};
+   for(let i=10;i+10<=limit&&u[i];){
+     const size=view.getUint32(i+4),next=i+10+size;
+     if(!size||next>limit)return;
+     // TXXX，编码 0，字段名和数值都是 ASCII。
+     if(view.getUint32(i)===0x54585858&&!view.getUint16(i+8)&&!u[i+10]&&size<=40){
+       const hit=/^LOOP(START|END|LENGTH|RATE)\0(\d{1,10})\0?$/.exec(String.fromCharCode(...u.subarray(i+11,next)));
+       if(hit)marks[hit[1]]=Number(hit[2]);
+     }
+     i=next;
+   }
+   const {START:s,END:e,LENGTH:n,RATE:r}=marks;
+   if(r>=8000&&r<=192000&&s>0&&n>=r*.1&&e-s===n&&(duration===undefined||Math.abs(e/r-duration)<.15))
+     return {start:s/r,end:e/r};
+ }
+ // 定稿游戏 MP3 的 ID3v2.3 标记已按采样帧对齐。只读标签，避免普通局预解码整首 Remix。
+ const builtInRemix=(()=>{
+   const prefix=window.SGAUDIO.remix?.slice(0,4*Math.ceil(65536/3));
+   if(!prefix)return null;
+   const intro=readThemeLoop(Uint8Array.from(atob(prefix),c=>c.charCodeAt(0)).buffer);
+   return intro&&{intro,offset:intro.start,end:intro.end,duration:intro.end};
+ })();
+ function bind(key,file,duration=0,buffer=null,bytes=null){
+   if(key===themeKey)haltTheme(true);
+   else if(key==='slide')stopTrack();
+   else positions[key]=0;
    if(clips.has(key))URL.revokeObjectURL(clips.get(key).url);
    clips.delete(key);buffers.delete(key);decoding.delete(key);
    if(file){
-     const item={file,url:URL.createObjectURL(file),name:file.name||clipNames[key],duration,offset:0,end:Math.min(duration,limits[key]||Infinity)};
+     const intro=key!=='slide'?readThemeLoop(bytes,buffer?.duration??duration):null;
+     if(intro)duration=intro.end;
+     const item={file,url:URL.createObjectURL(file),name:file.name||clipNames[key],duration,intro,offset:intro?.start??0,end:Math.min(duration,limits[key]||Infinity)};
      item.max=Number.isFinite(duration)?Math.max(0,Math.floor((duration-.1)*100)/100):0;
      clips.set(key,item);
-     if(buffer)buffers.set(key,{item,buffer});
-     else if(context)decodeTrack(key).catch(()=>{});
+     if(key===themeKey||key==='slide'){
+       if(buffer)buffers.set(key,{item,buffer});
+       else if(context)decodeTrack(key).catch(()=>{});
+     }
    }
  }
  function saveRange(key){
    const item=clips.get(key);
-   if(key==='theme')startTheme(true);else stopTrack(.05);
+   if(key===themeKey){
+     haltTheme(true);positions[key]=item.offset;startTheme();
+   }else if(key==='slide')stopTrack(.05);
    try{localStorage.setItem('duel.cue.'+key,JSON.stringify([item.name,item.file.size,item.offset,item.end]))}catch{}
+ }
+ // 面板只显示两位小数。恢复默认值时保留曲目精确到帧的接缝。
+ function cueTime(value,mark){
+   const t=Math.round((Number(value)||0)*100)/100;
+   return mark!=null&&Math.round(mark*100)/100===t?mark:t;
  }
  function setOffset(key,value,save=true){
    const item=clips.get(key);if(!item)return 0;
-   const max=key==='theme'?Math.min(item.max,Math.max(0,item.end-.10)):item.max;
-   item.offset=Math.min(max,Math.max(0,Math.round((Number(value)||0)*100)/100));
+   const max=key!=='slide'?Math.min(item.max,Math.max(0,item.end-.10)):item.max;
+   item.offset=Math.min(max,Math.max(0,cueTime(value,item.intro?.start)));
    if(key==='slide'){
      if(item.end<item.offset+.1)item.end=Math.min(item.duration,item.offset+limits.slide);
      item.end=Math.min(item.end,item.offset+limits.slide);
    }
    if(save)saveRange(key);return item.offset;
  }
- function setEnd(value,save=true,key='theme'){
+ function setEnd(value,save=true,key=themeKey){
    const item=clips.get(key);if(!item)return 0;
-   item.end=Math.min(item.duration,item.offset+(limits[key]||Infinity),Math.max(item.offset+.10,Math.round((Number(value)||0)*100)/100));
+   item.end=Math.min(item.duration,item.offset+(limits[key]||Infinity),Math.max(item.offset+.10,cueTime(value,item.intro?.end)));
    if(save)saveRange(key);return item.end;
  }
  const ready=dbReady.then(db=>Promise.all(Object.keys(clipNames).map(key=>new Promise(done=>{
@@ -278,7 +345,7 @@ function director(){
        try{
          // 兼容此前已存的 File。WebKit 的临时会话不能持久化 Blob，改存原始字节。
          const file=r instanceof Blob?r:new File([r.bytes],r.name,{type:r.type});
-         bind(key,file,r.duration);
+         bind(key,file,r.duration,null,r.bytes);
          const [name,size,offset,end]=JSON.parse(localStorage.getItem('duel.cue.'+key)||'[]');
          if(name===file.name&&size===file.size){setOffset(key,offset,false);if(end)setEnd(end,false,key)}
        }catch{}
@@ -304,7 +371,11 @@ function director(){
    if(!override&&!audio)return;
    // 长录音交给浏览器按需读取，避免一次解码数分钟 PCM 占满手机内存。
    if(override&&(override.duration>125||override.file.size>32*1024*1024))return;
-   if(buffers.get(key)?.item===override&&buffers.has(key))return buffers.get(key).buffer;
+   const cached=buffers.get(key);
+   if(cached&&cached.item===override){
+     if(key.startsWith('voice/')){buffers.delete(key);buffers.set(key,cached)}
+     return cached.buffer;
+   }
    if(decoding.has(key))return decoding.get(key);
    const job=readAudio(key,override,audio);decoding.set(key,job);
    try{return await job}finally{if(decoding.get(key)===job)decoding.delete(key)}
@@ -319,7 +390,15 @@ function director(){
    }
    const buffer=await context.decodeAudioData(data);
    if(key==='theme'&&!override)joinTheme(buffer);
-   if(clips.get(key)===override)buffers.set(key,{item:override,buffer});return buffer;
+   if(clips.get(key)===override&&(!(key in positions)||key===themeKey)){
+     buffers.set(key,{item:override,buffer});
+     // 试听整本台词时，手机只保留最近 12 段解码后的对白。常驻音乐和自选音轨不淘汰。
+     if(key.startsWith('voice/')){
+       const speech=[...buffers.keys()].filter(k=>k.startsWith('voice/'));
+       if(speech.length>12)buffers.delete(speech[0]);
+     }
+   }
+   return buffer;
  }
  function stopTrack(fade=0){
    token++;
@@ -392,8 +471,8 @@ function director(){
    }
    if(serial!==requests[key])return false;
    try{localStorage.removeItem('duel.cue.'+key)}catch{}
-   bind(key,file,duration,buffer);
-   if(key==='theme'){
+   bind(key,file,duration,buffer,record?.bytes);
+   if(key===themeKey){
      if(file){paused=false;try{localStorage.setItem('duel.bgm.paused','no')}catch{}}
      startTheme();
    }
@@ -472,6 +551,8 @@ function director(){
    try{localStorage.setItem('duel.sound',enabled?'on':'off')}catch{}
  }
  return {run,stop,toggle,sfx,unlock,clips,clipNames,limits,attach,playTrack,stopTrack,tension,setVolume,setOffset,setEnd,setLevel,pauseTheme,visibility,ready,
-   voices,playVoice,stopVoice,setVoiceLevel,get voiceLevel(){return voiceLevel},get voiceKey(){return voice?.key},
+   selectTheme,get themeKey(){return themeKey},
+   voices,replyKey,playVoice,stopVoice,setVoiceLevel,get voiceLevel(){return voiceLevel},get voiceKey(){return voice?.key},
+   get unlocked(){return !!master&&interacted&&enabled&&volume>0&&voiceLevel>0},
    get level(){return level},get paused(){return paused},get scene(){return scene},get volume(){return volume},get enabled(){return enabled}};
 }

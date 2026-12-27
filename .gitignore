@@ -6,10 +6,14 @@
 !/docs/
 /docs/*
 !/docs/index.html
+!/docs/台词来源.md
 !/docs/.nojekyll
 !/scripts/
 /scripts/*
 !/scripts/build.py
+!/scripts/test-progression.cjs
+!/scripts/test-browser.cjs
+!/scripts/test-endless-music.cjs
 !/酒局/
 /酒局/*
 !/酒局/席间.css
@@ -17,6 +21,8 @@
 !/酒局/小游戏.js
 !/酒局/桌上道具.js
 !/酒局/engine.js
+!/酒局/酒量.js
+!/酒局/存档.js
 !/酒局/结算.js
 !/酒局/残局.js
 !/酒局/声音.js
@@ -26,4 +32,5 @@
 !/酒局/剪影.js
 !/酒局/杯具.js
 !/酒局/动作.js
+!/酒局/开场.js
 !/酒局/席间.js

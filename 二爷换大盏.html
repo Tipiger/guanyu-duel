@@ -36,6 +36,7 @@
 <defs>
   <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#edc47b"/><stop offset="1" stop-color="#a75332"/></linearGradient>
   <linearGradient id="hair" x2=".2" y2="1"><stop stop-color="#171c1b"/><stop offset=".67" stop-color="#0a1515"/><stop offset="1" stop-color="#001319"/></linearGradient>
+  <linearGradient id="frostHair" x1=".14" y1=".34" x2=".83" y2=".87"><stop stop-color="#acbfc9"/><stop offset=".32" stop-color="#f9f8ec"/><stop offset=".6" stop-color="#dce4e4"/><stop offset=".9" stop-color="#fffbed"/><stop offset="1" stop-color="#bbcecf"/></linearGradient>
   <linearGradient id="robe" x1=".15" y1=".15" x2=".8" y2=".85"><stop stop-color="#39916f"/><stop offset=".5" stop-color="#11624f"/><stop offset="1" stop-color="#0a423a"/></linearGradient>
   <linearGradient id="face" x1=".9" y1=".2" x2=".15" y2=".8"><stop stop-color="#f2804a"/><stop offset=".55" stop-color="#cd4c2c"/><stop offset="1" stop-color="#963323"/></linearGradient>
   <linearGradient id="metal" x2=".9" y2=".35"><stop stop-color="#9d6337"/><stop offset=".35" stop-color="#f6d086"/><stop offset="1" stop-color="#c98642"/></linearGradient>
@@ -48,7 +49,11 @@
   <path d="M57 41Q34 32 25 50Q18 64 4 55Q13 73 29 62L26 69Q41 64 57 41Z" fill="#056251"/>
   <path d="M55 38Q25 27 19 41Q14 47 8 43Q14 57 26 47Q38 38 50 51Z" fill="url(#robe)"/>
   <path d="M19 43Q28 35 37 37M24 58L40 49" stroke="#61aa80" fill="none" stroke-width="1.4"/>
-  <path d="M58 45Q36 55 41 91L32 105L74 110L110 89L114 45Z" fill="#192626"/>
+  <path class="locks" d="M58 45Q36 55 41 91L32 105L74 110L110 89L114 45Z" fill="#192626"/>
+  <g class="frost" display="none">
+    <path d="M53 48Q32 56 35 76Q36 94 22 100Q39 99 44 89L41 101Q56 94 55 66Z" fill="url(#frostHair)"/>
+    <path d="M45 59Q35 73 43 81M45 82Q44 91 37 94" fill="none" stroke="#738896" stroke-width="1.3"/>
+  </g>
   <path d="M16 145Q18 114 34 103L56 87L108 87L142 108L172 142Q152 158 95 157Q42 157 16 145Z" fill="url(#robe)"/>
   <path d="M40 101L54 84Q71 105 104 123L112 98Q121 100 127 110L111 152L83 154Z" fill="#ebcd8c"/>
   <path d="M60 99L82 112L91 146M111 111L114 120" stroke="#9c6f46" fill="none"/>
@@ -72,6 +77,10 @@
   <path d="M57 40Q59 77 75 81Q92 90 105 80L119 69Q119 109 129 131L120 126Q119 152 106 162Q95 156 88 144L92 161Q72 157 65 143Q53 132 51 107Q48 90 57 67Z" fill="url(#hair)"/>
   <path d="M63 80Q64 107 90 145M56 86Q55 119 70 138M83 96Q84 130 104 153M93 103Q96 120 106 132M113 96Q114 114 121 121M111 126L108 147" stroke="#39504a" stroke-width="1.5" fill="none"/>
   <path d="M61 91L69 112M71 125L83 141M99 135L106 148" stroke="#788273" opacity=".8" stroke-width=".9" fill="none"/>
+  <g class="frost" display="none" stroke-width="1.2" fill="none">
+    <path d="M54 84Q40 129 78 151M71 94Q77 132 104 156M103 94Q99 119 113 141M121 101Q125 120 134 128" stroke="#fffced" stroke-width="2.1"/>
+    <path d="M73 90Q73 116 90 135M64 98Q65 124 79 135M116 106Q117 129 125 137M98 118Q98 133 110 143" stroke="#8097a3"/>
+  </g>
   <path d="M59 41L66 51Q69 60 74 65L72 73L82 81L95 87L112 83L119 68L117 45L109 39Z" stroke="none" fill="url(#face)"/>
   <g class="eyes stern">
   <path d="M66 53Q82 62 93 61Q90 69 83 67Q77 67 66 53ZM104 59L119 50Q118 64 110 65Z" fill="#88332a" stroke="none"/>
@@ -130,7 +139,8 @@
   <path d="M111 144L126 128L147 144" stroke="#edc67a" stroke-width="2" fill="none"/>
   </g>
 </g>
-</svg><!--立绘结束--><p aria-live="polite" id="quote"></p></div>
+</svg><!--立绘结束--><p id="quote"><button id="quoteVoice" data-a="quoteVoice" aria-pressed="false" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><span aria-live="polite" id="quoteText"></span></p>
+</div>
 <nav id="steps" aria-label="回合进度"></nav>
 <section id="edict" aria-label="本轮规则"></section>
 <section id="table" aria-label="酒杯"></section>
@@ -143,11 +153,20 @@
 <div id="barrier" hidden><button id="hold" data-a="hold" aria-pressed="false" hidden>定格</button><button data-a="fast">跳过动画 ›</button></div>
 <div class="reader" role="status" id="announce"></div>
 </main>
+<dialog id="intro" aria-label="开场 · 二爷，换大盏！">
+  <div id="introScene" aria-hidden="true"></div>
+  <p class="reader" id="introLine" aria-live="polite"></p>
+  <button id="introSound" type="button"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg>点按听原声</button>
+  <button id="introSkip" type="button">跳过 <span aria-hidden="true">›</span></button>
+  <div id="introTime" aria-hidden="true"></div>
+</dialog>
 <dialog id="briefing" aria-labelledby="ruleName" aria-describedby="ruleDesc"></dialog>
 <dialog id="verdict" aria-labelledby="outcome"></dialog>
 <dialog id="sheet" aria-labelledby="dialogTitle"><div id="sheetbody"></div><button class="close" data-a="close">继续游戏</button></dialog>
 <div id="stage" hidden><div id="screen"></div><button data-a="skip">跳过 ›</button></div>
 <script src="酒局/牌库.js"></script>
+<script src="酒局/酒量.js"></script>
+<script src="酒局/存档.js"></script>
 <script src="酒局/结算.js"></script>
 <script src="酒局/小游戏.js"></script>
 <script src="酒局/engine.js"></script>
@@ -160,5 +179,6 @@
 <script src="酒局/杯具.js"></script>
 <script src="酒局/桌上道具.js"></script>
 <script src="酒局/动作.js"></script>
+<script src="酒局/开场.js"></script>
 <script src="酒局/席间.js"></script>
 </body></html>

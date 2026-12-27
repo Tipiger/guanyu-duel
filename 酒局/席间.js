@@ -4,28 +4,31 @@
  const esc=s=>String(s??'').replace(/[<>&"']/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
  const btn=(a,text,cls='',off=false)=>'<button data-a="'+a+'" class="'+cls+'" '+(off?'disabled':'')+'>'+text+'</button>';
  const items=window.SGDATA.items, media=director(),art=banquetArt();
+ const byId=new Map(items.map(x=>[x.id,x]));
  const read=(k,init)=>{try{return JSON.parse(localStorage.getItem('duel.v4.'+k))??init}catch{return init}};
  const store=(k,v)=>{try{localStorage.setItem('duel.v4.'+k,JSON.stringify(v))}catch{}};
- const memory=read('seen',{}),free=banquet(items,Math.random,memory);
+ const archive=duelArchive(items,null,read('score',{}));
+ const memory=read('seen',{}),free=banquet(items,Math.random,memory,archive.unlocked);
+ const resumed=free.restore(archive.progress);
+ const countNew=key=>free.pools.full[key].length-free.pools.normal[key].length;
+ const unlockText='新增 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
  const solved=new Set(read('solved',[]));
- const scoresFor=key=>read(key,{win:0,loss:0,tie:0,streak:0,best:0});
- const recordsByMode={score:scoresFor('score'),expert:scoresFor('expert')};
- const scoreKey=()=>game.s.expert?'expert':'score';
- const levelName=expert=>expert?'高手局':'普通局';
- const opponentRule=s=>s.challenge||s.expert?'关羽从剩余酒杯中选择点数最低的一杯。':'关羽从剩余酒杯中随机选择1杯。';
+ const levelName=s=>s.endless?'无尽 · 第 '+(s.stage-2)+' 局':'普通 · 第 '+s.stage+' 局';
+ const opponentRule=s=>s.challenge?'关羽从剩余酒杯中选择点数最低的一杯。':'关羽从剩余酒杯中随机选择1杯。';
  const results={win:'你赢了',loss:'关羽获胜',tie:'平局'};
  const trialItem=()=>items.find(x=>'#'+x.id===location.hash);
  const challengeIndex=()=>challenges.findIndex((c,i)=>location.hash==='#C'+(i+1));
  const pos=['左杯','中杯','右杯'];
  const aims={letter:'翻开一杯暗酒',flag:'给关羽的酒插标',paper:'选择一杯翻开',seal:'选一杯刺穿',eat:'选一杯做下酒菜',love:'点要移除的酒杯',cover:'点要扣上饭的杯',sword:'选两杯，各斩一剑',pain:'选一杯交给关羽',guess:'翻开一杯验证点数',edit:'点要修改的杯',book:'翻开一杯暗酒',honey:'选一杯换成蜜水或烈酒',create:'点一杯立为主公',duck:'选一杯改变点数',fire:'点燃一杯酒'};
  const sign=n=>n<0?'−'+Math.abs(n):'+'+n;
- const roundTitle=s=>s.challenge?(s.over==='win'?'挑战成功':'挑战未通过'):(results[s.over]||'本轮结算');
+ const roundTitle=s=>s.challenge?(s.over==='win'?'挑战成功':'挑战未通过'):s.endless&&s.over?(s.over==='win'?'关羽喝吐了！':'无尽结束'):(results[s.over]||'本轮结算');
  const stepNames=['备酒','出牌','你选杯','关羽选','对饮','结算'];
  const stateStage=s=>['show','exchange'].includes(s.mode)?0:['take','reconsider'].includes(s.mode)||s.mode==='offer'&&s.his===null?2:['opponent','offer','reply','host'].includes(s.mode)?3:s.mode==='chosen'?4:s.mode==='result'?5:1;
  const inPlay=s=>['aim','guess','readMore','cover','edit','shoot','mini'].includes(s.mode);
  const touchMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const intro=banquetIntro({$,media,reduced:()=>touchMotion.matches});
  let speed=read('speed',1)===2?2:1,gauge=null,busy=false;
- const fx=makeTimeline({$,art,media,esc,reduced:()=>touchMotion.matches,speed:()=>speed,stage,render,cup,stats:updateStats,current:()=>game});
+ const fx=makeTimeline({$,art,media,esc,reduced:()=>touchMotion.matches,speed:()=>speed,stage,render,cup,stats:updateStats,checkpoint,current:()=>game});
  let game,oldLine,oldPhase,confirmAction;
  function syncSound(){
    $('sound').setAttribute('aria-pressed',String(media.enabled));
@@ -55,11 +58,11 @@
  }
  function showRule(auto=false){
    const s=game.s,x=s.event,box=$('briefing');
-   if(!x||busy||pulse||$('sheet').open||$('verdict').open)return;
+   if(!x||busy||pulse||$('sheet').open||$('verdict').open||$('intro').open)return;
    if(auto&&(!['exchange','show'].includes(s.mode)||announced.get(s)===s.round))return;
    const desc=effect(x);
    const ms=auto?Math.min(4650,1820+desc.length*57):0;
-   const emphasize=esc(desc).replace(/(再喝\d次原杯|多加\d点|少加\d点|减少\d点|增加\d点|额外增加\d点|补喝剩余杯|免除首杯醉意|转给关羽|锁定|由你选择|你替关羽选杯|换大盏|减半|翻开|双方各喝|同点|点数较[低高]|至少\d点|不超过\d点|\d点)/g,'<em>$1</em>');
+   const emphasize=esc(desc).replace(/(再喝\d+次原杯|多加\d+点|少加\d+点|减少\d+点|增加\d+点|额外增加\d+点|补喝剩余杯|免除首杯醉意|转给关羽|锁定|由你选择|你替关羽选杯|换大盏|减半|翻开|双方各喝|同点|点数较[低高]|至少\d+点|不超过\d+点|\d+点)/g,'<em>$1</em>');
    box.innerHTML='<div class="ruleCard"><div class="ruleTrim"></div>'+
      '<div class="ruleHero">'+art.print(x)+'<div><span>第 '+s.round+' 轮　·　本轮规则</span><h2 id="ruleName">'+esc(x.short)+'</h2></div></div>'+
      '<p id="ruleDesc">'+emphasize+'</p>'+
@@ -72,7 +75,9 @@
  $('briefing').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();media.unlock();closeRule()});
  $('briefing').addEventListener('cancel',e=>{e.preventDefault();closeRule()});
  $('briefing').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeRule()}});
- function begin(reset=false,expert=free.s?.expert||false){
+ function begin(reset=false,endless=false,fromHash=false){
+   const firstVisit=!game;
+   intro.finish(false);
    if($('sheet').open)$('sheet').close();
    if($('verdict').open)$('verdict').close();
    closeRule(false);putDown();cancelDrag();fx.stop();busy=false;media.stop();media.stopTrack();oldLine=null;oldPhase='';
@@ -82,15 +87,27 @@
    }else{
      game=free;
      if(!game.s||reset){
-       game.newGame(null,!!game.s?.over&&expert===game.s.expert,{expert});
+       game.newGame(null,!!game.s?.over,{endless});
      }
    }
-   render('start');window.scrollTo(0,0);
-   if(location.hash==='#sound')soundSettings();
-   if(location.hash==='#voices')voiceMenu();
-   if(location.hash==='#minis')miniMenu();
-   if((game.s.mode==='opponent'||game.s.mode==='chosen')&&!game.s.trial)run('resume');
-   else {fx.start(game.s);showRule(true)}
+   media.selectTheme(game===free&&game.s.endless);
+   checkpoint();render('start');window.scrollTo(0,0);
+   // 自动开场只播给新档。恢复到选杯动画中途时，继续处理尚未完成的动作。
+   function resume(){
+     if(['opponent','chosen'].includes(game.s.mode)&&!game.s.trial)run('resume');
+     else if(game===free&&game.s.over&&!$('sheet').open)verdict(game.s);
+     else{fx.start(game.s);showRule(true)}
+   }
+   if(firstVisit&&((!resumed&&!location.hash&&!touchMotion.matches)||location.hash==='#intro')){
+     return intro.start(resume);
+   }
+   if(firstVisit||fromHash){
+     if(location.hash==='#sound')soundSettings();
+     if(location.hash==='#voices')voiceMenu();
+     if(location.hash==='#minis')miniMenu();
+   }
+   resume();
+   if(t?.type==='T'&&media.unlocked)media.playVoice(media.replyKey(t));
  }
  function go(hash){
    if($('sheet').open)$('sheet').close();
@@ -106,13 +123,14 @@
  }
  function scores(s){
    const player=(name,v,max,side)=>{
-     const small=s.expert&&side==='opponent'?'高手':'醉意';
-     return '<div class="profile '+side+(v>=max-3?' danger':'')+'"><div class="playername"><b>'+name+'</b><span>'+small+'</span></div>'+
-      '<div class="meter" role="meter" aria-label="'+name+'醉意" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+Math.min(v,max)+'"><i style="width:'+Math.min(100,v*100/max)+'%"></i></div>'+
+     const small=s.stage>1&&side==='opponent'?'':'<span>醉意</span>';
+     return '<div class="profile '+side+(v>=max-s.level.three?' danger':'')+'"><div class="playername"><b>'+name+'</b>'+small+'</div>'+
+      '<div class="meter" role="meter" aria-label="'+name+'醉意" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+Math.min(v,max)+'" style="--unit:'+100/Math.min(30,max)+'%"><i style="width:'+Math.min(100,v*100/max)+'%"></i></div>'+
       '<span class="score"><strong>'+v+'</strong> / '+max+'</span></div>';
    };
-   $('score').innerHTML='<div class="round">第 '+s.round+' 轮</div>'+player('关羽',s.guan,18,'opponent');
-   $('player').innerHTML=player('你',s.me,15,'me');
+   const badge=s.endless?'无尽 '+(s.stage-2):'普通 '+s.stage+'/2';
+   $('score').innerHTML='<div class="round">'+(game===free?'<small>'+badge+'</small>':'')+'第 '+s.round+' 轮</div>'+player(s.stage>1?'白发关羽':'关羽',s.guan,s.guanMax,'opponent');
+   $('player').innerHTML=player('你',s.me,s.meMax,'me')+(s.endless?btn('rank','击倒 '+s.knockouts+' 次<b>'+s.score+' 分</b> ›','scoreRank'):'');
  }
 
  function stage(index,title,small){
@@ -169,18 +187,18 @@
    const tag=marks.filter(x=>!['插标','火 ×2','漏半'].includes(x)).slice(0,1).join('')+delta;
    const label=tag+(tag&&mods.some(k=>['fire','seal'].includes(k))?' ':'')+(mods.includes('fire')?'火×2':'')+(mods.includes('seal')?'漏半':'');
    const sticker=label?'<span class="sticker '+(inf.delta<0?'green':'')+'">'+esc(label)+'</span>':'';
-   const face=secret||covered?vessels.lid(i):vessels.glass(i,n);
+   const face=secret||covered?vessels.lid(i):vessels.glass(i,n,s.level.spirit);
    const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+(secret||covered?'点数未知':n+'点')+' '+esc(label)+' '+action;
    return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1?action+' ›':'':action||'')+'</span></button>';
  }
  function formatted(text){return esc(text).replace(/([＋+−]?\d+(?:至\d+)?(?:点|杯|张|次|轮|%)?)/g,'<em>$1</em>')}
  function effect(x){
    const s=game.s;
-   if(x.op==='pride')return '上轮'+(s.previousDiff>0?'关羽':'你')+'少喝，本轮'+(s.previousDiff>0?'关羽':'你')+'多加2点，'+(s.previousDiff>0?'你':'关羽')+'少加2点醉意。';
+   if(x.op==='pride')return '上轮'+(s.previousDiff>0?'关羽':'你')+'少喝，本轮'+(s.previousDiff>0?'关羽':'你')+'多加'+s.level.two+'点，'+(s.previousDiff>0?'你':'关羽')+'少加'+s.level.two+'点醉意。';
    if(x.op==='back'&&s.lastPlayed)return '取回上轮最后打出的「'+s.lastPlayed.short+'」，可立即使用。';
-   if(x.op==='shark'&&s.pair)return '喝到成对的'+s.pair+'点酒，额外增加2点醉意。';
-   if(x.op==='ha')return '你本轮每打出1张牌，关羽多加1点醉意。已出'+s.played.length+'张。';
-   return x.play;
+   if(x.op==='shark'&&s.pair)return '喝到成对的'+s.pair+'点酒，额外增加'+s.level.two+'点醉意。';
+   if(x.op==='ha')return '你本轮每打出1张牌，关羽多加'+s.level.one+'点醉意。已出'+s.played.length+'张。';
+   return duelLevels.text(s,x);
  }
  function edict(s){
    const x=s.event;
@@ -196,7 +214,8 @@
  function cardFace(x,i,a,label,cls='',drag=false,detail=effect(x)){
    const face=art.print(x);
    const action=a?' data-a="'+a+'"':' disabled';
-   return '<button class="playcard '+cls+'"'+action+' data-card="'+x.op+'" data-index="'+i+'"'+(drag?' data-drag="'+i+'"':'')+' aria-label="'+esc(x.short+'，'+label+'。'+detail)+'">'+
+   const special=game.s.endless&&duelLevels.capacity.has(x.op);
+   return '<button class="playcard '+cls+(special?' changesMax':'')+'"'+action+' data-card="'+x.op+'" data-index="'+i+'"'+(drag?' data-drag="'+i+'"':'')+' aria-label="'+esc(x.short+'，'+label+'。'+detail)+'">'+
     '<span class="filigree"></span>'+face+'<span class="card-desc"><span class="card-header"><b>'+esc(x.short)+'</b><span class="state">'+esc(label)+'</span></span>'+
     '<span class="rule-text">'+formatted(detail)+'</span></span></button>';
  }
@@ -204,7 +223,7 @@
    const first=s.mode==='show',choosing=s.mode==='exchange',burn=s.mode==='readMore',offer=s.mode==='offer';
    const count=s.hand.length;
    const title=choosing?'手牌已满 · 点牌弃掉':burn?'点一张手牌烧掉':offer?'点亮牌回应':first?'你的手牌':'手牌';
-   const debt=s.owedFromLast?'归还子龙 +2':s.debt?'下轮还 2 点':'';
+   const debt=s.owedFromLast?'归还子龙 +'+s.owedFromLast:s.debt?'下轮还 '+s.debt+' 点':'';
    const right=choosing?'也可点新牌放弃':burn?'点已翻杯停止':offer?'点已选杯保留牌':first?'打乱后出牌':s.played.length?'已出 '+s.played.length+' 张':count?'可留牌，最多 3 张':'';
    const recap=s.mode==='plan'&&s.mini?.phase==='done'&&s.note;
    const caption='<div class="handCap"><b'+(recap?' class="miniRecap"':'')+'>'+esc(recap||title)+'</b><span>'+count+' / 3</span>'+(debt&&!recap?'<em>'+debt+'</em>':'')+(s.played.length&&!choosing&&!first&&!burn&&!offer?btn('played',right+' ›','spentList'):'<small>'+right+'</small>')+'</div>';
@@ -213,12 +232,12 @@
      const ready=(s.mode==='plan'||offer)&&!block;
      const canUse=ready||burn||choosing;
      const status=choosing?'弃掉':burn?'烧掉':ready?(reaction?'回应':tableGames.games[x.op]&&x.op!=='honey'?(count>1?'小游戏':tableGames.games[x.op]):game.dragPlan(i).enabled.length?(count>1?'选杯':'拖到酒杯'):(count>1?'即用':'点按出牌')):
-        first?(reaction?game.actionTiming(x.op):'特殊牌'):offer?'保留':block;
+        first?(reaction?game.actionTiming(x.op):s.endless&&duelLevels.capacity.has(x.op)?'改酒量':'特殊牌'):offer?'保留':block;
      const a=choosing?'trade'+i:burn?'burn'+i:ready?'hand'+i:'inspect'+i;
      return cardFace(x,i,a,status,(canUse?'ready ':'')+(reaction?'reaction ':'')+(first&&x===s.drawn?'fresh ':'')+(!canUse&&!first?'sleeping':''),ready&&(s.mode==='plan'||offer));
    }).join('');
    const last=s.played.at(-1);
-   if(!count&&last)return caption+'<div class="hand" data-count="1">'+cardFace(last,-1,'','已打出','spent',false,last.play)+'</div>';
+   if(!count&&last)return caption+'<div class="hand" data-count="1">'+cardFace(last,-1,'','已打出','spent')+'</div>';
    if(!count)return caption+'<div class="emptyHand">'+(s.trial?'本次试梗只演示规则或台词':'本轮没有剩余手牌')+'</div>';
    return caption+'<div class="hand" data-count="'+count+'">'+cards+'</div>';
  }
@@ -228,12 +247,12 @@
    if(s.mode==='guess'&&s.request==='guess')x={...x,id:'SG013name'};
    const cancel=game.canCancel();
    const texts={guess:s.guessed!=null?'已报'+s.guessed+'点。选1杯暗酒，猜中关羽喝，猜错自己喝。':null,
-     sword:s.first!=null?'已斩'+pos[s.first]+'。再斩1杯，未斩的酒多加2点醉意。':null,
+     sword:s.first!=null?'已斩'+pos[s.first]+'。再斩1杯，未斩的酒多加'+s.level.two+'点醉意。':null,
      book:s.first!=null?'手牌已弃。再翻开1杯暗酒。':null};
    const text=s.mode==='cover'?'被盖的'+pos[s.chosenIndex]+'为'+s.cups[s.chosenIndex]+'点。点盖碗锁给自己，点另外任意杯移除盖碗。':
     s.mode==='reconsider'?'你选了'+s.cups[s.mine]+'点。点原杯确认，或点别的杯重选。'+(s.denied.length?'最后一次重选。':'最多重选2次。'):
     s.mode==='reply'?({veto:'点剩余杯驳回，关羽改喝该杯。点关羽的杯维持原选。',fork:'点你的杯或关羽的杯将其叉出，改喝剩余杯。点剩余杯不移除。',joke:'点关羽的杯与他交换。点自己的杯保留原选。'})[x.op]:
-    texts[s.request]||x.play;
+    texts[s.request]||effect(x);
    return '<div class="hand" data-count="1">'+cardFace(x,-1,cancel?'cancel':'',cancel?'点牌取消':x.type==='E'?'本轮规则':'已出','selecting',false,text)+'</div>';
  }
  function drinkReport(s){
@@ -242,7 +261,11 @@
    let html=btn('bill',body+'<i>明细 ›</i>','report');
    if(s.upcoming){
      const up=s.upcoming;
-     html+='<div class="preview"><b>第 '+(s.round+1)+' 轮</b><span>规则　'+esc(up.event.short)+'</span><span>摸牌　'+esc(up.guest.short)+'</span><small>'+esc(up.event.play)+'</small></div>';
+     html+='<div class="preview"><b>第 '+(s.round+1)+' 轮</b><span>规则　'+esc(up.event.short)+'</span><span>摸牌　'+esc(up.guest.short)+'</span><small>'+esc(duelLevels.text(s,up.event))+'</small></div>';
+   }else if(game===free){
+     const tip=s.endless?s.over==='win'?'击倒 +1　得分 +'+r.reward+'　下一局关羽上限 '+duelLevels.nextMax(s):'共击倒 '+s.knockouts+' 次　最终得分 '+s.score:
+      s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+unlockText+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
+     html+='<div class="closing">'+esc(tip)+btn('verdict','查看结果 ›')+'</div>';
    }else html+='<p class="closing">'+esc(s.challenge&&s.over!=='win'?s.challenge.tip:(!s.over?'试梗结束，点任意杯再试一次。':s.over==='win'?'关羽醉倒，你赢了！':s.over==='loss'?'你先醉倒，关羽获胜。':'双方同时醉倒，平局。'))+'</p>';
    return html;
  }
@@ -251,31 +274,51 @@
    const line=z=>'<span>'+(z.side?'关羽':'你')+'　'+z.from+' <em class="'+(z.delta<0?'minus':'')+'">'+sign(z.delta)+'</em> → '+z.to+'</span>';
    const row=(title,caption,rows)=>'<section class="billRow"><b>'+esc(title)+'</b><small>'+esc(caption)+'</small>'+rows.map(line).join('')+'</section>';
    sheet('第 '+s.round+' 轮 · 结算明细',s.cupChanges.map(z=>'<section class="billRow"><b>'+esc(z.source.short)+'</b><small>修改杯内点数</small><span>'+pos[z.cup]+'　'+z.from+' '+sign(z.delta)+' → '+z.to+'</span></section>').join('')+s.immediate.map(z=>row(z.source.short,'出牌时',[z])).join('')+
+     s.capChanges.map(z=>row(z.source.short,'醉意上限 · 本次无尽有效',[z])).join('')+
      r.steps.map(part=>row(part.source?.short||'本轮饮酒',part.caption,part.rows)).join('')+
-     '<p class="totals">你 '+s.me+' / 15　关羽 '+s.guan+' / 18</p>');
+     '<p class="totals">你 '+s.me+' / '+s.meMax+'　关羽 '+s.guan+' / '+s.guanMax+'</p>'+
+     (r.reward?'<p>本次得分 +'+r.reward+'，其中击倒 1000 分，险胜 +'+(r.reward-1000)+' 分。</p>':''));
  }
  function expression(s){
    if(s.over==='win'||s.over==='tie')return 'tipsy';
    if(s.over==='loss')return 'smile';
-   if(s.mode==='result')return s.report.gainB>=6||s.report.supplement==='boostG'?'shock':s.guan>=15?'tipsy':s.report.gainA>s.report.gainB?'smile':'raised';
+   if(s.mode==='result')return s.report.gainB>=s.level.six||s.report.supplement==='boostG'?'shock':s.guan>=s.guanMax-s.level.three?'tipsy':s.report.gainA>s.report.gainB?'smile':'raised';
    if(s.mode==='reply'||s.switched||s.denied.length)return 'shock';
    if(inPlay(s)||s.played.length)return 'raised';
-   if(s.guan>=16)return 'tipsy';
+   if(s.guan>=s.guanMax-s.level.two)return 'tipsy';
    if(s.mode==='show'&&s.round>1&&s.me>s.guan||s.mode==='plan'&&s.round===1)return 'smile';
    return 'stern';
  }
- const continueKey=s=>s.challenge?s.over==='win'&&challengeIndex()<challenges.length-1?'nextC':'retry':s.trial?'retry':s.over?'again':'next';
- const continueLabel=s=>({nextC:'下一关',again:'再来一局',retry:s.trial?'再试一次':'再试本关',next:'下一轮'})[continueKey(s)];
+ const continueKey=s=>s.challenge?s.over==='win'&&challengeIndex()<challenges.length-1?'nextC':'retry':s.trial?'retry':!s.over?'next':s.over!=='loss'?'advance':s.endless?'endless':'again';
+ const continueLabel=s=>({nextC:'下一关',again:'从头开始',endless:'再战无尽',advance:s.over==='tie'?'重打本局':s.endless?'继续对饮':s.stage===1?'迎战白发关羽':'进入无尽',retry:s.trial?'再试一次':'再试本关',next:'下一轮'})[continueKey(s)];
+ function outcome(s){
+   if(s.endless){
+     const win=s.over==='win',r=s.report;
+     const line=win?'击倒 +1000　险胜 +'+(r.reward-1000):s.guan>=s.guanMax?'同轮喝吐，未计本次击倒':'你先喝吐了，本次无尽结束';
+     const hint=win?'醉意清零，保留手牌和上限变化。下一局关羽上限 '+duelLevels.nextMax(s)+'，酒升至 1–'+duelLevels.level(s.stage+1).top+' 点。':
+       r.rank?'本机第 '+r.rank+' 名':'未进入本机前 10 名';
+     return '<div class="endScore"><span>'+line+'</span><strong>'+s.score+' <small>分</small></strong><b>共击倒 '+s.knockouts+' 次</b></div><p class="endHint">'+hint+'</p>';
+   }
+   if(s.over==='win'&&s.stage===1)return '<p class="endHint">「周仓，去取关某珍藏的那一坛！」<br>第二局　关羽上限 <b>18 → 27</b></p>';
+   if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+(s.justUnlocked?unlockText:'全卡池开放')+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
+     '<p class="endHint">带 3 张牌入席，你的上限为 '+duelLevels.endlessMe+'，关羽为 '+duelLevels.guanBase(3)+'。每击倒一次得分，自己喝吐才散席。</p>';
+   return '<p>「'+esc(s.say.line)+'」</p>'+(s.over==='tie'?'<div class="endHint">平局，重打当前局。</div>':'');
+ }
  function verdict(s){
    if(!s.over&&!s.challenge||s.mode!=='result'||$('verdict').open)return;
    const d=$('verdict'),win=s.over==='win',tie=s.over==='tie';
-   d.className=s.over||'loss';
-   const title=!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
-   const left=s.challenge?win?'挑战成功':'挑战未通过':tie?'平局':win?'你赢了':'关羽获胜';
+   const official=game===free,unlock=official&&win&&s.stage===2;
+   d.className=(s.over||'loss')+(official?' campaign':'')+(unlock?' unlock':'');
+   const title=unlock?(s.justUnlocked?'无尽模式已解锁':'普通模式通关'):s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
+   const left=official?levelName(s):s.challenge?win?'挑战成功':'挑战未通过':tie?'平局':win?'你赢了':'关羽获胜';
+   const lost=official&&s.over==='loss';
+   const primary=btn(continueKey(s),continueLabel(s),'primary');
+   const actions=lost&&free.unlocked?btn('again','从头开始')+btn('endless',s.endless?'再战无尽':'直接进无尽','primary'):btn('dismiss','看结算')+primary;
+   const links=lost&&free.unlocked?'<div class="endLinks">'+btn('dismiss','看结算')+btn('rank','本地排行榜 ›')+'</div>':'';
    d.innerHTML='<div class="victorySheet"><div class="inkHalo"></div><div class="blades"></div><div class="endStamp">'+(tie?'和':win?'胜':'败')+'</div>'+
-    '<div class="endRound">第 '+s.round+' 轮　·　'+left+'</div><h2 id="outcome">'+title+'</h2>'+
-    '<div class="endNums"><span>你 <b>'+s.me+'</b> / 15</span><span>关羽 <b>'+s.guan+'</b> / 18</span></div>'+
-    '<p>「'+esc(s.say.line)+'」</p><div class="endMenu">'+btn('dismiss','看结算')+btn(continueKey(s),continueLabel(s),'primary')+'</div></div>';
+    '<div class="endRound">'+left+'　·　第 '+s.round+' 轮</div><h2 id="outcome">'+title+'</h2>'+
+    '<div class="endNums"><span>你 <b>'+s.me+'</b> / '+s.meMax+'</span><span>关羽 <b>'+s.guan+'</b> / '+s.guanMax+'</span></div>'+
+    (official?outcome(s):'<p>「'+esc(s.say.line)+'」</p>')+'<div class="endMenu">'+actions+'</div>'+links+'</div>';
    d.showModal();d.querySelector('button')?.blur();
  }
 
@@ -287,6 +330,10 @@
    if(s.mode==='mini')document.body.dataset.mini=s.mini.op;
    else delete document.body.dataset.mini;
    document.body.dataset.mode=s.mode;document.body.dataset.round=String(s.round);
+   document.body.dataset.campaign=game!==free?'practice':s.endless?'endless':'normal';
+   document.body.dataset.stage=String(s.stage);
+   $('portrait').classList.toggle('silver',s.stage>=2);
+   $('portrait').setAttribute('aria-label',(s.stage>=2?'白发':'')+'关羽端着酒杯，长髯垂胸');
    document.body.classList.toggle('special-mode',!!t||!!s.challenge);
    document.body.classList.toggle('puzzle',!!s.challenge);
    document.body.dataset.result=done?s.over:'';
@@ -294,8 +341,18 @@
    if(action!=='frame')scores(s);
    const line=e?.line||'今日，关某奉陪。';
    $('line').dataset.face=expression(s);
-   if($('quote').textContent!==line){
-     $('quote').textContent=line;$('quote').className=line.length>22?'long':'';
+   // 关羽的桌边接话和原剧短句分开。直接打开试玩也能在浏览器解锁声音后手动听。
+   const replay=$('quoteVoice'),key=media.replyKey(t?.type==='T'?t:e);
+   replay.hidden=!key||s.mode==='mini';
+   if(key){
+     const clip=media.voices[key];
+     replay.dataset.key=key;
+     replay.setAttribute('aria-pressed',String(media.voiceKey===key));
+     replay.setAttribute('aria-label','听'+clip.actor+'原声，'+clip.title);
+     replay.title=clip.actor+' · '+clip.title;
+   }
+   if($('quoteText').textContent!==line){
+     $('quoteText').textContent=line;$('quote').className=line.length>22?'long':'';
      if(!touchMotion.matches&&!busy&&action!=='start')$('quote').animate([{opacity:.5},{opacity:1}],{duration:200});
    }
    $('edict').innerHTML=edict(s);
@@ -306,7 +363,7 @@
      case 'show':{
        const pioneer=s.ev==='pioneer';
        title=pioneer?'点杯锁定你的位置':'点任意杯，盖杯打乱';
-       sub=pioneer?'先锁定，再打乱':s.challenge?'本轮让关羽先醉':t?'试梗 · 杯位固定':s.round===1?'杯越大，点数越高。先醉者输':s.expert?'关羽优先喝最低点':'罩住后看不见杯子大小';
+       sub=pioneer?'先锁定，再打乱':s.challenge?'本轮让关羽先醉':t?'试梗 · 杯位固定':s.endless?'酒力 1–'+s.level.top+' 点，先让关羽喝吐':s.round===1?'杯越大，点数越高。先醉者输':'罩住后看不见杯子大小';
        if(s.roll&&!s.challenge&&!t)utility=btn('renew','<span aria-hidden="true">↻</span> 换酒 ×1','renew');
        break;
      }
@@ -322,22 +379,23 @@
        sub=pts;break;
      case 'readMore':title='烧手牌再翻一杯？';sub='点已翻的杯停止';break;
      case 'guess':{
-       const oath=s.request==='oath';title=oath?'首杯能到 5 点吗？':'点选你要报的点数';
+       const oath=s.request==='oath';title=oath?'首杯能到 '+s.level.five+' 点吗？':'点选你要报的点数';
        sub=pts;
        const options=oath?['淡','烈']:[...new Set(s.menu)];
-       choices='<div class="onTable guesses">'+options.map(v=>btn('guess'+v,oath?(v==='淡'?'低于 5 点':'至少 5 点'):v+' 点','token')).join('')+'</div>';break;
+       choices='<div class="onTable guesses">'+options.map(v=>btn('guess'+v,oath?(v==='淡'?'低于 ':'至少 ')+s.level.five+' 点':v+' 点','token')).join('')+'</div>';break;
      }
      case 'edit':{
        const n=s.cups[s.chosenIndex];title='修改'+pos[s.chosenIndex]+'的点数';sub='当前 '+n+' 点';
-       choices='<div class="onTable nib">'+[n-1,n+1].filter(i=>i>=0&&i<=9).map(i=>btn('write'+i,(i>n?'＋1':'−1')+' → '+i+' 点','token')).join('')+'</div>';break;
+       choices='<div class="onTable nib">'+duelLevels.edits(s,n).map(i=>btn('write'+i,sign(i-n)+' → '+i+' 点','token')).join('')+'</div>';break;
      }
      case 'mini':{
        const ui=miniTable.board(s.mini,touchMotion.matches);
        title=ui.title;sub=ui.sub;utility=ui.utility;choices=ui.choices;
+       if(s.endless&&s.mini.op==='deer'){title='趁热送，还是等肉凉？';sub='热送也会提高关羽上限'}
        break;
      }
      case 'shoot':
-       title='箭头进入红区时，点辕门放箭';sub='射中戟上小枝，关羽多加 3 点';
+       title='箭头进入红区时，点辕门放箭';sub='射中戟上小枝，关羽多加 '+s.level.three+' 点';
        choices=btn('shoot',miniTable.range,'onTable target');break;
      case 'cover':title='点盖碗自己喝，点别杯移除盖碗';sub='';break;
      case 'take':title='点杯喝酒';sub=pts;break;
@@ -393,18 +451,52 @@
  function menu(){
    const s=game.s;
    const row=(key,label,note)=>btn(key,'<b>'+label+'</b><small>'+note+' ›</small>','listitem');
-   sheet('对局菜单','<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
-     row('record','战报',game===free?levelName(s.expert):s.trial?'试梗':'残局')+
+   const modes=game===free?'<div class="modeChoices">'+
+     btn('reset','<b>普通模式</b><small>从头开始</small>')+
+     btn('endless','<b>无尽模式</b><small>'+(free.unlocked?'直接开始':'普通通关解锁')+'</small>','',!free.unlocked)+'</div>'+
+     '<p class="saveStatus">'+(archive.available?'已自动存档 · '+levelName(s)+' · 第 '+s.round+' 轮':'浏览器未能存档，进度仅本次有效')+'</p>':'';
+   sheet('对局菜单',modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
+     row('rank','无尽排行榜',archive.board.length?'最高 '+archive.board[0].score+' 分':'本地前 10 名')+
+     row('record','战报',game===free?levelName(s):s.trial?'试梗':'残局')+
+     (free.unlocked?row('collection','无尽新牌',countNew('cards')+' 张手牌 · '+countNew('events')+' 条规则'):'')+
      row('minis','小游戏试玩',Object.keys(tableGames.games).length+' 张牌')+
      row('voices','名台词原声',voiceCount+' 段')+
+     row('replayIntro','重看开场','换大盏')+
      row('challenge','残局挑战',solved.size+' / '+challenges.length)+
      row('catalog','按热度试梗',items.length+' 个')+
-     (game===free?row('switchMode','切换到'+levelName(!s.expert),s.expert?'随机选杯':'优先选小杯')+row('reset','重新开始','新对局'):row('retry','重新开始','再试一次'))+'</div>');
+     (game===free?'':row('retry','重新开始','再试一次'))+'</div>');
+ }
+ function collection(){
+   if(!free.unlocked)return;
+   const view=free.s?.endless?free.s:{endless:true,level:duelLevels.level(3)};
+   const group=type=>items.filter(x=>x.type===type&&free.pools.exclusive.has(x.op));
+   const special=x=>duelLevels.capacity.has(x.op);
+   const cards=group('C');
+   const block=(title,list)=>'<h3>'+title+' · '+list.length+'</h3>'+list.map(x=>'<div class="cardInfo">'+art.print(x)+'<p><b>'+esc(x.short)+'</b><br>'+formatted(duelLevels.text(view,x))+'</p></div>').join('');
+   sheet('无尽新牌','<p>以下是无尽第 '+(view.stage?view.stage-2:1)+' 局的牌效。上限变化保持到本次无尽结束。</p>'+
+     block('改变酒量',cards.filter(special))+block('其他手牌',cards.filter(x=>!special(x)))+block('本轮规则',group('E')));
+ }
+ function ranking(){
+   const s=free.s,board=archive.board;
+   const current=s?.endless?'<div class="myScore"><b>'+(s.over==='loss'?'本次结算':'本次无尽')+'</b><strong>'+s.score+' 分</strong><small>击倒 '+s.knockouts+' 次　累计醉意 '+s.drunkSum+'</small></div>':'';
+   const rows=board.map((r,i)=>{
+     const d=new Date(r.at),pad=n=>String(n).padStart(2,'0');
+     const date=(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+     return '<tr'+(s?.report?.finishedAt===r.at?' class="latest"':'')+'><th scope="row">'+(i+1)+'</th><td>'+r.score+'</td><td>'+r.knockouts+'</td><td>'+r.drunkSum+'</td><td>'+date+'</td></tr>';
+   }).join('');
+   const list=rows?'<table class="ranking"><thead><tr><th>名次</th><th>得分</th><th>击倒</th><th>醉意</th><th>日期</th></tr></thead><tbody>'+rows+'</tbody></table>':
+     '<p class="emptyRanks">'+(free.unlocked?'还没有成绩，等你来开榜。':'连赢普通两局，解锁无尽模式。')+'</p>';
+   sheet('无尽排行榜',current+list+'<p class="rankNote">每击倒关羽一次得 <b>1000 分</b>。每次击倒时，记下你的当前醉意，累计越高，险胜加分越多，总加分不超过 999 分。</p>'+
+     '<p class="rankNote">险胜分 = 1000 × 累计醉意 ÷（累计醉意 + 40），向下取整。自己喝吐时入榜，仅保留本机前 10 名。</p>'+
+     (!archive.available?'<p>浏览器未能写入存档，榜单仅本次有效。</p>':''));
  }
  function help(){
    const s=game.s;
    sheet('怎么玩',
-    '<p class="example"><b>让关羽先醉</b>　关羽达到 18 点，你赢。你达到 15 点，你输。同轮都达到上限，平局。每轮结算全部完成后判定胜负。</p>'+
+    '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
+    (game===free?'<p><b>普通模式</b>　连赢两局解锁无尽。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
+      '<p><b>无尽模式</b>　'+unlockText+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。你喝吐时结束，同时喝吐也算输。</p>'+
+      '<p><b>每次击倒 1000 分</b>　击倒时你的醉意越高，险胜加分越多，累计最多再加 999 分。菜单里可以查本地榜。进度自动保存在这个浏览器，清除网站数据会清空存档。</p>':'')+
     '<p><b>先看酒，再点杯</b>　酒越烈，杯越大。每点酒默认增加 1 点醉意。点任意杯开始打乱。酒罩一样大，揭罩后才看得到杯型和点数。'+(s.challenge?'残局只打一轮。':s.trial?'试梗固定杯位，只打一轮。':'每局备酒时可换酒 1 次，不换规则和牌。')+'</p>'+
     '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，最多存 3 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
     '<p>亮边的牌可以用。需要目标的牌可拖到酒杯上，或点牌后再点杯。移出酒桌松手取消拖动。反应牌在选杯后亮起，点亮牌使用，直接点选好的杯就保留牌。</p>'+
@@ -412,7 +504,7 @@
     '<p><b>碰杯结算</b>　比较大小看杯内数字，杯外加减只影响醉意。碰杯后，酒杯分别移向双方。先记基础醉意，再逐项加减。点击本轮分数可查看明细。点任意杯开始下一轮。</p>'+
     '<p><b>本轮规则</b>　备酒时自动展开一次，点任意处收起。点规则牌可重看。除「换大盏」可点规则牌开启，其余自动生效或提示选杯。没有固定轮数，越往后越容易抽到烈酒和高风险效果。</p>'+
     '<p class="example"><b>换大盏</b>　你选 5 点，关羽选 3 点，剩余 4 点。若开启，你增加 5 点，关羽补喝后增加 7 点。同点不补喝。</p>'+
-    '<p>在「菜单」的「小游戏试玩」里可以单独练习。顶部 1× 或 2× 切换动画速度。出牌或结算时可点「定格」细看，点「跳过动画」直接继续。菜单可切换难度、试梗、挑战残局或查看战报。</p>');
+    '<p>菜单可试梗、挑战残局或查看战报。试玩和残局使用基础牌效，不影响正式进度。顶部 1× 或 2× 切换动画速度。出牌或结算时可点「定格」细看，点「跳过动画」直接继续。</p>');
  }
  function describe(i){
    const s=game.s,x=s.hand[i];if(!x)return;
@@ -427,27 +519,48 @@
  }
 
  const voiceCount=Object.keys(media.voices).length;
+ const searchText=s=>s.toLowerCase().replace(/[\s，。！、？,.!?「」·…]/g,'');
+ const voiceIndex=Object.entries(media.voices).map(([key,v])=>{
+   const x=byId.get(v.sg);
+   return {key,v,find:searchText([v.sg,x?.name,x?.short,v.actor,v.title,v.when].join('|'))};
+ });
  function voiceMenu(){
    media.stopTrack();media.stopVoice();
    const muted=!media.enabled?'声音已关闭':!media.volume?'总音量为零':!media.voiceLevel?'台词音量为零':'';
-   const tabs=['全部','对饮','出牌','结算'].map((title,i)=>'<button data-group="'+title+'" aria-pressed="'+!i+'">'+title+'</button>').join('');
-   const rows=Object.entries(media.voices).map(([key,v])=>{
+   const tabs=['全部','对饮','出牌','结算','接话'].map((title,i)=>'<button data-group="'+title+'" aria-pressed="'+!i+'">'+title+'</button>').join('');
+   const rows=voiceIndex.map(({key,v})=>{
      const hear='<button class="voicePlay" data-a="hear-'+key+'" aria-pressed="false" style="--length:'+v.ms+'ms">'+
        '<span class="playMark" aria-hidden="true"></span><span class="voiceText"><span class="voiceActor">'+esc(v.actor)+'</span> '+
        '<b>'+esc(v.title)+'</b><small>'+esc(v.when)+'</small></span></button>';
-     const trial=v.trial?'<button class="voiceTry" data-a="try-'+key+'" aria-label="试玩'+esc(v.title)+'">试玩 ›</button>':'';
+     const label=v.trial==='intro'?'开场':'试玩';
+     const trial=v.trial?'<button class="voiceTry" data-a="try-'+key+'" aria-label="'+label+esc(v.title)+'">'+label+' ›</button>':'';
      return '<div class="voiceRow" data-kind="'+v.group+'">'+hear+trial+'</div>';
    }).join('');
    sheet('名台词原声','<div class="voiceBar">'+btn('sound','声音设置 ›')+'</div>'+
-     '<div id="voiceTabs" role="group" aria-label="按触发时机筛选">'+tabs+'</div>'+
+     '<div class="voiceFilters"><div class="voiceFind"><input type="search" id="voiceFind" placeholder="搜人物、梗名或台词" aria-label="搜索人物、梗名或台词"><small id="voiceCount" role="status">'+voiceCount+' 段</small></div>'+
+     '<div id="voiceTabs" role="group" aria-label="按触发时机筛选">'+tabs+'</div></div>'+
      '<p id="voiceNote" role="status" '+(muted?'':'hidden')+'>'+muted+(muted?'，可在声音设置里调整。':'')+'</p>'+
-     '<div id="voiceRows">'+rows+'</div>');
+     '<div id="voiceRows">'+rows+'</div><p id="noVoices" hidden>没有匹配的原声，换个词或切到“全部”试试。</p>');
+   const allRows=Array.from($('voiceRows').children);
+   function filter(){
+     const group=$('voiceTabs').querySelector('[aria-pressed=true]').dataset.group;
+     const terms=$('voiceFind').value.trim().split(/\s+/).map(searchText);
+     let count=0;
+     allRows.forEach((row,i)=>{
+       row.hidden=(group!=='全部'&&row.dataset.kind!==group)||!terms.every(term=>voiceIndex[i].find.includes(term));
+       if(!row.hidden)count++;
+       else if(media.voiceKey===voiceIndex[i].key)media.stopVoice();
+     });
+     $('voiceCount').textContent=count+' 段';
+     $('noVoices').hidden=count>0;
+     $('sheetbody').scrollTop=0;
+   }
+   $('voiceFind').oninput=filter;
    $('voiceTabs').onclick=e=>{
      const pick=e.target.closest('button');if(!pick)return;
      media.stopVoice();
      for(const tab of $('voiceTabs').children)tab.setAttribute('aria-pressed',String(pick===tab));
-     for(const row of $('voiceRows').children)row.hidden=pick.dataset.group!=='全部'&&pick.dataset.group!==row.dataset.kind;
-     $('sheetbody').scrollTop=0;
+     filter();
    };
  }
  function audition(key){
@@ -470,23 +583,23 @@
    const range=(key,label,value,max)=>'<div class="inpoint">'+label+' <input type="range" min="0" max="'+max+'" step="0.01" value="'+value+'" data-range="'+key+'" aria-label="'+label+'位置">'+
       '<input type="number" min="0" max="'+max+'" step="0.01" value="'+value+'" inputmode="decimal" data-seconds="'+key+'" aria-label="'+label+'秒数"> 秒</div>';
    const block=key=>{
-     const file=media.clips.get(key),theme=key==='theme';
-     const point=file?.max?range(key,'起点',+file.offset.toFixed(2),file.max)+range(theme?'end':'slideEnd','终点',+file.end.toFixed(2),+file.duration.toFixed(2)):'';
-     const label=theme?'常驻背景音乐 · 跨轮循环':'掀桌、否决或猜点等操作前，每轮最多 1 次';
+     const file=media.clips.get(key),theme=key===media.themeKey,remix=key==='remix';
+     const point=file?.max?range(key,file.intro?'循环起点':'起点',+file.offset.toFixed(2),file.max)+range(theme?'end':'slideEnd',file.intro?'循环终点':'终点',+file.end.toFixed(2),+file.duration.toFixed(2)):'';
+     const label=file?.intro?'首遍从头播放，之后只循环选段':remix&&!file?'无尽模式 · 前奏只播一次':theme?(remix?'无尽模式':'普通与试玩')+' · 跨轮循环':'掀桌、否决或猜点等操作前，每轮最多 1 次';
      const filled=file||window.SGAUDIO[key];
-     const name=file?.name||(theme?'赵季平 · 原曲 · 1 分 20 秒':filled?'《刺杀董卓》原声片段':'未导入原声，当前不播放。可选取最长 12 秒。');
+     const name=file?.name||(remix?'《关羽之歌》无说唱版 · 1 分 54 秒':theme?'赵季平 · 原曲 · 1 分 20 秒':filled?'《刺杀董卓》原声片段':'未导入原声，当前不播放。可选取最长 12 秒。');
      const choose='<label>'+(theme?'本机替换':filled?'换文件':'导入原声')+'<input type="file" data-track="'+key+'" accept="audio/*,video/*,.m4a,.mp4,.mov,.webm,.ogg" aria-label="选择'+media.clipNames[key]+'文件"></label>';
-     const buttons=theme?btn('pauseBgm',media.paused?'继续':'暂停')+btn('preview-theme',file?'从起点播':'从头播放'):filled?btn('preview-slide','试听选段'):'';
+     const buttons=theme?btn('pauseBgm',media.paused?'继续':'暂停')+btn('preview-theme',file&&!file.intro?'从起点播':'从头播放'):filled?btn('preview-slide','试听选段'):'';
      return '<section class="audioBox"><b>'+esc(media.clipNames[key])+'</b><span>'+label+'</span><small>'+esc(name)+'</small>'+
-      point+'<div>'+buttons+choose+(file?btn('clear-'+key,theme||window.SGAUDIO.slide?'恢复原曲':'移除'):'')+'</div></section>';
+      point+'<div>'+buttons+choose+(file?btn('clear-'+key,remix?'恢复内置':theme||window.SGAUDIO.slide?'恢复原曲':'移除'):'')+'</div></section>';
    };
    sheet('声音设置','<div class="audioToggle">'+btn('mute',media.enabled?'关闭声音':'开启声音','option')+
     '<div><label>总音量 <input type="range" min="0" max="100" value="'+Math.round(media.volume*100)+'" id="loudness"></label>'+
     '<label>背景乐 <input type="range" min="0" max="100" value="'+Math.round(media.level*100)+'" id="musicLevel"></label>'+
     '<label>台词 <input type="range" min="0" max="100" value="'+Math.round(media.voiceLevel*100)+'" id="voiceLevel"></label></div></div>'+
     btn('voices','<b>名台词原声</b><small>试听 '+voiceCount+' 段 ›</small>','listitem')+
-    block('theme')+block('slide')+
-    '<p class="soundHint" role="status" id="soundMessage">'+esc(message||'本机替换仅对当前浏览器生效。视频只播放声音，文件不上传。超过 32 MB 的文件仅本次有效。')+'</p>');
+    block(media.themeKey)+block('slide')+
+    '<p class="soundHint" role="status" id="soundMessage">'+esc(message||'普通与无尽的背景乐可分别替换，仅在当前浏览器生效。视频只播放声音，文件不上传。超过 32 MB 的文件仅本次有效。')+'</p>');
    $('loudness').oninput=ev=>media.setVolume(+ev.target.value/100);
    $('musicLevel').oninput=ev=>media.setLevel(+ev.target.value/100);
    $('voiceLevel').oninput=ev=>media.setVoiceLevel(+ev.target.value/100);
@@ -520,15 +633,18 @@
      media.unlock();
      if($('soundMessage'))$('soundMessage').textContent='正在读取本机音轨…';
      const saved=await media.attach(key,file);
-     if($('soundMessage')&&$('sheet').open)soundSettings((saved?'已保存在本机浏览器。':'仅本次打开时有效。')+(key==='theme'?(media.enabled?'可设置循环起点和终点。':'请开启声音。'):'设定原声起止时间后可试听，最长 12 秒。'),key);
+     const hint=media.clips.get(key)?.intro?'已读取循环点，前奏只播一次。':'可设置循环起点和终点。';
+     if($('soundMessage')&&$('sheet').open&&(key==='slide'||key===media.themeKey))soundSettings((saved?'已保存在本机浏览器。':'仅本次打开时有效。')+(key!=='slide'?(media.enabled?hint:'请开启声音。'):'设定原声起止时间后可试听，最长 12 秒。'),key);
    }catch(err){if($('soundMessage')&&$('sheet').open){input.value='';$('soundMessage').textContent=err.message;$('soundMessage').scrollIntoView({block:'nearest'})}}
  });
 
  function records(){
    const rows=game.s.history.filter(h=>!h.spoken);
    const list=rows.map((h,i)=>((i===0||rows[i-1].round!==h.round)?'<h3>第 '+h.round+' 轮</h3>':'')+'<div class="log"><span>'+esc(h.title)+'</span><span>'+esc(h.line)+'</span></div>').join('');
-   const stats=recordsByMode[scoreKey()];
-   sheet('对局战报',(game===free?'<p class="totals">'+levelName(game.s.expert)+'　'+stats.win+' 胜　'+stats.loss+' 负　'+stats.tie+' 平<br>当前连胜 '+stats.streak+'　最高连胜 '+stats.best+'</p>':'')+list);
+   const stats=archive.records,s=game.s;
+   const summary=s.endless?'击倒 '+s.knockouts+' 次　'+s.score+' 分<br>击倒时累计醉意 '+s.drunkSum:
+     stats.win+' 胜　'+stats.loss+' 负　'+stats.tie+' 平<br>当前连胜 '+stats.streak+'　最高连胜 '+stats.best;
+   sheet('对局战报',(game===free?'<p class="totals">'+levelName(s)+'　'+summary+'</p>':'')+list);
    $('sheetbody').scrollTop=$('sheetbody').scrollHeight;
  }
  function miniMenu(){
@@ -546,21 +662,20 @@
    let type='';
    const filter=()=>{
      const term=$('q').value.trim().toLowerCase();
-     $('list').innerHTML=items.filter(x=>(!type||type===x.type)&&[x.name,x.short,x.line].join(' ').toLowerCase().includes(term)).map(x=>btn(x.type==='A'?'sound':'go'+x.rank,'<span>'+x.rank+'　'+esc(x.type==='T'?x.name:x.short)+'</span><small>'+({E:'本轮规则',T:'台词',A:'音效',C:'特殊牌'})[x.type]+' ›</small>','listitem')).join('')+((type==='A'||!type)&&('关羽之歌'.includes(term))?btn('sound','<span>关羽之歌</span><small>声音设置 ›</small>','listitem'):'')||'<p>没有匹配的内容。</p>';
+     $('list').innerHTML=items.filter(x=>(!type||type===x.type)&&[x.name,x.short,x.line].join(' ').toLowerCase().includes(term)).map(x=>btn(x.type==='A'?'sound':'go'+x.rank,'<span>'+x.rank+'　'+esc(x.type==='T'?x.name:x.short)+'</span><small>'+(['E','C'].includes(x.type)&&free.pools.exclusive.has(x.op)?'无尽 · ':'')+({E:'本轮规则',T:'台词',A:'音效',C:'特殊牌'})[x.type]+' ›</small>','listitem')).join('')+((type==='A'||!type)&&('关羽之歌'.includes(term))?btn('sound','<span>关羽之歌</span><small>声音设置 ›</small>','listitem'):'')||'<p>没有匹配的内容。</p>';
    };
    $('q').oninput=filter;
    $('filters').onclick=ev=>{const b=ev.target.closest('[data-type]');if(!b)return;type=b.dataset.type;for(const other of $('filters').children)other.setAttribute('aria-pressed',String(other===b));filter()};
    filter();
  }
- const counted=new WeakSet();
+ function checkpoint(){
+   if(game!==free)return;
+   archive.save(free);
+   document.body.classList.toggle('storageOff',!archive.available);
+ }
  function updateStats(){
-   const s=game.s,key=s.over;
-   if(counted.has(s.report))return;
-   counted.add(s.report);
-   if(s.challenge&&key==='win'){solved.add(challengeIndex());store('solved',[...solved])}
-   if(game!==free||!key)return;
-   const stats=recordsByMode[scoreKey()];
-   stats[key]++;stats.streak=key==='win'?stats.streak+1:0;stats.best=Math.max(stats.best,stats.streak);store(scoreKey(),stats);
+   if(game.s.challenge&&game.s.over==='win'){solved.add(challengeIndex());store('solved',[...solved])}
+   checkpoint();
  }
  function useCup(s,i){
    if(!cupAction(s,i))return false;
@@ -586,15 +701,24 @@
    switch(a){
      case 'expandRule':return showRule();
      case 'menu':return menu();
+     case 'replayIntro':
+       $('sheet').close();media.stopVoice();media.stopTrack();
+       intro.start();return;
+     case 'quoteVoice':{
+       const key=$('quoteVoice').dataset.key;
+       if(media.voiceKey===key)media.stopVoice();
+       else if(!media.enabled||!media.volume||!media.voiceLevel)soundSettings('请先开启声音并调高台词音量。');
+       else media.playVoice(key);
+       return;
+     }
      case 'played':return played();
      case 'bill':return bill();
+     case 'verdict':return verdict(s);
+     case 'rank':return ranking();
+     case 'collection':return collection();
      case 'dismiss':return $('verdict').close();
      case 'challenge':return challengeMenu();
      case 'clue':return sheet(s.challenge.title+' · 提示','<p>'+esc(s.challenge.tip)+'</p>');
-     case 'switchMode':{
-       const expert=!s.expert;
-       return sheet('开始'+levelName(expert)+'？','<p>'+opponentRule({expert})+'本轮规则和特殊牌仍可改变关羽的选择。'+(s.over?'':'切换后将重新开始对局。')+'</p>',()=>begin(true,expert));
-     }
      case 'catalog':return catalog();
      case 'minis':return miniMenu();
      case 'voices':return voiceMenu();
@@ -616,10 +740,16 @@
      case 'prev':return go(items[s.trial.rank-2].id);
      case 'nextC':return go('C'+(challengeIndex()+2));
      case 'retry':case 'again':return begin(true);
-     case 'reset':
-       if(game!==free)return go('');
-       if(s.over)return begin(true);
-       return sheet('重新开始？','<p>当前对局进度将被清空。</p>',()=>begin(true));
+     case 'advance':
+       if(game===free&&game.advance())begin();
+       return;
+     case 'reset':case 'endless':{
+       const endless=a==='endless';
+       if(game!==free||endless&&!free.unlocked)return;
+       const start=()=>begin(true,endless);
+       if(s.over==='loss')return start();
+       return sheet(endless?'从无尽第一局开始？':'从普通第一局开始？','<p>将替换当前进度，保留已解锁的内容和本地榜单。'+(s.endless?'中途离开不计入排行榜。':'')+'</p>',start);
+     }
      case 'next':return game.next();
      case 'cancel':return game.cancel();
      case 'renew':return game.renew();
@@ -636,6 +766,7 @@
        if(a.startsWith('hear-'))return audition(a.slice(5));
        if(a.startsWith('try-')){
          const id=media.voices[a.slice(4)]?.trial;
+         if(id==='intro')return dispatch('replayIntro');
          if(id)go(id);
          return;
        }
@@ -653,10 +784,12 @@
          if(!media.enabled){media.toggle();syncSound();soundSettings()}
          if(!media.volume||a==='preview-theme'&&!media.level){$('soundMessage').textContent='当前音量为零，请先调高音量。';return}
          if(a==='preview-theme'&&media.paused){media.pauseTheme(false);soundSettings()}
-         $('soundMessage').textContent=a==='preview-theme'?'正在从起点循环播放。关闭面板后音乐继续。':'正在试听提示音。';
+         const file=media.clips.get(media.themeKey);
+         const hint=(file?file.intro:media.themeKey==='remix')?'正在从头播放，前奏只播一次。':'正在从起点循环播放。关闭面板后音乐继续。';
+         $('soundMessage').textContent=a==='preview-theme'?hint:'正在试听提示音。';
          media.playTrack(a.slice(8),true).then(ok=>{if(!ok&&$('soundMessage')&&$('sheet').open)$('soundMessage').textContent='试听未开始，请重试或更换音频。'});return;
        }
-       if(a.startsWith('clear-')){media.attach(a.slice(6),null).then(()=>{if($('soundMessage'))soundSettings(a==='clear-theme'?'已恢复《关羽之歌》原曲。':window.SGAUDIO.slide?'已恢复原声。':'已移除，提示音不再播放。')});return}
+       if(a.startsWith('clear-')){media.attach(a.slice(6),null).then(()=>{if($('soundMessage')&&$('sheet').open)soundSettings(a==='clear-remix'?'已恢复《换大盏 Remix》。':a==='clear-theme'?'已恢复《关羽之歌》原曲。':window.SGAUDIO.slide?'已恢复原声。':'已移除，提示音不再播放。')});return}
    }
  }
  async function run(a,el,input){
@@ -679,6 +812,7 @@
    s.changes=[];
    if(dispatch(a,input)!==true)return;
    if(input?.gesture&&a.startsWith('hand')&&s.mode==='mini'&&s.mini.op==='table')game.decide('flip');
+   checkpoint();
    before.input=input;
    if(a.startsWith('hand'))a='guest';
    if(before.mode==='show'&&a.startsWith('cup'))a='hide';
@@ -828,7 +962,7 @@
      const heat=carry==='stove'?1:Math.max(0,1-(performance.now()-start)/tableGames.coolMs);
      dish.style.setProperty('--heat',heat);
      ghost.classList.toggle('wentCold',!heat);
-     const detail=carry==='stove'?'连炉端走，鹿肉保温':heat?'只端了锅，趁热送到':'半道上凉了，送到减 1 点';
+     const detail=carry==='stove'?'连炉端走，鹿肉保温':heat?'只端了锅，趁热送到':'半道上凉了，送到减 '+game.s.level.one+' 点';
      if($('detail').textContent!==detail)$('detail').textContent=detail;
      if(heat&&carry==='pot')d.frame=requestAnimationFrame(check);
    }
@@ -893,7 +1027,7 @@
  // 首次触摸或键盘操作解锁移动浏览器的音频通道。无需先打开声音设置。
  document.addEventListener('pointerup',media.unlock,{capture:true,once:true});
  document.addEventListener('keydown',media.unlock,{capture:true,once:true});
- window.addEventListener('hashchange',()=>begin());
+ window.addEventListener('hashchange',()=>begin(false,false,true));
  document.addEventListener('click',event=>{
    if(event.target.matches('input[data-track]'))media.unlock();
    const el=event.target.closest('[data-a]');if(!el||el.disabled)return;
@@ -901,7 +1035,8 @@
  });
  $('verdict').addEventListener('click',ev=>{if(ev.target===$('verdict'))$('verdict').close()});
  $('sheet').addEventListener('close',()=>{
-   if($('voiceRows')&&!$('sheet').open)media.stopVoice();
+   // close 在下一帧才到。试玩、重播开场可能已经启动，不能误停刚开始的新台词。
+   if(!$('sheet').open&&$('voiceRows')?.querySelector('.voicePlay[aria-pressed=true]'))media.stopVoice();
    media.stopTrack();
    // 从快捷入口回到尚未开始的第一轮，补上首次规则提示。
    if(game===free&&['#sound','#minis','#voices'].includes(location.hash))showRule(true);
@@ -917,6 +1052,7 @@
  document.addEventListener('visibilitychange',()=>{
    media.visibility();
    if(document.hidden){putDown();cancelDrag();media.stopTrack();media.stop();fx.skip()}
+   else if($('intro').open)intro.finish();
  });
  window.addEventListener('resize',fit);
  syncSound();begin();

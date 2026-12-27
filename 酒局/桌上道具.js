@@ -30,10 +30,11 @@ const vessels=(()=>{
      '<circle cx="66" cy="57" r="25" fill="#103630" stroke="url(#'+id+'G)" stroke-width="2.4"/><circle cx="66" cy="57" r="21" stroke="#936d3c" stroke-width="1" fill="#1a493d"/></g>'+
      '</svg><span class="value secret">?</span></span>';
  }
- const span=n=>[56,62,68,74,80,85,90,94,97,100][n];
- function glass(i,n){
-   const width=span(n);
-   return '<span class="vessel" style="width:'+width+'%">'+drawCup(i,n)+'<span class="value">'+n+'</span></span>';
+ const span=(n,max=9)=>max===9?[56,62,68,74,80,85,90,94,97,100][n]:Number((56+44*Math.pow(n/max,.8)).toFixed(3));
+ function glass(i,n,max=9){
+   const width=span(n,max),digits=String(n).length;
+   const size=digits>2?' style="font-size:min(30cqw,'+(114/digits)+'cqw)"':'';
+   return '<span class="vessel" style="width:'+width+'%">'+drawCup(i,n*9/max)+'<span class="value"'+size+'>'+n+'</span></span>';
  }
  return {lid,glass,span};
 })();

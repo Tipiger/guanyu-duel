@@ -1,6 +1,6 @@
 'use strict';
 // 规则在 engine 中执行一次。这个队列只使用已提交的杯位，允许随时跳过或中断。
-function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,current}){
+function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,checkpoint,current}){
  const aborted=Symbol('已取消'),ids=[0,1,2];
  const at=i=>document.querySelector('.tray [data-a="cup'+i+'"]');
  const part=(i,cls)=>at(i)?.querySelector(cls);
@@ -28,7 +28,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    return duration;
  }
  function opening(s){
-   if(s.round===1&&s.say?.id==='SG062'&&s.ev!=='dragon')say(s,'axe');
+   if(!s.trial&&!s.challenge&&!media.voiceKey&&!['dragon','pioneer'].includes(s.ev))say(s,media.replyKey(s.say));
  }
  let live=null,intros=[];
  function wipe(){
@@ -226,7 +226,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    }
    async function shuffle(){
      brief('cover');stage(0,'盖上酒杯','即将打乱');
-     if(old.say?.id==='SG062'&&s.ev!=='dragon')line('axe');
+     if(!s.trial&&!s.challenge&&!['dragon','pioneer'].includes(s.ev))line(media.replyKey(old.say));
      const dummy={...old,info:ids.map(()=>({open:false,mark:'',delta:0}))};
      sound('move');
      await Promise.all(ids.map(async i=>{
@@ -243,6 +243,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      await shift(s.permutation);
      ensure();
      ids.forEach(i=>at(i).querySelector('.bowl').getAnimations().forEach(m=>m.cancel()));
+     if(s.ev==='pioneer')line('pioneer');
      if(s.info.some(b=>b.open)){
        brief('rule');stage(1,s.event?.short||'翻开酒杯','本轮规则');
        if(s.event)cut(s.event.id,s.event.short);
@@ -272,7 +273,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        s.denied.every(j=>s.info[j].open&&s.cups[s.mine]>s.cups[j]);
      if(x==='fork'){
        const j=s.banned,who=j===old.his?'关羽':'你';
-       cut(c.id,'叉出去！',who+'改喝'+pos[3-old.mine-old.his]);sound('sweep');
+       cut(c.id,'叉出去！',who+'改喝'+pos[3-old.mine-old.his]);line('fork');sound('sweep');
        await Promise.all([prop(j,'fork',546),move(bowl(j),[{transform:'none',opacity:1},{transform:xy(0,-19,-5),offset:.45,opacity:1},{transform:xy(32,-113,33,.66),opacity:0}],365,175,true)]);
        sound('thud');
      }else if(x==='veto'||x==='deny'){
@@ -285,7 +286,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        sound('stamp');
        await Promise.all([stamp(i,no?'不可能':'驳回'),shake(bowl(i)),burst(...center(bowl(i)))]);
      }else if(x==='joke'){
-       cut(c.id,'开玩笑呢！','双方交换酒杯');sound('move');
+       cut(c.id,'开玩笑呢！','双方交换酒杯');line('joke');sound('move');
        const [a0,b0]=[old.mine,old.his].map(i=>center(part(i,'.place')));
        await Promise.all([old.mine,old.his].map((i,n)=>move(part(i,'.place'),[{transform:'none'},{transform:xy((b0[0]-a0[0])*(n?-.45:.45),n?12:-16,6)},{transform:xy((b0[0]-a0[0])*(n?-1:1),0)}],453,0,true)));
      }
@@ -308,7 +309,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      const [xx,yy]=center(desk);
      tray.classList.add('overturn');
      // 酒桌已经确定整桌更换，罩子甩开时才画出即将退场的酒杯。
-     for(const i of ids)if(part(i,'.lid')&&!part(i,'.vessel'))bowl(i).insertAdjacentHTML('afterbegin',vessels.glass('toss'+i,old.cups[i]));
+     for(const i of ids)if(part(i,'.lid')&&!part(i,'.vessel'))bowl(i).insertAdjacentHTML('afterbegin',vessels.glass('toss'+i,old.cups[i],s.level.spirit));
      await move(desk,[{transform:'none'},{transform:'perspective(450px) rotateX(15deg) translateY(9px)'}],233,0,true);
      sound('sweep');
      const toss=(one,i)=>{
@@ -340,7 +341,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    async function response(){
      brief('response');sound('paper');
      if(x==='deny')tension();
-     if(x==='bird'){cut('SG020answer',c.short,s.bird[0]?'双方各多加1点':'关羽多加2点');await stamp(s.his,'应战')}
+     if(x==='bird'){cut('SG020answer',c.short,s.note);line('bird');await stamp(s.his,'应战')}
      else{
        await unveil(old,[s.mine,s.his].filter(v=>v!=null),85);
        if(x==='deny')cut(c.id,'翻开了！','可排除这杯，再选一杯');
@@ -356,9 +357,14 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        if(el)await move(el.querySelector('.card-header b')||el.querySelector('b')||$('task'),[{transform:'none'},{transform:xy(0,-5,0,1.08),color:'#c25226'},{transform:'none'}],190);
        paint();return;
      }
-     const desc={zhao:'本轮 −3，下轮 +2',sour:'押低点，酸酒醒酒',bare:'首杯比关羽低则转移醉意',wine:'双方 +1，连打关羽再 +2',assist:'每张其他牌替你挡 1 点',sick:'关羽先选，不揭杯',mild:'只出此牌，少加 2 点',bug:'同奇偶，关羽替你喝',far:'相邻你 −2，隔杯关羽 +3',spring:s.note,back:s.note,calm:'本轮 −3，结束出牌',sleep:'立减 2 点，锁定中杯',table:'掀桌换酒'};
+     const {one,two,three}=s.level;
+     const desc={zhao:'本轮 −'+three+'，下轮 +'+two,sour:'押低点，酸酒醒酒',bare:'首杯比关羽低则转移醉意',
+       wine:s.endless?'双方 +'+two+'，你的上限 +'+one:'双方 +1，连打关羽再 +2',heart:s.endless?'醒酒，醉意上限 −'+one:'',
+       assist:'每张其他牌替你挡 '+one+' 点',sick:'关羽先选，不揭杯',mild:'只出此牌，少加 '+two+' 点',bug:'同奇偶，关羽替你喝',
+       far:'相邻你 −'+two+'，隔杯关羽 +'+three,spring:s.note,back:s.note,calm:'本轮 −'+three+'，结束出牌',sleep:'立减 '+two+' 点，锁定中杯',table:'掀桌换酒'};
      cut(c.id,title,desc[op]||'');
-     if(op==='swap')line('river');
+     // 即时牌在生效时说话。翻杯、改点和小游戏由各自的确认步骤负责。
+     if(!['sour','bug','wind'].includes(op))line(op);
      const touched=ids.filter(i=>s.info[i].open&&!old.info[i].open||s.info[i].mark!==old.info[i].mark);
      if(op==='wind'||op==='swap'){
        sound('sweep');await shift(s.permutation,false);paint();await wait(145);
@@ -383,13 +389,13 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      brief('target');
      const item=old.ev===op?old.event:old.guest;
      const titles={letter:'军师来信',flag:'插标卖首',cover:'曹操盖饭',eat:'吃什么？',sword:old.first===null?'第一剑':'第二剑',guess:s.hit?'吓汝一跳！':'名号报错了',seal:'一万个透明窟窿',love:'我爱死他了！',honey:s.cups[key]===0?'蜜水！':'蜜水呢？'};
-     const text={cover:'扣住'+pos[key],sword:pos[key]+' 醉意 −1',eat:'本轮抵消 '+s.cups[key]+' 点',letter:'翻开'+pos[key],flag:'指定关羽喝'+pos[key],seal:'该杯基础醉意减半',fire:pos[key]+'基础醉意翻倍',book:'翻开'+pos[key],guess:pos[key]+' '+s.cups[key]+' 点'};
+     const text={cover:'扣住'+pos[key],sword:pos[key]+' 醉意 −'+s.level.one,eat:'本轮抵消 '+s.cups[key]+' 点',letter:'翻开'+pos[key],flag:'指定关羽喝'+pos[key],seal:'该杯基础醉意减半',fire:pos[key]+'基础醉意翻倍',book:'翻开'+pos[key],guess:pos[key]+' '+s.cups[key]+' 点',pain:s.endless?'关羽上限 −'+s.level.two:''};
      const target=part(key,'.bowl');
      if(op==='guess')tension();
      cut(op==='eat'?'SG003reply':item?.id||op,titles[op]||item?.short,text[op]||'');
      const slam=op==='cover'&&line('rice');
      if(op==='eat')line('food');
-     if(op==='create')line('king');
+     else if(!['cover','edit'].includes(op))line(op);
      if(op==='sword'||op==='seal'){sound('knife')}
      else if(op==='cover'||op==='flag')sound('sweep');else sound('paper');
      if(op==='sword'||op==='seal'){
@@ -408,7 +414,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        }
      }
      if(!['eat','love'].includes(op))await unveil(old);
-     if(op==='sword'&&old.first!==null){sound('thud');await stamp(3-key-old.first,'+2',0,315)}
+     if(op==='sword'&&old.first!==null){sound('thud');await stamp(3-key-old.first,'+'+s.level.two,0,315)}
      if(op==='flag'||op==='pain')await stamp(key,'锁定',0,270);
      if(op==='guess')await stamp(key,s.hit?'猜中':'猜错',0,335);
      await instant();paint();await wait(119);await finishCut();
@@ -440,21 +446,23 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        await move(arrow,[{transform:'none'},{transform:xy(dx*.47,dy*.68,dx*.14,.86),offset:.49},{transform:xy(dx,dy,dx*.18,.62)}],284,0,true,'ease-in');
        target.dataset.fired=s.hit?'hit':'miss';
        const verdict=s.hit?'正中戟上小枝！':(error<0?'偏左了！':'偏右了！');
-       const effect=s.hit?'关羽本轮多加 3 点醉意':'未命中，无效果';
+       const effect=s.hit?'关羽本轮多加 '+s.level.three+' 点醉意':'未命中，无效果';
        stage(1,verdict,effect);sound(s.hit?'stamp':'tap');
        if(s.hit)await Promise.all([burst(u,v,13),move(arm,[{transform:'rotate(0)'},{transform:'rotate(6deg)'},{transform:'rotate(-4deg)'},{transform:'rotate(1.8deg)'},{transform:'none'}],384)]);
        else await move(arrow,[{transform:xy(dx,dy,dx*.18,.62),opacity:1},{transform:xy(dx*1.05,dy-29,dx*.17,.23),opacity:0}],290,0,true);
-       cut(c.id,verdict,s.hit?'关羽醉意 +3':effect);await finishCut();paint();return;
+       cut(c.id,verdict,s.hit?'关羽醉意 +'+s.level.three:effect);line('middle');await finishCut();paint();return;
      }else if(old.mode==='edit'){
-       const k=old.chosenIndex;cut(c.id,'稍作修改',s.beforeEdit+' 点改为 '+s.cups[k]+' 点');sound('paper');await prop(k,'edit');sound('stamp');await instant();
+       const k=old.chosenIndex;cut(c.id,'稍作修改',s.beforeEdit+' 点改为 '+s.cups[k]+' 点');line('edit');sound('paper');await prop(k,'edit');sound('stamp');await instant();
      }else if(a==='order'&&s.order){
        cut('SG036','换大盏！','首杯较低的一方补喝');sound('glass');
        line('big');
        await Promise.all(ids.map(i=>move(bowl(i),[{transform:'none'},{transform:xy(0,-6,0,1.15)},{transform:'none'}],338,i*57)));await wait(130);
      }else if(old.mode==='guess'){
        sound('stamp');
-       const text=s.guessed==='淡'?'低于5点':s.guessed==='烈'?'至少5点':s.guessed+'点';
-       cut(c.id,c.short,text);await stamp(1,text,0,427);
+       const text=s.guessed==='淡'?'低于'+s.level.five+'点':s.guessed==='烈'?'至少'+s.level.five+'点':s.guessed+'点';
+       cut(c.id,c.short,text);
+       if(x==='oath')line('oath');
+       await stamp(1,text,0,427);
      }else{sound('tap')}
      paint();await finishCut();
    }
@@ -496,12 +504,12 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      if(a==='miniStart'||a==='recall'){await ears();return}
      const m=s.mini;
      if(m.op==='table'){
-       cut(c.id,c.short,'掀桌换酒');
+       cut(c.id,c.short,'掀桌换酒');line('table');
        await overturn();await finishCut();return;
      }
      if(m.op==='listen'){
        brief('ambush');const side=miniTable.sides[m.blade];
-       const text=m.hit?'识破伏兵 · 本轮 −3':'听错了 · 无效果';
+       const text=m.hit?'识破伏兵 · 本轮 −'+s.level.three:'听错了 · 无效果';
        stage(1,side+'拔刀',text);
        sound(m.hit?'stamp':'thud');
        const wings=[...document.querySelectorAll('.wing')];
@@ -511,16 +519,16 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
          node.classList.add(blade?'chosen':'missed');
          node.insertAdjacentHTML('beforeend','<span class="flank">'+(blade?'十步 · 拔刀':'百米 · 羽箭')+'</span>');
        });
-       cut(c.id,m.hit?'听出来了！':'那是箭声！',side+'拔刀，'+(m.hit?'本轮少加 3 点':'未识破伏兵'));
-       if(!m.hit)line('ears');
+       cut(c.id,m.hit?'听出来了！':'那是箭声！',side+'拔刀，'+(m.hit?'本轮少加 '+s.level.three+' 点':'未识破伏兵'));
+       line(m.hit?'listen':'ears');
        if(!m.hit)await shake(wings[m.chosen]);else await burst(...center(wings[m.chosen]),9);
        await wait(730);await finishCut();paint();return;
      }
      if(m.op==='deer'){
        brief('deer');const hot=m.hot,stove=m.carry==='stove',amt=Math.abs(s.changes[0].delta);
-       const line=stove?'连炉子一块端走！':hot?'趁热送到！':'半道上凉了！';
-       const label='你的醉意 −'+amt;
-       stage(1,line,label);
+       const headline=stove?'连炉子一块端走！':hot?'趁热送到！':'半道上凉了！';
+       const label='你的醉意 −'+amt+(s.endless&&hot?'，关羽上限 +'+s.level.two:'');
+       stage(1,headline,label);
        if(!t.skip){
          const [x,y]=old.input?.from||center(el),[u,v]=center($('portrait'));
          const dish=float(x,y,miniTable.meal(m.carry),'served'+(hot?'':' wentCold'));
@@ -534,7 +542,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
          await move(dish,[{transform:xy(dx,dy,0,.64),opacity:1},{transform:xy(dx,dy+12,0,.4),opacity:0}],209,0,true);
          dish.remove();
        }
-       cut(c.id,line,label);
+       cut(c.id,headline,label);line(stove?'stove':'deer');
        await instant();await finishCut();paint();return;
      }
    }
@@ -546,15 +554,15 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      paint();
    }
    async function opponent(){
-     ensure();brief('opponent');stage(3,'关羽正在选杯',s.forced!==null?'已指定'+pos[s.forced]:s.expert||s.challenge?'优先选择最低点':'');
-     if(s.ev==='host'&&s.banned===null){game.opponent();paint('host');return}
-     // 关羽正好说到「他过江我也过江」，留给下一步能直接跟杯的场合。
-     if(s.say?.id==='SG027'&&!media.voiceKey&&!s.hand.some(card=>game.replyCard(card.op)))line('river');
+     ensure();brief('opponent');stage(3,'关羽正在选杯',s.forced!==null?'已指定'+pos[s.forced]:s.challenge?'优先选择最低点':'');
+     if(s.ev==='host'&&s.banned===null){game.opponent();checkpoint();paint('host');return}
+     // 有反应牌时把声道留给下一步的换杯动作。
+     if(!s.trial&&!s.challenge&&!media.voiceKey&&!s.hand.some(card=>game.replyCard(card.op)))line(media.replyKey(s.say));
      const options=ids.filter(i=>i!==s.mine&&i!==s.banned);
-     const hesitation=s.order||s.round>=4||s.me>=10||s.guan>=13;
+     const hesitation=s.order||s.round>=4||s.me*3>=s.meMax*2||s.guan*3>=s.guanMax*2;
      if(hesitation)tension();
      await wait(137);
-     ensure();game.opponent();
+     ensure();game.opponent();checkpoint();
      const order=options.filter(k=>s.his!==k&&s.forced===null).concat(s.his);
      for(const i of order){
        const chosen=i===s.his;
@@ -606,14 +614,14 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      const n=bowl(p.i);
      if(!p.copy){sound('pour');await drink(n,center(n),p.side,p.side?-1:1);return}
      const [xx,yy]=center(at(p.i));
-     const shot=float(xx,yy,vessels.glass('echo',s.cups[p.i]),'tool mini');
+     const shot=float(xx,yy,vessels.glass('echo',s.cups[p.i],s.level.spirit),'tool mini');
      shot.style.width=n.offsetWidth+'px';shot.style.height=n.offsetHeight+'px';
      await move(shot,[{opacity:0,transform:xy(0,26,0,.52)},{opacity:1,transform:'none'}],208);
      sound('pour');await drink(shot,[xx,yy],p.side,p.side?-1:1);shot.remove();
    }
    async function hit(row,source,start,delay=0){
      if(t.skip)return;
-     const {side,from,to,delta:n}=row,max=side?18:15;
+     const {side,from,to,delta:n}=row,max=side?s.guanMax:s.meMax;
      const hud=sideHud(side),meter=hud.querySelector('.meter'),number=hud.querySelector('.score strong'),bar=meter.firstElementChild;
      const end=center(meter),d=side?-1:1;
      const [x0,y0]=start||[end[0],end[1]-d*45];
@@ -639,7 +647,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        (async()=>{
          for(let j=1;j<=total&&!t.skip;j++){number.textContent=from+Math.round(n*j/total);await wait(235/total)}
          number.textContent=to;meter.setAttribute('aria-valuenow',Math.min(max,to));bar.style.width=w;
-         hud.classList.toggle('danger',to>=max-3);
+         hud.classList.toggle('danger',to>=max-s.level.three);
        })()
      ]);
      nudge.remove();
@@ -656,9 +664,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        }
        if(row.delta===0)return;
        const i=row.cup,prior=part(i,'.vessel');
-       if(prior&&old.info[i].open&&prior.style.width!==(vessels.span(row.to))+'%'){
+       if(prior&&old.info[i].open&&prior.style.width!==(vessels.span(row.to,s.level.spirit))+'%'){
          const width=prior.style.width;
-         prior.outerHTML=vessels.glass(i,row.to);
+         prior.outerHTML=vessels.glass(i,row.to,s.level.spirit);
          const resized=part(i,'.vessel');
          await move(resized,[{width},{width:resized.style.width}],270);
        }
@@ -669,12 +677,17 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    }
    // 结算只认实际入账的那一笔。空效果、没喝到的杯和零点修正都不报。
    function effectVoice(row){
-     if(row.pour?.some(p=>p.side===1))return 'drink';
+     const op=row.source?.op;
+     if(op==='big'&&row.pour?.some(p=>p.side===1))return 'drink';
      if(!row.rows.some(z=>z.delta))return;
-     return {sour:'sour',two:'swords',last:'last',shark:'shark',pride:'pride',bug:'bug'}[row.source?.op];
+     // 以实际发生的结算步骤为准。没有触发的规则、没有变化的分数都不播。
+     if(op==='two')return 'swords';
+     if(op==='sour'||op==='bug')return op;
+     if(row.source?.type==='E'&&!['big','pioneer','paper','dragon'].includes(op))return op;
    }
    async function score(r){
-     if(t.skip&&!t.said&&!s.over&&!media.voiceKey){
+     // 试玩即便同一杯分出胜负也先播本条规则，随后由 ending 接上结局。
+     if(t.skip&&!t.said&&(!s.over||s.trial)&&!media.voiceKey){
        const first=r.steps.map(effectVoice).find(Boolean);
        if(first)line(first);
      }
@@ -703,7 +716,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      }
      paint('resolve');
      if(s.over){brief('finish');sound('thud')}
-     else if(!s.challenge&&r.a>=5&&r.a>r.b&&!media.voiceKey)line('general');
+     else if(!s.challenge&&r.a>=s.level.five&&r.a>r.b&&!media.voiceKey)line('general');
      if(!s.over&&s.upcoming&&!t.skip){
        brief('preview');sound('paper');
        await move(document.querySelector('.preview'),[{opacity:0,transform:xy(0,12,0,.98)},{opacity:1,transform:'none'}],325);
@@ -756,6 +769,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    if(s.mode==='chosen')await toast();
    ensure();
    if(media.scene){await media.scene;ensure()}
+   if(!s.trial&&!s.challenge&&!s.over&&!t.said&&!media.voiceKey&&s.say!==old.say&&a!=='next'){
+     line(media.replyKey(s.say));
+   }
  }
 
  function ending(s,t){
