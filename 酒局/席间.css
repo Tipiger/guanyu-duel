@@ -822,7 +822,9 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 
 /* 原声簿沿用酒桌的金线和朱印。点左侧听台词，右侧直接试相应的牌。 */
 #sheetbody:has(#voiceRows){max-height:min(74svh,calc(87svh - 104px));scroll-padding-top:48px}
-.voiceBar{height:41px;margin-top:-46px;display:flex;justify-content:flex-end}
+#sheetbody:has(#voiceRows) #dialogTitle{line-height:44px;margin-bottom:0}
+.voiceBar{height:44px;margin-top:-44px;display:flex;justify-content:flex-end}
+.voiceBar button{padding:0 5px}
 .voiceBar button:focus-visible,.voiceRow button:focus-visible,#voiceTabs button:focus-visible{outline-offset:-2px;border-radius:5px}
 .voiceBar button,.voiceTry{font-size:13px;color:var(--brass);white-space:nowrap}
 #voiceTabs{position:sticky;z-index:1;top:0;background:#143730;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #bf975d66}
