@@ -819,3 +819,30 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 .target[data-fired=hit] .forkSpot{background:#fff9be;box-shadow:0 0 15px 6px #ff7d20}
 .target[data-fired=miss] .forkSpot{opacity:.45}
 .srShoot{position:absolute;inset:0 auto auto 0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+
+/* 原声簿沿用酒桌的金线和朱印。点左侧听台词，右侧直接试相应的牌。 */
+#sheetbody:has(#voiceRows){max-height:min(74svh,calc(87svh - 104px));scroll-padding-top:48px}
+.voiceBar{height:41px;margin-top:-46px;display:flex;justify-content:flex-end}
+.voiceBar button:focus-visible,.voiceRow button:focus-visible,#voiceTabs button:focus-visible{outline-offset:-2px;border-radius:5px}
+.voiceBar button,.voiceTry{font-size:13px;color:var(--brass);white-space:nowrap}
+#voiceTabs{position:sticky;z-index:1;top:0;background:#143730;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #bf975d66}
+#voiceTabs button{min-width:0;font-size:14px;color:var(--sage)}
+#voiceTabs button[aria-pressed=true]{font-weight:650;color:#ffdc99;box-shadow:inset 0 -2px #ffce80;background:linear-gradient(transparent,#efb65d14)}
+#voiceNote{background:#0c2925;color:#ffe4ae;margin:5px 0 0;padding:8px 10px;border-radius:5px;font-size:13px}
+.voiceRow{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.voicePlay{position:relative;display:flex;justify-content:flex-start;min-width:0;flex:1;text-align:left;padding:12px 5px 12px 1px;gap:10px}
+.voiceActor{line-height:1.5;display:inline-block;color:#c2dace;font-size:12px;margin-right:3px}
+.voiceText{line-height:1.4;font-size:15px}
+.voiceText b{font-family:var(--serif);color:#ffe8b6}
+.voiceText small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#bfcebe}
+.playMark{align-self:center;flex:0 0 31px;display:grid;place-items:center;height:31px;border:1px solid #cfa26288;border-radius:50%;background:#0d2a26}
+.playMark:before{content:"";display:block;border-left:9px solid #ebc58b;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.voiceTry{min-width:48px;justify-content:flex-end}
+.voicePlay[aria-pressed=true] .playMark{background:#ae4123;box-shadow:0 0 9px #f9ba492e;border-color:#efb268}
+.voicePlay[aria-pressed=true] .playMark:before{height:9px;width:9px;margin:0;border:none;background:#ffefc8}
+.voicePlay[aria-pressed=true] b{color:#ffcd74}
+@media(prefers-reduced-motion:no-preference){
+ .voicePlay[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -1px 0;height:2px;background:#e0b065;transform-origin:left;animation:spokenLine var(--length) linear both}
+ @keyframes spokenLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media(max-width:355px){.voicePlay{gap:7px}.voiceText{font-size:14px}.voiceTry{min-width:43px}.voiceActor{margin-right:1px}.playMark{height:27px;flex-basis:27px}}

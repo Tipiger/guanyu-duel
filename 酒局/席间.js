@@ -41,6 +41,7 @@
    clearTimeout(n.timer);pulse=null;
    const from=box.getBoundingClientRect();
    box.close();box.replaceChildren();
+   if(flash&&n.auto)fx.opening(game.s);
    if(!flash||touchMotion.matches)return;
    const card=$('edict').querySelector('.entry');if(!card)return;
    const to=card.getBoundingClientRect(),dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
@@ -65,7 +66,7 @@
      '<small>'+(auto?'点任意处收起':'点任意处返回')+'</small>'+(auto?'<div class="ruleTimer" style="--read:'+ms+'ms"></div>':'')+'</div>';
    announced.set(s,s.round);
    box.showModal();
-   const current=pulse={};
+   const current=pulse={auto};
    if(ms)current.timer=setTimeout(()=>{if(pulse===current)closeRule()},ms);
  }
  $('briefing').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();media.unlock();closeRule()});
@@ -86,6 +87,7 @@
    }
    render('start');window.scrollTo(0,0);
    if(location.hash==='#sound')soundSettings();
+   if(location.hash==='#voices')voiceMenu();
    if(location.hash==='#minis')miniMenu();
    if((game.s.mode==='opponent'||game.s.mode==='chosen')&&!game.s.trial)run('resume');
    else {fx.start(game.s);showRule(true)}
@@ -382,6 +384,7 @@
  }
 
  function sheet(title,body,yes=null){
+   if($('voiceRows'))media.stopVoice();
    confirmAction=yes;$('sheetbody').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+body+(yes?btn('confirm','确认','confirm'):'');
    document.querySelector('.close').textContent=yes?'取消':'返回';
    if(!$('sheet').open)$('sheet').showModal();
@@ -393,6 +396,7 @@
    sheet('对局菜单','<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
      row('record','战报',game===free?levelName(s.expert):s.trial?'试梗':'残局')+
      row('minis','小游戏试玩',Object.keys(tableGames.games).length+' 张牌')+
+     row('voices','名台词原声',voiceCount+' 段')+
      row('challenge','残局挑战',solved.size+' / '+challenges.length)+
      row('catalog','按热度试梗',items.length+' 个')+
      (game===free?row('switchMode','切换到'+levelName(!s.expert),s.expert?'随机选杯':'优先选小杯')+row('reset','重新开始','新对局'):row('retry','重新开始','再试一次'))+'</div>');
@@ -422,6 +426,45 @@
    sheet('本轮已出 '+s.played.length+' 张',s.played.map(x=>'<div class="cardInfo">'+art.print(x)+'<p><b>'+esc(x.short)+'</b><br>'+formatted(effect(x))+'</p></div>').join(''));
  }
 
+ const voiceCount=Object.keys(media.voices).length;
+ function voiceMenu(){
+   media.stopTrack();media.stopVoice();
+   const muted=!media.enabled?'声音已关闭':!media.volume?'总音量为零':!media.voiceLevel?'台词音量为零':'';
+   const tabs=['全部','对饮','出牌','结算'].map((title,i)=>'<button data-group="'+title+'" aria-pressed="'+!i+'">'+title+'</button>').join('');
+   const rows=Object.entries(media.voices).map(([key,v])=>{
+     const hear='<button class="voicePlay" data-a="hear-'+key+'" aria-pressed="false" style="--length:'+v.ms+'ms">'+
+       '<span class="playMark" aria-hidden="true"></span><span class="voiceText"><span class="voiceActor">'+esc(v.actor)+'</span> '+
+       '<b>'+esc(v.title)+'</b><small>'+esc(v.when)+'</small></span></button>';
+     const trial=v.trial?'<button class="voiceTry" data-a="try-'+key+'" aria-label="试玩'+esc(v.title)+'">试玩 ›</button>':'';
+     return '<div class="voiceRow" data-kind="'+v.group+'">'+hear+trial+'</div>';
+   }).join('');
+   sheet('名台词原声','<div class="voiceBar">'+btn('sound','声音设置 ›')+'</div>'+
+     '<div id="voiceTabs" role="group" aria-label="按触发时机筛选">'+tabs+'</div>'+
+     '<p id="voiceNote" role="status" '+(muted?'':'hidden')+'>'+muted+(muted?'，可在声音设置里调整。':'')+'</p>'+
+     '<div id="voiceRows">'+rows+'</div>');
+   $('voiceTabs').onclick=e=>{
+     const pick=e.target.closest('button');if(!pick)return;
+     media.stopVoice();
+     for(const tab of $('voiceTabs').children)tab.setAttribute('aria-pressed',String(pick===tab));
+     for(const row of $('voiceRows').children)row.hidden=pick.dataset.group!=='全部'&&pick.dataset.group!==row.dataset.kind;
+     $('sheetbody').scrollTop=0;
+   };
+ }
+ function audition(key){
+   const button=$('voiceRows')?.querySelector('[data-a="hear-'+key+'"]');
+   if(!button)return;
+   if(media.voiceKey===key){media.stopVoice();return}
+   if(!media.enabled||!media.volume||!media.voiceLevel){
+     $('sheetbody').scrollTop=0;
+     $('voiceNote').hidden=false;return;
+   }
+   const started=media.playVoice(key,()=>button.setAttribute('aria-pressed','false'));
+   if(started)button.setAttribute('aria-pressed','true');
+   else{
+     const note=$('voiceNote');note.textContent='当前无法播放，请稍后再试。';note.hidden=false;
+     $('sheetbody').scrollTop=0;
+   }
+ }
  function soundSettings(message='',highlight=''){
    const scroll=$('soundMessage')?$('sheetbody').scrollTop:0;
    const range=(key,label,value,max)=>'<div class="inpoint">'+label+' <input type="range" min="0" max="'+max+'" step="0.01" value="'+value+'" data-range="'+key+'" aria-label="'+label+'位置">'+
@@ -439,11 +482,14 @@
    };
    sheet('声音设置','<div class="audioToggle">'+btn('mute',media.enabled?'关闭声音':'开启声音','option')+
     '<div><label>总音量 <input type="range" min="0" max="100" value="'+Math.round(media.volume*100)+'" id="loudness"></label>'+
-    '<label>背景乐 <input type="range" min="0" max="100" value="'+Math.round(media.level*100)+'" id="musicLevel"></label></div></div>'+
+    '<label>背景乐 <input type="range" min="0" max="100" value="'+Math.round(media.level*100)+'" id="musicLevel"></label>'+
+    '<label>台词 <input type="range" min="0" max="100" value="'+Math.round(media.voiceLevel*100)+'" id="voiceLevel"></label></div></div>'+
+    btn('voices','<b>名台词原声</b><small>试听 '+voiceCount+' 段 ›</small>','listitem')+
     block('theme')+block('slide')+
     '<p class="soundHint" role="status" id="soundMessage">'+esc(message||'本机替换仅对当前浏览器生效。视频只播放声音，文件不上传。超过 32 MB 的文件仅本次有效。')+'</p>');
    $('loudness').oninput=ev=>media.setVolume(+ev.target.value/100);
    $('musicLevel').oninput=ev=>media.setLevel(+ev.target.value/100);
+   $('voiceLevel').oninput=ev=>media.setVoiceLevel(+ev.target.value/100);
    for(const r of $('sheetbody').querySelectorAll('[data-range]')){
      const key=r.dataset.range,n=r.nextElementSibling;
      const set=value=>{
@@ -551,6 +597,7 @@
      }
      case 'catalog':return catalog();
      case 'minis':return miniMenu();
+     case 'voices':return voiceMenu();
      case 'miniFlip':return s.mode==='mini'&&game.decide('flip');
      case 'serve':return s.mode==='mini'&&game.decide(input?.value);
      case 'miniStart':return s.mode==='mini'&&game.decide('start');
@@ -561,7 +608,7 @@
      case 'close':return $('sheet').close();
      case 'confirm':$('sheet').close();confirmAction?.();return;
      case 'speed':speed=speed===2?1:2;syncSound();store('speed',speed);media.sfx('tap');return;
-     case 'sound':media.stopTrack();return soundSettings();
+     case 'sound':media.stopTrack();media.stopVoice();return soundSettings();
      case 'pauseBgm':media.pauseTheme(!media.paused);soundSettings();return;
      case 'mute':media.toggle();syncSound();soundSettings();if(media.enabled)media.sfx('glass');return;
      case 'free':return go('');
@@ -586,6 +633,12 @@
        return game.decide(pct);
      }
      default:
+       if(a.startsWith('hear-'))return audition(a.slice(5));
+       if(a.startsWith('try-')){
+         const id=media.voices[a.slice(4)]?.trial;
+         if(id)go(id);
+         return;
+       }
        if(/^mini\d+$/.test(a))return s.mode==='mini'&&game.decide(+a.slice(4));
        if(a.startsWith('stage'))return go('C'+(Number(a.slice(5))+1));
        if(a.startsWith('go'))return go(items[+a.slice(2)-1].id);
@@ -644,7 +697,9 @@
    }finally{
      if(fx.unlock(turn)){
        busy=false;
-       if(game.s.mode==='result'&&(game.s.over||game.s.challenge))verdict(game.s);
+       if(game.s.mode==='result'&&(game.s.over||game.s.challenge)){
+         verdict(game.s);fx.ending(game.s,turn);
+       }
        if(a==='next')showRule(true);
      }
    }
@@ -846,9 +901,10 @@
  });
  $('verdict').addEventListener('click',ev=>{if(ev.target===$('verdict'))$('verdict').close()});
  $('sheet').addEventListener('close',()=>{
+   if($('voiceRows')&&!$('sheet').open)media.stopVoice();
    media.stopTrack();
    // 从快捷入口回到尚未开始的第一轮，补上首次规则提示。
-   if(game===free&&['#sound','#minis'].includes(location.hash))showRule(true);
+   if(game===free&&['#sound','#minis','#voices'].includes(location.hash))showRule(true);
  });
  $('sheet').addEventListener('click',ev=>{
    if(ev.target!==$('sheet'))return;

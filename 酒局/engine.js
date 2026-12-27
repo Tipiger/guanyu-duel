@@ -144,7 +144,8 @@ const banquet=(items,random=Math.random,memory={})=>{
  const cupInfo=open=>ids.map(()=>({open,mark:'',delta:0,mods:[]}));
  const timings=()=>s.his===null?'你选杯后':'关羽选杯后';
  const freePlaces=()=>ids.filter(i=>i!==s.banned);
- const trialMenu=k=>['shark','last','identical','pair','dance','couple','two'].includes(k)?[2,2,6]:k==='poem'?[1,5,6]:['dragon','seven','water','half'].includes(k)?[1,4,7]:k==='alone'?[1,4,6]:[1,4,5];
+ // 「蛐蛐都有情有义」的试梗桌留两杯奇数。点左杯能替喝，点右杯不生效。
+ const trialMenu=k=>k==='bug'?[1,3,4]:['shark','last','identical','pair','dance','couple','two'].includes(k)?[2,2,6]:k==='poem'?[1,5,6]:['dragon','seven','water','half'].includes(k)?[1,4,7]:k==='alone'?[1,4,6]:[1,4,5];
  function newGame(trial=null,again=false,{challenge=null,expert=false}={}){
    undo=null;
    s={trial,challenge,expert:!trial&&!challenge&&expert,round:0,me:0,guan:0,roll:1,history:[],prev:0,over:'',
@@ -519,14 +520,16 @@ const banquet=(items,random=Math.random,memory={})=>{
  }
  function take(i){
    if(s.mode!=='take'||!can(i))return false;
-   s.mine=i;cue('pick');note('');
+   s.mine=i;note('');
    if(s.denyActive){
      reveal(i);
      if(ids.some(j=>j!==i&&j!==s.forced&&j!==s.banned&&!s.denied.includes(j))){
        s.mode='reconsider';retort('这回总该信了吧？');return true;
      }
+     retort(s.denied.length===2?'头两杯都不可能，这一杯呢？':'只剩这一杯了。');
      s.mode='opponent';return true;
    }
+   cue('pick');
    return offer();
  }
  function activate(card){

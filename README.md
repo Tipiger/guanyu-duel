@@ -1,6 +1,6 @@
 # 二爷，换大盏！
 
-[和关羽对饮](https://tipiger.github.io/guanyu-duel/)　·　[四张小游戏牌](https://tipiger.github.io/guanyu-duel/#minis)　·　[试试点火插标](https://tipiger.github.io/guanyu-duel/#C13)　·　[下载离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/index.html)
+[和关羽对饮](https://tipiger.github.io/guanyu-duel/)　·　[听名台词](https://tipiger.github.io/guanyu-duel/#voices)　·　[四张小游戏牌](https://tipiger.github.io/guanyu-duel/#minis)　·　[下载离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/index.html)
 
 **把最烈的酒点着，再插上标。这杯就归关羽了。**
 
@@ -15,6 +15,17 @@
 5. **看两边的醉意条。** 碰杯后关羽的杯向上，你的杯向下。先记酒本身的点数，再逐笔显示规则和牌的加减。点本轮分数看明细，点酒杯继续。
 
 没有轮数上限。每轮抽取规则和新牌，越往后越容易出现烈酒和高风险效果。抽到「换大盏」才可以点规则开启。开启后，首杯点数较低的一方补喝剩余杯，同点不补喝。
+
+## 听一句，试一手
+
+从「菜单」或右上角喇叭打开[名台词原声](https://tipiger.github.io/guanyu-duel/#voices)。点左侧试听，点右侧「试玩」进入对应的牌局。试完可返回原对局。
+
+| 直接试玩 | 怎么听到这句 |
+| --- | --- |
+| [绝对不可能](https://tipiger.github.io/guanyu-duel/#SG010) | 点左杯，打出反应牌，再依次点中杯、右杯。曹操连拒两杯，剩下的偏偏最烈，荀彧就会接话。 |
+| [曹操盖饭](https://tipiger.github.io/guanyu-duel/#SG006) | 点牌，再点中杯扣碗。再点一次中杯，曹操把碗收回来。点其他杯就听不到收碗那句。 |
+| [竟然不许](https://tipiger.github.io/guanyu-duel/#C2) | 点杯打乱后选右杯。等关羽选完，打出反应牌，点中杯让他改喝。留到最后听刘备怎么说。 |
+| [仁义双剑](https://tipiger.github.io/guanyu-duel/#SG044) | 点杯打乱，再选右杯。听曹操说完两把剑，看看谁少喝、谁多喝。 |
 
 ## 在桌上重演四个梗
 
@@ -43,6 +54,8 @@
 
 下载[离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/index.html)，用浏览器打开即可玩。战绩和设置保存在当前浏览器。
 
+**23 段对白和 1 段扣碗声随单页离线播放。** 声音设置可以单独调整台词音量，调到零保留音乐和操作声。同轮同一句只播一次。台词响起时音乐暂时变轻，台词结束后恢复。切换到 2× 时台词保持原速，跳过动画会停止当前台词。
+
 **赵季平《关羽之歌》随游戏内置。** 第一次触摸或按键后开始播放，换轮、切关和再来一局都接着播。原曲首尾做了 1.9 秒渐变衔接。点右上角喇叭可以单独调整背景音量、暂停或从头播放。切到后台时暂停，回来后继续。
 
 「滑动变阻器」尚未内置原声。在[声音设置](https://tipiger.github.io/guanyu-duel/#sound)中选取自己的音频或视频，设置起止时间并试听，最长 12 秒。导入后，掀案、否决、猜点或高风险选杯前会触发，每轮最多一次。未导入时保持静默。
@@ -59,4 +72,4 @@ python3 scripts/build.py
 
 GitHub Pages 从 `main` 分支的 `docs/` 发布。修改源码后，一并更新 `docs/index.html`。
 
-本作是爱好者制作的三国题材小游戏。部分静态人物画面取自电视剧《三国》（2010），相关素材权利归原权利人所有。
+本作是爱好者制作的三国题材小游戏。对白使用落日七号、复读机长整理的[新三国语音梗片段](https://github.com/luori7hao/astrbot_plugin_xinsanguo_voice/tree/main/data/sound)，另有一声来自 [SoundMemes 的曹操片段](https://soundboard.pro/sounds/sound-610c14470d18/)。扣碗声来自[新三国百科「曹操盖饭」](https://newthreekingdoms.miraheze.org/wiki/曹操盖饭)。片段经裁剪和音量调整。原剧《三国》（2010）的画面、对白和音乐权利归相关权利人所有。

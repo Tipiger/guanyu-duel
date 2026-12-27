@@ -14,6 +14,7 @@ function director(){
        context=new Context();master=context.createGain();master.gain.value=volume;master.connect(context.destination);
        // 操作音持续很短，用独立增益让杯碰、翻牌在原曲的强奏处也清楚。
        effects=context.createGain();effects.gain.value=2.4;effects.connect(master);
+       prompts=context.createGain();prompts.connect(master);
        if(clips.has('slide')||window.SGAUDIO.slide)decodeTrack('slide').catch(()=>{});
      }
      if(context&&(context.state==='suspended'||context.state==='interrupted'))context.resume().catch(()=>{});
@@ -61,13 +62,63 @@ function director(){
    if(saved!=null&&Number.isFinite(+saved))level=Math.max(0,Math.min(1,+saved));
    paused=localStorage.getItem('duel.bgm.paused')==='yes';
  }catch{}
+ // 台词只占一个声道。压低伴奏和桌面拟音，常驻曲的播放头始终向前。
+ const voices=window.SGVOICES||{};
+ let voice=null,voiceLevel=.90;
+ try{
+   const saved=localStorage.getItem('duel.voice.level');
+   if(saved!==null&&Number.isFinite(+saved))voiceLevel=Math.max(0,Math.min(1,+saved));
+ }catch{}
  function syncLevel(){
-   const target=music?0:level;
-   if(bed?.gain)bed.gain.gain.setTargetAtTime(target,context.currentTime,.026);
+   const talking=!!voice?.node&&voiceLevel>0;
+   const target=music?0:level*(talking ? .37 : 1);
+   const ramp=talking ? .018 : .125;
+   if(bed?.gain)bed.gain.gain.setTargetAtTime(target,context.currentTime,ramp);
+   if(effects)effects.gain.setTargetAtTime(talking?1.25:2.4,context.currentTime,ramp);
    if(bed?.el){
      bed.el.muted=!enabled||!target||!volume;
      if(!bed.gain)bed.el.volume=volume*target;
    }
+   if(prompts)prompts.gain.setTargetAtTime(talking ? .32 : 1,context.currentTime,ramp);
+   if(bg?.tagName==='AUDIO')bg.volume=volume*cueLevel()*(talking ? .32 : 1);
+ }
+ function setVoiceLevel(n){
+   voiceLevel=Math.max(0,Math.min(1,+n||0));
+   try{localStorage.setItem('duel.voice.level',String(voiceLevel))}catch{}
+   if(!voiceLevel)stopVoice();
+   else if(voice?.gain)voice.gain.gain.setTargetAtTime(voiceLevel,context.currentTime,.016);
+ }
+ function stopVoice(){
+   const old=voice;if(!old)return;
+   voice=null;
+   if(old.node){
+     const now=context.currentTime;
+     old.gain.gain.setTargetAtTime(.0001,now,.003);
+     try{old.node.stop(now+.016)}catch{}
+   }
+   syncLevel();old.done?.(false);
+ }
+ // 先占位再解码。跳过、切关、静音或连续点试听都会令旧请求失效。
+ function playVoice(key,done){
+   const clip=voices[key];
+   if(!clip?.audio||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
+   const delay=voice?.node ? .018 : 0;
+   stopVoice();
+   const entry=voice={key,done};
+   decodeTrack('voice/'+key).then(buffer=>{
+     if(voice!==entry)return;
+     if(!buffer||!enabled||!volume||!voiceLevel||document.hidden){stopVoice();return}
+     const node=context.createBufferSource(),gain=context.createGain();
+     node.buffer=buffer;gain.gain.value=voiceLevel;node.connect(gain);gain.connect(master);
+     Object.assign(entry,{node,gain});
+     node.onended=()=>{
+       node.disconnect();gain.disconnect();
+       if(voice!==entry)return;
+       voice=null;syncLevel();done?.(true);
+     };
+     syncLevel();node.start(context.currentTime+delay);
+   }).catch(()=>{if(voice===entry)stopVoice()});
+   return clip.ms;
  }
  function setLevel(n){
    level=Math.max(0,Math.min(1,+n||0));
@@ -168,7 +219,7 @@ function director(){
    if(paused)haltTheme();else return startTheme();
  }
  function visibility(){
-   if(document.hidden)haltTheme();
+   if(document.hidden){stopVoice();haltTheme()}
    else if(interacted&&enabled)unlock();
  }
  const clips=new Map(),clipNames={theme:'关羽之歌',slide:'滑动变阻器'},limits={slide:12};
@@ -235,13 +286,13 @@ function director(){
      };
    }catch{done()}
  })))).then(()=>{if(interacted)startTheme()});
- let volume=.70,master,effects,token=0;
+ let volume=.70,master,effects,prompts,token=0;
  try{const raw=localStorage.getItem('duel.volume');if(raw!==null&&Number.isFinite(+raw))volume=Math.max(0,Math.min(1,Number(raw)))}catch{}
  function setVolume(value){
    volume=value;
+   if(!volume)stopVoice();
    try{localStorage.setItem('duel.volume',String(value))}catch{}
    if(master)master.gain.setTargetAtTime(enabled?volume:0,context.currentTime,.016);
-   if(bg?.tagName==='AUDIO')bg.volume=volume*cueLevel();
    syncLevel();
    for(const el of playing)el.volume=volume*Number(el.dataset.level||1);
    if(music)music.volume=volume*Number(music.dataset.level||1);
@@ -249,19 +300,20 @@ function director(){
  async function decodeTrack(key){
    if(!context)return;
    const override=clips.get(key);
-   if(!override&&!window.SGAUDIO[key])return;
+   const audio=key.startsWith('voice/')?voices[key.slice(6)]?.audio:window.SGAUDIO[key];
+   if(!override&&!audio)return;
    // 长录音交给浏览器按需读取，避免一次解码数分钟 PCM 占满手机内存。
    if(override&&(override.duration>125||override.file.size>32*1024*1024))return;
    if(buffers.get(key)?.item===override&&buffers.has(key))return buffers.get(key).buffer;
    if(decoding.has(key))return decoding.get(key);
-   const job=readAudio(key,override);decoding.set(key,job);
+   const job=readAudio(key,override,audio);decoding.set(key,job);
    try{return await job}finally{if(decoding.get(key)===job)decoding.delete(key)}
  }
- async function readAudio(key,override){
+ async function readAudio(key,override,audio){
    let data;
    if(override)data=await override.file.arrayBuffer();
    else{
-     const raw=atob(window.SGAUDIO[key]),bytes=new Uint8Array(raw.length);
+     const raw=atob(audio),bytes=new Uint8Array(raw.length);
      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
      data=bytes.buffer;
    }
@@ -296,7 +348,7 @@ function director(){
      const node=context.createBufferSource(),gain=context.createGain(),t=context.currentTime;
      const from=Math.min(offset,Math.max(0,buffer.duration-.05));
      const end=t+Math.min(buffer.duration-from,duration),level=cueLevel();
-     node.buffer=buffer;node.connect(gain);gain.connect(master);
+     node.buffer=buffer;node.connect(gain);gain.connect(prompts);
      gain.gain.setValueAtTime(.0001,t);
      gain.gain.linearRampToValueAtTime(level,Math.min(t+.025,end));
      gain.gain.setValueAtTime(level,Math.max(t+.025,end-.18));
@@ -307,7 +359,7 @@ function director(){
    }catch{
      if(ticket!==token||!enabled)return false;
      const a=bg=new Audio(clip?.url||'data:audio/mpeg;base64,'+window.SGAUDIO[key]);
-     a.volume=volume*cueLevel();a.currentTime=offset;
+     a.volume=volume*cueLevel()*(voice?.node ? .32 : 1);a.currentTime=offset;
      a.onended=()=>{if(bg===a)stopTrack()};
      try{await a.play();setTimeout(()=>{if(bg===a)stopTrack()},duration*1000);return true}catch{if(bg===a)stopTrack();return false}
    }
@@ -383,7 +435,7 @@ function director(){
    release?.();release=null;scene=null;
  }
  function stop(keepMusic=false){
-   revision++;finish();
+   revision++;finish();stopVoice();
    if(!keepMusic&&music){clear(music);music=null;syncLevel()}
  }
  function run(e,phase){
@@ -413,11 +465,13 @@ function director(){
    step();
  }
  function toggle(){
-   enabled=!enabled;if(enabled)unlock();else{stopTrack();haltTheme()}
+   enabled=!enabled;if(enabled)unlock();else{stopVoice();stopTrack();haltTheme()}
    if(master)master.gain.setTargetAtTime(enabled?volume:0,context.currentTime,.007);
    for(const p of playing)p.muted=!enabled;
    if(music)music.muted=!enabled;
    try{localStorage.setItem('duel.sound',enabled?'on':'off')}catch{}
  }
- return {run,stop,toggle,sfx,unlock,clips,clipNames,limits,attach,playTrack,stopTrack,tension,setVolume,setOffset,setEnd,setLevel,pauseTheme,visibility,ready,get level(){return level},get paused(){return paused},get scene(){return scene},get volume(){return volume},get enabled(){return enabled}};
+ return {run,stop,toggle,sfx,unlock,clips,clipNames,limits,attach,playTrack,stopTrack,tension,setVolume,setOffset,setEnd,setLevel,pauseTheme,visibility,ready,
+   voices,playVoice,stopVoice,setVoiceLevel,get voiceLevel(){return voiceLevel},get voiceKey(){return voice?.key},
+   get level(){return level},get paused(){return paused},get scene(){return scene},get volume(){return volume},get enabled(){return enabled}};
 }
