@@ -14,7 +14,7 @@
   <h1><span>酒</span>二爷，换大盏！</h1>
   <div class="tools">
     <button data-a="speed" id="speed" aria-label="动画速度">1×</button>
-    <button data-a="record">战报</button>
+    <button data-a="menu">菜单</button>
     <button data-a="help">玩法</button>
     <button data-a="sound" id="sound" aria-label="关闭音效" aria-pressed="true">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -131,24 +131,22 @@
 </g>
 </svg><!--立绘结束--><p aria-live="polite" id="quote"></p></div>
 <nav id="steps" aria-label="回合进度"></nav>
+<section id="edict" aria-label="本轮规则"></section>
 <section id="table" aria-label="酒杯"></section>
+<section id="player" aria-label="你的醉意"></section>
 <div id="dock">
   <section id="panel" aria-label="本轮信息"></section>
   <div id="still" hidden aria-hidden="true"></div>
 </div>
-<div id="actions"></div>
 <div id="moving" aria-hidden="true"></div>
 <div id="barrier" hidden><button id="hold" data-a="hold" aria-pressed="false" hidden>定格</button><button data-a="fast">跳过动画 ›</button></div>
 <div class="reader" role="status" id="announce"></div>
-<footer>
-  <button data-a="challenge">残局挑战</button>
-  <button data-a="catalog">试梗</button>
-  <button data-a="reset">重新开始</button>
-</footer>
 </main>
+<dialog id="verdict" aria-labelledby="outcome"></dialog>
 <dialog id="sheet" aria-labelledby="dialogTitle"><div id="sheetbody"></div><button class="close" data-a="close">继续游戏</button></dialog>
 <div id="stage" hidden><div id="screen"></div><button data-a="skip">跳过 ›</button></div>
 <script src="酒局/牌库.js"></script>
+<script src="酒局/结算.js"></script>
 <script src="酒局/engine.js"></script>
 <script src="酒局/残局.js"></script>
 <script src="酒局/声音.js"></script>

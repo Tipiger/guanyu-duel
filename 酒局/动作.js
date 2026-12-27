@@ -11,7 +11,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
  let live=null,intros=[];
  function wipe(){
    for(const a of intros)a.cancel();intros=[];
-   $('still').hidden=true;$('still').replaceChildren();
+   $('still').hidden=true;$('still').replaceChildren();delete $('still').dataset.source;$('edict').classList.remove('trigger');
    $('hold').hidden=true;$('hold').textContent='定格';$('hold').setAttribute('aria-pressed','false');
    $('moving').replaceChildren();$('barrier').hidden=true;
    document.body.classList.remove('busy');delete document.body.dataset.anim;
@@ -56,7 +56,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
  }
  async function play(t,a,old,el){
    const game=current(),s=game.s;
-   const pos=game.pos.map(n=>n+'杯'),g=s.guest,c=old.guest,x=c?.op;
+   const pos=game.pos.map(n=>n+'杯'),c=old.guest,x=c?.op;
    const ensure=()=>{if(t.halt||live!==t)throw aborted};
    const key=a.startsWith('cup')?Number(a.slice(3)):null;
    const brief=label=>{ensure();document.body.dataset.anim=label};
@@ -86,20 +86,20 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      const n=document.createElement('div');n.className='flying '+cls;n.innerHTML=html;
      n.style.left=x+'px';n.style.top=y+'px';$('moving').append(n);return n;
    }
-   function cut(key,label,small){
+   function cut(key,label,small,type){
      ensure();if(t.skip||!key)return;
      const still=$('still'),item=key.startsWith('SG')?window.SGDATA.items.find(v=>v.id===key.slice(0,5)):game.ops[key]||game.ops[x];
      const id=key.startsWith('SG')?key:item?.id,portrait=art.picture(id,'bigPrint');
      const face=portrait||art.prop(item?.op||key);
      const headline=label||item?.short||'',name=item?.short||'';
-     const eyebrow=portrait&&name&&!headline.includes(name)&&!name.includes(headline)&&name!==small?'<span>'+esc(name)+'</span>':'';
+     const eyebrow=type?'<span>'+esc(type)+'</span>':portrait&&name&&!headline.includes(name)&&!name.includes(headline)&&name!==small?'<span>'+esc(name)+'</span>':'';
      still.innerHTML='<div class="silk"></div><div class="rays"></div>'+face+
       '<div class="punch">'+eyebrow+'<b>'+esc(headline)+'</b>'+(small?'<small>'+esc(small)+'</small>':'')+'</div>';
      still.hidden=false;
      // 按实际阅读时间计时。杯子动作可以加速，抠像保留独立的最短展示时间。
      const letters=headline.length+(small||'').length+(eyebrow?name.length:0);
-     const base=portrait?(speed()===2?1800:2250):650/speed();
-     t.readUntil=performance.now()+base+(portrait?Math.min(1050,Math.max(0,letters-9)*65):0);
+     const base=portrait?(speed()===2?1800:2250):1000/speed();
+     t.readUntil=performance.now()+base+(portrait?Math.min(1050,Math.max(0,letters-(type?22:11))*53):0);
      t.paused=false;$('hold').hidden=!portrait;$('hold').textContent='定格';$('hold').setAttribute('aria-pressed','false');
      move(still.querySelector('.silk'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],140).catch(()=>{});
      move(still.querySelector('.punch'),[{transform:xy(15,4,3,1.28),opacity:0},{transform:xy(-3,-2,-3,.96),opacity:1,offset:.73},{transform:xy(0,0,-3,1),opacity:1}],215).catch(()=>{});
@@ -209,12 +209,16 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      media.stopTrack(.16);sound('move');
      await Promise.all(ids.map(i=>move(bowl(i),[{opacity:1,transform:'none'},{opacity:0,transform:xy(13*(i-1),-42,13*i-16,.67)}],170,i*28,true)));
      paint();await enter();
+     if(a==='next'&&!t.skip){
+       const fresh=document.querySelector('.newDraw .filigree,.playcard.fresh .filigree');
+       if(fresh)await move(fresh,[{transform:'scale(.91)',opacity:0},{transform:'scale(1.05)',opacity:1,boxShadow:'0 0 25px #ffcb6b',offset:.4},{transform:'none',opacity:.8}],326);
+     }
    }
 
    async function react(){
      brief('reply');
      const i=old.mode==='reconsider'?old.mine:old.his;
-     if(['keep','acceptCup'].includes(a)){sound('tap');paint();return}
+     if(old.mine===s.mine&&old.his===s.his){sound('tap');paint();return}
      if(x==='fork'){
        const j=s.banned,who=j===old.his?'关羽':'你';
        cut(c.id,'叉出去！',who+'改喝'+pos[3-old.mine-old.his]);sound('sweep');
@@ -230,10 +234,8 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        cut(c.id,'开玩笑呢！','双方交换酒杯');sound('move');
        const [a0,b0]=[old.mine,old.his].map(i=>center(part(i,'.place')));
        await Promise.all([old.mine,old.his].map((i,n)=>move(part(i,'.place'),[{transform:'none'},{transform:xy((b0[0]-a0[0])*(n?-.45:.45),n?12:-16,6)},{transform:xy((b0[0]-a0[0])*(n?-1:1),0)}],453,0,true)));
-     }else if(x==='bird'){
-       cut('SG020answer','过禽论',s.tax===2?'关羽醉意 +2':'双方醉意各 +1');
-       sound('stamp');await Promise.all([stamp(old.his,'+'+s.tax),s.owed?stamp(old.mine,'+'+s.owed,65):wait(1)]);
      }
+     if(x==='deny')await unveil(old);
      paint();
      if(s.mode==='chosen'){
        const j=x==='fork'&&s.banned===old.mine?s.mine:s.his;
@@ -241,22 +243,65 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      }
      await wait(110);await finishCut();
    }
+   async function overturn(){
+     brief('flip');stage(1,'舍不得这张帅案','掀桌 · 全部换酒');tension();
+     if(t.skip){paint();return}
+     const desk=document.querySelector('.desk'),tray=desk.parentElement;
+     const [xx,yy]=center(desk);
+     tray.classList.add('overturn');
+     await move(desk,[{transform:'none'},{transform:'perspective(450px) rotateX(15deg) translateY(9px)'}],233,0,true);
+     sound('sweep');
+     const toss=(one,i)=>{
+       const d=i-1,h=113+(i===1?39:0);
+       return move(one,[{transform:'none',opacity:1},{transform:xy(15*d,-h*.75,d*64,.99),opacity:1,offset:.23},{transform:xy(31*d,-h,d*129+67,1.08),opacity:1,offset:.45},{transform:xy(51*d,15,216+d*90,.97),opacity:.89,offset:.77},{transform:xy(75*d,142,286+d*114,.46),opacity:0}],901,i*32,true,'cubic-bezier(.3,.25,.55,.88)');
+     };
+     await Promise.all([
+       move(desk,[
+         {transform:'perspective(450px) rotateX(15deg) translateY(9px)'},
+         {transform:'perspective(450px) translateY(-36px) rotateZ(-4deg) rotateX(-46deg) scale(1.02,1.3)',offset:.19},
+         {transform:'perspective(450px) translateY(-69px) rotateZ(-10deg) rotateX(-159deg) scale(.88,1.65)',offset:.46},
+         {transform:'perspective(450px) translateY(-18px) rotateZ(-14deg) rotateX(-203deg) scale(.95,1.35)',offset:.71,opacity:1},
+         {transform:'perspective(450px) translateY(113px) rotateZ(-18deg) rotateX(-241deg) scale(.85)',opacity:0}
+       ],813,0,true,'cubic-bezier(.12,.3,.59,.92)'),
+       ...ids.map(i=>toss(bowl(i),i)),
+       ...ids.map(async i=>{
+         const [u,v]=center(bowl(i)),lid=part(i,'.lid');
+         if(lid)await move(lid,[{transform:'none'},{transform:xy((1-i)*21,-73,-79,1),offset:.6,opacity:.93},{transform:xy((1-i)*39,-90,-166,.89),opacity:0}],440,71,true);
+         else await wait(164);
+         await burst(u,v-76,8,'drop');
+       }),
+       (async()=>{await wait(148);sound('thud');await Promise.all([shake($('table'),290),burst(xx,yy,19),stamp(1,'掀桌！',0,612)])})()
+     ]);
+     brief('newTable');paint();sound('thud');
+     const fresh=document.querySelector('.desk');
+     await Promise.all([move(fresh,[{transform:xy(0,28,2,.52),opacity:0},{transform:xy(0,-4,0,1.05),opacity:1,offset:.72},{transform:'none',opacity:1}],304),enter()]);
+     await wait(171);
+   }
+   async function response(){
+     brief('response');sound('paper');
+     if(x==='bird'){cut('SG020answer',c.short,s.bird[0]?'双方各多加1点':'关羽多加2点');await stamp(s.his,'应战')}
+     else{
+       await unveil(old,[s.mine,s.his].filter(v=>v!=null),85);
+       if(x==='deny')cut(c.id,'不可能！','可排除这杯，再选一杯');
+       else cut(c.id,c.short,{joke:'点关羽的杯交换',fork:'点要移除的杯',veto:'点剩余杯驳回'}[x]);
+     }
+     paint();await finishCut();
+   }
+
    async function card(){
      const op=x,title=c.short;
      brief('play');sound('paper');
-     if(inTarget(s.mode)){
+     if(op!=='table'&&inTarget(s.mode)){
        if(el)await move(el.querySelector('.card-header b')||el.querySelector('b')||$('task'),[{transform:'none'},{transform:xy(0,-5,0,1.08),color:'#c25226'},{transform:'none'}],190);
        paint();return;
      }
-     cut(c.id,title);
+     const desc={zhao:'本轮 −3，下轮 +2',sour:'押低点，酸酒醒酒',bare:'首杯比关羽低则转移醉意',wine:'双方 +1，连打关羽再 +2',assist:'每张其他牌替你挡 1 点',sick:'关羽先选，不揭杯',mild:'只出此牌，少加 2 点',bug:'同奇偶，关羽替你喝',far:'相邻你 −2，隔杯关羽 +3',spring:s.note,back:s.note,calm:'本轮 −3，结束出牌',sleep:'立减 2 点，锁定中杯',table:'掀桌换酒'};
+     cut(c.id,title,desc[op]||'');
      const touched=ids.filter(i=>s.info[i].open&&!old.info[i].open||s.info[i].mark!==old.info[i].mark);
      if(op==='wind'||op==='swap'){
        sound('sweep');await shift(s.permutation,false);paint();await wait(145);
      }else if(op==='table'){
-       tension();stage(1,'舍不得这张帅案','重新发酒');
-       await wait(374);sound('thud');
-       await Promise.all(ids.map(i=>move(bowl(i),[{transform:'none'},{transform:xy((i-1)*53,-80,40*(i-1)),opacity:1,offset:.51},{transform:xy((i-1)*115,140,144*(i-1),.6),opacity:0}],491,0,true)));
-       paint();await enter();
+       await overturn();
      }else{
        const which=touched.length?touched:[1];
        const props=which.map((i,k)=>prop(i,op,315+k*51,el));
@@ -264,8 +309,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        sound(op==='fire'?'sweep':'stamp');
        if(touched.length)await unveil(old);
        else await wait(150);
-       paint();
-       if(s.me!==old.me)await pulseScore('me',s.me-old.me);
+       await instant();paint();
        if(s.forced!==null&&old.forced!==s.forced)await stamp(s.forced,'关羽',0,346);
      }
      await finishCut();
@@ -275,8 +319,8 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
      const op=old.request;
      brief('target');
      const item=old.ev===op?old.event:old.guest;
-     const titles={letter:'军师来信',flag:'插标卖首',cover:'曹操盖饭',eat:'吃什么？',sword:old.first===null?'第一剑':'第二剑',guess:s.hit?'吓汝一跳！':'名号报错了',seal:'一万个透明窟窿',love:'我爱死他了！',honey:s.chosenIndex===key?'蜜水！':'蜜水呢？'};
-     const text={cover:'扣住'+pos[key],sword:pos[key]+' 醉意 −1',eat:'本轮抵消 '+s.cups[key]+' 点',letter:'翻开'+pos[key],flag:'指定关羽喝'+pos[key],seal:'醉意 −2',book:'烧掉一卷',guess:pos[key]+' '+s.cups[key]+' 点'};
+     const titles={letter:'军师来信',flag:'插标卖首',cover:'曹操盖饭',eat:'吃什么？',sword:old.first===null?'第一剑':'第二剑',guess:s.hit?'吓汝一跳！':'名号报错了',seal:'一万个透明窟窿',love:'我爱死他了！',honey:s.cups[key]===0?'蜜水！':'蜜水呢？'};
+     const text={cover:'扣住'+pos[key],sword:pos[key]+' 醉意 −1',eat:'本轮抵消 '+s.cups[key]+' 点',letter:'翻开'+pos[key],flag:'指定关羽喝'+pos[key],seal:'该杯基础醉意减半',fire:pos[key]+'基础醉意翻倍',book:'翻开'+pos[key],guess:pos[key]+' '+s.cups[key]+' 点'};
      const target=part(key,'.bowl');
      if(op==='guess')tension();
      if(op==='listen'&&s.first!==null&&s.mode==='aim'){sound('tap');await shake(target);paint();return}
@@ -287,10 +331,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        const [u,v]=center(target),slash=float(u,v,'','slash');
        await Promise.all([prop(key,op,370),move(slash,[{transform:xy(-21,-16,op==='sword'?-36:75,.04),opacity:0},{transform:xy(0,0,op==='sword'?-36:75,1.1),opacity:1,offset:.37},{transform:xy(21,10,op==='sword'?-36:75,.8),opacity:0}],243,152),shake(target,308)]);
        slash.remove();await burst(u,v,6,op==='seal'?'drop':'spark');
-     }else if(op==='eat'||op==='love'||op==='zhao'){
+     }else if(op==='eat'||op==='love'){
        await unveil(old,[key]);sound('move');
        await move(target,[{transform:'none'},{transform:xy(0,-22,9,1.12)},{transform:xy(0,74,18,.45),opacity:.15}],352,0,true);
-       if(op==='zhao'){sound('tap');await move(target,[{transform:xy(0,74,18,.45),opacity:.15},{transform:'none',opacity:1}],255,0,true)}
      }else{
        await prop(key,op==='letter'?'scroll':op,350,document.querySelector('#panel .card-header b'));
        if(op==='cover'){
@@ -298,29 +341,33 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
          sound('thud');await shake(target,143);
        }
      }
-     if(!['eat','love','zhao'].includes(op))await unveil(old);
+     if(!['eat','love'].includes(op))await unveil(old);
      if(op==='sword'&&old.first!==null){sound('thud');await stamp(3-key-old.first,'+2',0,315)}
      if(op==='flag'||op==='pain')await stamp(key,'锁定',0,270);
      if(op==='guess')await stamp(key,s.hit?'猜中':'猜错',0,335);
-     paint();await wait(119);await finishCut();
+     await instant();paint();await wait(119);await finishCut();
    }
    async function choose(){
      brief('decide');
-     if(a==='cancel'||a==='stop'||a==='read'){sound('tap');paint();return}
+     if(a==='cancel'){sound('tap');paint();return}
+     if(old.mode==='readMore'){
+       if(a.startsWith('burn')){sound('sweep');cut(c.id,'烧一卷！','弃掉「'+old.hand[+a.slice(4)].short+'」');await burst(...center(el),11);await finishCut()}
+       paint();return;
+     }
      if(old.mode==='cover'){
-       const k=old.chosenIndex,back=a==='undo';
+       const k=old.chosenIndex,back=key===k;
        cut(back?'SG006take':'SG006keep',back?'收回来！':'扣下！',back?'你喝'+pos[k]:'移除'+pos[k]);
        sound(back?'move':'thud');
        const target=back?part(k,'.lidRice'):bowl(k);
        await move(target,[{transform:'none'},{transform:xy(9,-22,22),opacity:1,offset:.62},{transform:xy(back?33:52,back?68:-99,back?93:32,.6),opacity:0}],397,0,true);
        await unveil(old,[k]);await wait(105);
      }else if(old.mode==='shoot'){
-       cut(c.id,s.hit?'正中靶心！':'偏了！',s.hit?'你的醉意增量 −2':'翻开中杯');
+       cut(c.id,s.hit?'正中靶心！':'偏了！',s.hit?'关羽醉意 +3':'未命中，无效果');
        sound('sweep');await prop(1,'middle',313);sound(s.hit?'stamp':'tap');
        await Promise.all([unveil(old),s.hit?burst(...center(bowl(1)),11):shake(bowl(1))]);
      }else if(old.mode==='edit'){
-       const k=old.chosenIndex;cut(c.id,'稍作修改',s.beforeEdit+' 点改为 '+s.cups[k]+' 点');sound('paper');await prop(k,'edit');sound('stamp');await stamp(k,String(s.cups[k]),0,302);
-     }else if(old.mode==='toast'&&a==='yes'){
+       const k=old.chosenIndex;cut(c.id,'稍作修改',s.beforeEdit+' 点改为 '+s.cups[k]+' 点');sound('paper');await prop(k,'edit');sound('stamp');await instant();
+     }else if(a==='order'&&s.order){
        cut('SG036','换大盏！','首杯较低的一方补喝');sound('glass');
        await Promise.all(ids.map(i=>move(bowl(i),[{transform:'none'},{transform:xy(0,-6,0,1.15)},{transform:'none'}],338,i*57)));await wait(130);
      }else if(old.mode==='guess'){
@@ -339,11 +386,11 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    }
    async function opponent(){
      ensure();brief('opponent');stage(3,'关羽正在选杯',s.forced!==null?'已指定'+pos[s.forced]:s.expert||s.challenge?'优先选择最低点':'');
-     if(s.ev==='host'){game.opponent();paint('host');return}
-     const prev={info:s.info.map(x=>({...x}))},options=ids.filter(i=>i!==s.mine&&i!==s.banned);
+     if(s.ev==='host'&&s.banned===null){game.opponent();paint('host');return}
+     const options=ids.filter(i=>i!==s.mine&&i!==s.banned);
      const hesitation=s.order||s.round>=4||s.me>=10||s.guan>=13;
      if(hesitation)tension();
-     await move($('heroHead'),[{transform:'none'},{transform:'rotate(4deg)'},{transform:'none'}],188);
+     await wait(137);
      ensure();game.opponent();
      const order=options.filter(k=>s.his!==k&&s.forced===null).concat(s.his);
      for(const i of order){
@@ -353,93 +400,125 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        await move(bowl(i),[{transform:'none'},{transform:xy(0,chosen?-13:-5,chosen?6:-3,chosen?1.07:1.02)},{transform:xy(0,chosen?-3:0)}],chosen?267:168);
        u.classList.remove('looking');if(!chosen)u.textContent=pos[i];
      }
-     if(s.mode==='reply'){stage(3,'关羽选了'+pos[s.his],'反应牌可用');await unveil(prev,[s.his,s.mine],91)}
      paint('opponent');
    }
+   const sign=n=>n<0?'−'+Math.abs(n):'+'+n;
+   const sideHud=side=>document.querySelector(side?'.profile.opponent':'.profile.me');
+   async function drink(one,origin,side,dir=1){
+     if(t.skip)return;
+     const here=center(one),dx=here[0]-origin[0],dy=here[1]-origin[1];
+     const end=center(sideHud(side).querySelector('.meter')),ex=end[0]-origin[0],ey=end[1]-origin[1];
+     const town=side?'关羽':'你';
+     one.dataset.to=side?'opponent':'me';
+     const tag=document.createElement('span');tag.className='drinker '+one.dataset.to;tag.textContent=town;one.append(tag);
+     const duration=792;
+     await move(one,[
+       {transform:xy(dx,dy,dir*7,1.04),opacity:1},
+       {transform:xy(dx-dir*15,dy+(side?-27:25),-dir*7,1.08),opacity:1,offset:.25},
+       {transform:xy(ex,ey+(side?23:-24),dir*9,.9),opacity:1,offset:.72},
+       {transform:xy(ex,ey+(side?10:-10),dir*24,.68),opacity:1,offset:.88},
+       {transform:xy(ex,ey,dir*41,.26),opacity:0}
+     ],duration,0,true,'cubic-bezier(.39,.06,.45,.94)');
+     tag.remove();delete one.dataset.to;
+   }
    async function clink(m,g){
-     const me=bowl(m),guan=bowl(g),A=center(me),B=center(guan),mid=center(at(1)),w=me.getBoundingClientRect().width;
+     if(t.skip)return;
+     const me=bowl(m),guan=bowl(g),A=center(me),B=center(guan),mid=center(bowl(1)),w=me.getBoundingClientRect().width;
      const left=m<g?1:-1;
      async function raise(one,start,dir,delay){
-       const dx=mid[0]-start[0]-dir*w*.358;
+       const dx=mid[0]-start[0]-dir*w*.38;
        return move(one,[{transform:'none'},{transform:xy(dx*.36,-27,-dir*12,1.09),offset:.38},{transform:xy(dx,-32,dir*13,1.045),offset:.69},{transform:xy(dx-dir*5,-30,dir*9,1.03),offset:.83},{transform:xy(dx-dir*9,-32,dir*7,1.04)}],462-delay,delay,true,'cubic-bezier(.4,.13,.34,.94)');
      }
      me.parentElement.style.zIndex='3';guan.parentElement.style.zIndex='4';
      await Promise.all([raise(me,A,left,0),raise(guan,B,-left,73),(async()=>{await wait(328);sound('glass');await burst(mid[0],A[1]-43,10,'drop')})()]);
-     brief('drink');stage(4,'双方饮酒','你 '+s.cups[m]+' 点　关羽 '+s.cups[g]+' 点');
-     sound('pour');
-     const sip=(n,dir,side)=>{
-       const r=center(n),origin=side?B:A,dx=r[0]-origin[0],dy=r[1]-origin[1];
-       return move(n,[{transform:xy(dx,dy,dir*7,1.04)},{transform:xy(dx*.34,side?-67:14,dir*30,side?.81:1.23),offset:.44},{transform:xy(dx*.22,side?-66:15,dir*43,side?.74:1.15),offset:.6},{transform:'none'}],585,0,true,'ease-in-out');
-     };
-     await Promise.all([sip(me,left,false),sip(guan,-left,true),move($('toastArm'),[{transform:'none'},{transform:'translate(-9px, -1px) rotate(-28deg)',offset:.47},{transform:'translate(-10px, 0px) rotate(-35deg)',offset:.68},{transform:'none'}],568),move($('heroHead'),[{transform:'none'},{transform:'rotate(-10deg)',offset:.49},{transform:'rotate(-7deg)',offset:.66},{transform:'none'}],550)]);
+     brief('drink');stage(4,'双方饮酒','你 '+s.cups[m]+' 点　关羽 '+s.cups[g]+' 点');sound('pour');
+     await Promise.all([drink(me,A,0,left),drink(guan,B,1,-left)]);
      me.parentElement.style.zIndex='';guan.parentElement.style.zIndex='';
    }
-   async function another(i,who,copy=false){
-     const target=document.querySelector('.profile.'+who),n=bowl(i),[xx,yy]=center(n),end=center(target);
-     let shot;
-     if(copy)shot=float(xx,yy,art.prop('bowl'),'tool mini');
-     else shot=n;
-     await move(shot,[{transform:'none'},{transform:xy((end[0]-xx)*.22,-26,who==='me'?12:-12,1.12),offset:.4},{transform:xy(end[0]-xx,end[1]-yy+14,who==='me'?-24:24,.32),opacity:.22}],516,0,!copy);
-     if(copy)shot.remove();
-     sound('pour');
-     if(!copy)await move(n,[{transform:xy(0,-14,0,.65),opacity:.14},{transform:'none',opacity:1}],168,0,true);
+   async function refill(p){
+     if(t.skip)return;
+     const n=bowl(p.i);
+     if(!p.copy){sound('pour');await drink(n,center(n),p.side,p.side?-1:1);return}
+     const [xx,yy]=center(at(p.i));
+     const shot=float(xx,yy,art.prop('bowl')+'<b>'+s.cups[p.i]+'</b>','tool mini');
+     await move(shot,[{opacity:0,transform:xy(0,26,0,.52)},{opacity:1,transform:'none'}],208);
+     sound('pour');await drink(shot,[xx,yy],p.side,p.side?-1:1);shot.remove();
    }
-   async function extra(r){
-     if(r.supplement){
-       brief('refill');
-       const me=r.supplement==='boostMe';
-       stage(4,(me?'你':'关羽')+'补喝'+pos[r.r],r.c+' 点');
-       cut(s.event.id,me?'你补喝':'关羽补喝',pos[r.r]+' · '+r.c+'点');
-       await another(r.r,me?'me':'opponent');await finishCut();
-     }else if(s.ev==='dance'){
-       brief('encore');stage(4,'再饮一次',r.a===r.b?'双方同点':r.a>r.b?'你再喝':'关羽再喝');
-       cut('SG007wave','接着奏乐','接着舞！');sound('glass');
-       await Promise.all([r.a>=r.b?another(r.m,'me',true):wait(1),r.b>=r.a?another(r.g,'opponent',true):wait(1)]);
-       await finishCut();
-     }else if(s.ev==='hero'&&r.a!==r.b){
-       brief('encore');stage(4,'再饮一次',r.a<r.b?'你再喝':'关羽再喝');
-       cut('SG061','酒是老英雄',r.a<r.b?'你再喝':'关羽再喝');
-       await another(r.a<r.b?r.m:r.g,r.a<r.b?'me':'opponent',true);await finishCut();
-     }else if(r.decisive||s.ev==='poem'||s.ev==='doctor'||s.ev==='host'||s.used&&x==='oath'||s.used&&x==='sour'&&r.gainA<0){
-       const use=s.used&&(x==='oath'||x==='sour'&&r.gainA<0)&&!r.decisive;
-       cut(use?c.id:s.event.id,use?(x==='oath'?(s.hit?'军令状 · 中':'军令状 · 失'):'咱家不怕酸'):s.event.short,r.decisive?(r.clear?'同点 · 平局':s.over==='win'?'关羽醉倒':'你醉倒'):r.extra.at(-1));
-       sound('stamp');await wait(730);await finishCut();
-     }
+   async function hit(row,source,start,delay=0){
+     if(t.skip)return;
+     const {side,from,to,delta:n}=row,max=side?18:15;
+     const hud=sideHud(side),meter=hud.querySelector('.meter'),number=hud.querySelector('.score strong'),bar=meter.firstElementChild;
+     const end=center(meter),d=side?-1:1;
+     const [x0,y0]=start||[end[0],end[1]-d*45];
+     const dx=end[0]-x0,dy=end[1]-y0;
+     const cls=n<0?'relief':n>0?'harm':'neutral';
+     const title=source?.short||'首杯';
+     const nudge=float(end[0],end[1]-d*36,'<span>'+esc(title)+'</span><b>'+sign(n)+'</b><small>'+from+' → '+to+'</small>','impact '+cls);
+     nudge.dataset.side=side;nudge.dataset.delta=n;nudge.dataset.source=source?.op||'base';
+     const trail=float(x0,y0,sign(n),'increment '+cls);
+     await Promise.all([move(trail,[{opacity:0,transform:xy(0,0,0,.5)},{opacity:1,transform:xy(dx*.14,dy*.19,0,1.24),offset:.28},{opacity:1,transform:xy(dx*.86,dy*.87,0,.89),offset:.87},{opacity:0,transform:xy(dx,dy,0,.45)}],start?431:265,delay,true),
+       move(nudge,[{opacity:0},{opacity:0}],start?405:253,delay,true)]);
+     trail.remove();
+     if(t.skip){nudge.remove();return}
+     sound(n>2?'thud':n<0?'move':'tap');
+     const total=Math.min(8,Math.abs(n)),w=Math.min(100,to*100/max)+'%';
+     const pop=[{opacity:0,transform:xy(0,d*8,4,.73)},{opacity:1,transform:xy(0,0,-3,1.09),offset:.13},{opacity:1,transform:'none',offset:.26},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:xy(0,d*8,0,.96)}];
+     await Promise.all([
+       move(nudge,pop,source?1060:892,0,true,'linear'),
+       move(number,[{transform:'none'},{transform:xy(0,-2,0,1.4),color:n<0?'#80fcd2':'#ffbd6b'},{transform:'none'}],364),
+       move(bar,[{width:bar.style.width,filter:'brightness(2)'},{width:w,filter:'brightness(1)'}],310,0,true),
+       n>2?shake(meter,236):wait(40),
+       burst(end[0],end[1],n>2?10:5,n<0?'glint':'spark'),
+       (async()=>{
+         for(let j=1;j<=total&&!t.skip;j++){number.textContent=from+Math.round(n*j/total);await wait(235/total)}
+         number.textContent=to;meter.setAttribute('aria-valuenow',Math.min(max,to));bar.style.width=w;
+         hud.classList.toggle('danger',to>=max-3);
+       })()
+     ]);
+     nudge.remove();
    }
-
-   async function pulseScore(who,n){
-     if(!n||t.skip)return;
-     const el=document.querySelector('.profile.'+who+' .score strong');
-     return move(el,[{transform:'none'},{transform:xy(0,-2,0,1.25),color:n>0?'#ff9d56':'#87e3c7'},{transform:'none'}],315);
+   async function instant(){
+     if(t.skip||!s.changes.length)return;
+     const source=s.changes[0].source;
+     const cupChange=s.changes[0].cup!==undefined;
+     brief('instant');stage(1,source.short,cupChange?'修改酒杯点数':'立即结算醉意');
+     await Promise.all(s.changes.map(async (row,ix)=>{
+       if(row.side!==undefined){
+         const start=old.mode==='aim'?center(bowl(key)):center($('still'));
+         return hit(row,source,start);
+       }
+       if(row.delta===0)return;
+       const i=row.cup,[x0,y0]=center(bowl(i)),n=float(x0,y0-18,'<small>'+row.from+' → '+row.to+'</small><b>'+sign(row.delta)+'</b>','cupDelta '+(row.delta>0?'harm':'relief'));
+       n.dataset.source=source.op;
+       await move(n,[{opacity:0,transform:xy(0,5,8,.75)},{opacity:1,transform:xy(0,-10,-4,1.15),offset:.2},{opacity:1,transform:xy(0,-12,0,1),offset:.82},{opacity:0,transform:xy(0,-25,0,.95)}],956,ix*74,false,'linear');n.remove();
+     }));
    }
    async function score(r){
-     brief('score');stage(5,'计算醉意','');
-     const sign=n=>n<0?'−'+Math.abs(n):'+'+n;
-     async function tick(who,n,i,max,k){
-       if(t.skip)return;
-       const root=document.querySelector('.profile.'+who);
-       const number=root.querySelector('.score strong'),bar=root.querySelector('.meter i');
-       const [x0,y0]=center(bowl(i)),end=center(number);
-       const v=float(x0,y0,sign(n),'increment '+(n<=0?'good':''));
-       await move(v,[{opacity:0,transform:xy(0,0,0,.46)},{opacity:1,transform:xy(0,-20,0,1.27),offset:.27},{opacity:1,transform:xy((end[0]-x0)*.86,end[1]-y0+11,0,.93),offset:.88},{opacity:0,transform:xy(end[0]-x0,end[1]-y0,0,.65)}],393,0,true);
-       v.remove();sound('tap');
-       const total=Math.min(8,Math.abs(n));
-       await Promise.all([move(bar,[{width:bar.style.width},{width:Math.min(100,(r.before[k]+n)*100/max)+'%'}],248,0,true),pulseScore(who,n),(async()=>{
-         for(let j=1;j<=total;j++){
-           number.textContent=r.before[k]+Math.round(j*n/total);await wait(189/total);
-         }
-       })()]);
+     for(let j=0;j<r.steps.length&&!t.skip;j++){
+       const row=r.steps[j],x=row.source;
+       const title=x?(x.type==='E'?'规则 · ':'手牌 · ')+x.short:'首杯醉意';
+       brief(row.pour?'refill':x?'effect':'score');stage(5,title,row.caption);
+       if(x){
+         cut(x.op==='dance'&&art.has('SG007wave')?'SG007wave':x.id,x.short,row.caption,x.type==='E'?'本轮规则':'特殊牌');
+         $('still').dataset.source=x.op;
+         if(x.type==='E')$('edict').classList.add('trigger');
+       }
+       if(row.pour)await Promise.all(row.pour.map(p=>refill(p)));
+       if(t.skip)break;
+       const home=x?(x.type==='E'?$('edict'):$('still')):null;
+       await Promise.all(row.rows.map((z,k)=>hit(z,x,home&&!row.pour?center(home):null,k*74)));
+       if(x){
+         await finishCut();$('edict').classList.remove('trigger');
+       }
      }
-     await Promise.all([tick('me',r.gainA,r.m,15,0),(async()=>{await wait(121);await tick('opponent',r.gainB,r.g,18,1)})()]);
      paint('resolve');
-     if(s.over){
-       brief('finish');sound('thud');
-       await move($('task'),[{opacity:.3,transform:xy(12,0,-8,1.5)},{opacity:1,transform:xy(0,1,-1,.95),offset:.6},{opacity:1,transform:'none'}],321);
-     }else if(s.upcoming&&!t.skip){
+     if(s.over){brief('finish');sound('thud')}
+     else if(s.upcoming&&!t.skip){
        brief('preview');sound('paper');
        await move(document.querySelector('.preview'),[{opacity:0,transform:xy(0,12,0,.98)},{opacity:1,transform:'none'}],325);
      }
    }
+
    async function toast(){
      const prev={info:s.info.map(x=>({...x}))};
      const closed=[s.mine,s.his].filter(i=>!prev.info[i].open);
@@ -449,27 +528,33 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
        for(const i of closed)prev.info[i].open=true;
      }
      brief('clink');stage(4,'举杯相碰','你 · '+pos[s.mine]+'　关羽 · '+pos[s.his]);
-     await wait(132);
-     await clink(s.mine,s.his);ensure();
+     await wait(132);await clink(s.mine,s.his);ensure();
      if(!game.resolve())throw Error('未能完成对饮');
      stats();
      const r=s.report;
-     brief('reveal');stage(4,'揭开点数','你 '+r.a+' 点　关羽 '+r.b+' 点');
-     await Promise.all([unveil(prev,[r.m,r.g,r.r],104),wait(303)]);
-     await extra(r);await score(r);
+     brief('reveal');
+     if(!t.skip)for(const i of [r.m,r.g]){
+       const tag=document.createElement('span');tag.className='downed';tag.textContent=s.cups[i]+' 点';
+       tag.style.top=bowl(i).offsetTop+bowl(i).offsetHeight/2+'px';
+       at(i).append(tag);
+     }
+     if(!prev.info[r.r].open)await unveil(prev,[r.r]);
+     await score(r);
    }
-   if(!['next','box','renew'].includes(a)&&a!=='resume'&&a!=='continue'&&a!=='guest')sound('tap');
-   if(a==='hide'||old.mode==='show'&&key!==null)await shuffle();
-   else if(['next','renew','box'].includes(a))await deal();
-   else if(a==='resume'||a==='continue'){paint()}
-   else if(old.mode==='reply'||a==='rethink'||a==='acceptCup')await react();
+   if(!['next','renew','resume','guest'].includes(a))sound('tap');
+   if(a==='hide')await shuffle();
+   else if(['next','renew'].includes(a))await deal();
+   else if(a==='resume')paint();
+   else if(a==='guest'&&old.mode==='offer')await response();
+   else if(old.mode==='reply'||old.mode==='reconsider')await react();
    else if(a==='guest')await card();
-   else if(old.mode==='take'&&key!==null)await player();
    else if(old.mode==='aim'&&key!==null)await aimed();
-   else if(inTarget(old.mode)||old.mode==='cover'||old.mode==='toast')await choose();
-   else if(a==='prepare'||a==='back'){
-     brief('nextStep');paint();
-     await move($('task'),[{transform:xy(-9,0),opacity:.2},{transform:'none',opacity:1}],170);
+   else if(['plan','take'].includes(old.mode)&&key!==null)await player();
+   else if(inTarget(old.mode)||['cover','edit'].includes(old.mode)||a==='order')await choose();
+   else if(old.mode==='exchange'){
+     brief('discard');sound('paper');
+     if(el)await move(el.querySelector('.filigree'),[{opacity:.27},{opacity:1,backgroundColor:'#aa391c'}],170);
+     paint();
    }else paint();
    ensure();
    if(media.scene){await media.scene;ensure()}
@@ -480,6 +565,6 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,curr
    ensure();
    if(media.scene){await media.scene;ensure()}
  }
+
  return {start,lock,unlock,play,skip,hold,stop,cancelled:error=>error===aborted};
 }
-
