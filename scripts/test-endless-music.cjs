@@ -184,7 +184,7 @@ async function check(browser,feed){
    assert(resumed.from>0);if(full)assert(resumed.from>start&&resumed.from<start+8);
    await press('close');await press('menu');await press('reset');await press('confirm');
    const normal=await wait(4);near(normal.lo,1.9);assert(normal.from>0);
-   await press('menu');await press('endless');await press('confirm');
+   await press('menu');await press('endless');
    const back=await wait(5);remix(back);assert(back.from>=resumed.from);
    await press('sound');await press('preview-theme');const rewind=await wait(6);remix(rewind);assert.equal(rewind.from,0);
    if(GAME_URL||feed){
@@ -223,7 +223,7 @@ async function check(browser,feed){
      await page.waitForFunction(()=>beds.at(-1).lo===2.31);
      await press('close');await press('menu');await press('reset');await press('confirm');
      await page.waitForFunction(()=>beds.at(-1).lo===1.9);
-     await press('menu');await press('endless');await press('confirm');
+     await press('menu');await press('endless');
      await page.waitForFunction(()=>beds.at(-1).lo===2.31);
      await page.reload();await page.locator('#briefing[open]').tap();await press('sound');
      await cue.waitFor();assert.equal(await cue.inputValue(),'2.31');

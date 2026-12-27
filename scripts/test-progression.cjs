@@ -37,9 +37,32 @@ function endless(){
  const g=banquet(items,()=>.99,{},true);
  assert(g.newGame(null,false,{endless:true}));return g;
 }
+// 直入无尽、击倒续局、落败、重新开局和中途离席都保留原有的普通通关记录。
+for(const cleared of [false,true]){
+ const db=cache();let g=banquet(items,()=>.99,{},cleared);
+ const resume=()=>{g=reload(g,db);eq(g.unlocked,cleared)};
+ assert(g.newGame(null,false,{endless:true}));
+ eq([g.s.stage,g.s.meMax,g.s.guanMax,g.s.hand.length,g.s.score],[3,18,41,3,0]);resume();
+ arrange(g,{guan:34,cards:['pain']});assert(g.use('pain'));resume();assert(g.cancel());
+ eq(drink(g),'win');assert(!g.s.justUnlocked);resume();assert(g.advance());resume();
+ eq([g.s.stage,g.s.knockouts],[4,1]);
+ arrange(g,{me:17});eq(drink(g),'loss');resume();resume();
+ eq(archive(items,db).board.map(row=>row.knockouts),[1]);
+ assert(g.newGame(null,true,{endless:true}));resume();
+ eq([g.s.stage,g.s.knockouts,g.s.score],[3,0,0]);
+ g.newGame();resume();eq(g.s.stage,1);
+ const saved=archive(items,db);
+ eq(saved.records,{win:0,loss:0,tie:0,streak:0,best:0});eq(saved.board.length,1);
+ for(let stage=1;stage<=2;stage++){
+   arrange(g,{guan:g.s.guanMax-7});eq(drink(g),'win');
+   eq(g.unlocked,cleared||stage===2);eq(!!g.s.justUnlocked,!cleared&&stage===2);
+   g=reload(g,db);assert(g.advance());
+ }
+ assert(g.s.endless&&g.unlocked);
+}
 {
  const db=cache();let g=banquet(items,()=>.99);
- assert(!g.newGame(null,false,{endless:true}));assert(!g.unlocked);
+ assert(!g.unlocked);
  const initial=g.newGame();eq([initial.stage,initial.meMax,initial.guanMax],[1,15,18]);
  assert(!g.advance());
  arrange(g,{me:14,guan:11});eq(drink(g),'tie');assert(g.advance());eq(g.s.stage,1);
@@ -109,10 +132,11 @@ for(const [carry,ms,me,max] of [['pot',1799,3,44],['pot',1800,6,41],['stove',500
  const failed=archive(items,{getItem(){throw Error('deny')},setItem(){throw Error('full')}});
  failed.save(g);assert(!failed.available);
  const bad=cache();bad.setItem(book.key,'{');assert(!banquet(items).restore(archive(items,bad).progress));
- assert(!banquet(items).restore(archive(items,db).progress));
+ const fresh=banquet(items);
+ assert(fresh.restore(archive(items,db).progress));assert(fresh.s.endless&&!fresh.unlocked);
  const legacy=archive(items,cache(),{win:3,tie:2,streak:1,best:2});
  eq(legacy.records,{win:3,tie:2,loss:0,streak:1,best:2});assert(!legacy.unlocked);
- for(const broken of [{info:[null,null,null]},{menu:'147'},{cups:'123'},{say:null},{report:{steps:[]}}]){
+ for(const broken of [{endless:false},{stage:2},{info:[null,null,null]},{menu:'147'},{cups:'123'},{say:null},{report:{steps:[]}}]){
    const doc=JSON.parse(db.getItem(book.key));Object.assign(doc.progress.state,broken);
    bad.setItem(book.key,JSON.stringify(doc));
    const saved=archive(items,bad);
@@ -128,7 +152,7 @@ for(const [carry,ms,me,max] of [['pot',1799,3,44],['pot',1800,6,41],['stove',500
  g=reload(g);assert(g.exchange(-1));eq(g.s.hand,s.hand);
  eq(g.s.meMax,s.meMax);eq(g.s.guanMax,61);
 }
-console.log('普通胜负与重打、解锁门槛、上限取舍、延后还债、反复读档、榜单、同醉及分数优先级通过。');
+console.log('普通胜负与重打、无尽直入与通关记录隔离、上限取舍、延后还债、反复读档、榜单、同醉及分数优先级通过。');
 {
  const rng=random(1227),g=banquet(items,rng,{},true);
  const result=[];
@@ -156,12 +180,14 @@ function simulate(count){
  const seen=[new Set(),new Set()],used=new Set(),modes=new Set();
  let moves=0,rounds=0,reloads=0,wins=0;
  for(let i=0;i<count;i++){
-   let g=banquet(items,rng,{},true),s=g.newGame(null,false,{endless:i%2===1});
+   const cleared=i%4>=2,direct=i%2===1;
+   let g=banquet(items,rng,{},cleared),s=g.newGame(null,false,{endless:direct});
    const choices=()=>[0,1,2].filter(g.can);
    const use=(f,...args)=>assert(g[f](...args),[s.stage,s.round,s.mode,f,args].join('/'));
    for(let t=0;t<1000;t++){
      if(t===999)throw Error('未能正常退出 '+s.mode);
      s=g.s;moves++;modes.add(s.mode);
+     if(direct)eq(g.unlocked,cleared);
      assert(s.hand.length<=3&&new Set(s.hand).size===s.hand.length);
      assert(s.cups.every(x=>Number.isInteger(x)&&x>=0&&x<=s.level.spirit));
      eq([...s.cups].sort((a,b)=>a-b),s.menu);

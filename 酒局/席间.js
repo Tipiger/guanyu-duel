@@ -11,7 +11,7 @@
  const memory=read('seen',{}),free=banquet(items,Math.random,memory,archive.unlocked);
  const resumed=free.restore(archive.progress);
  const countNew=key=>free.pools.full[key].length-free.pools.normal[key].length;
- const unlockText='新增 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
+ const extraCards='无尽模式多 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
  const solved=new Set(read('solved',[]));
  const levelName=s=>s.endless?'无尽 · 第 '+(s.stage-2)+' 局':'普通 · 第 '+s.stage+' 局';
  const opponentRule=s=>s.challenge?'关羽从剩余酒杯中选择点数最低的一杯。':'关羽从剩余酒杯中随机选择1杯。';
@@ -267,7 +267,7 @@
      html+='<div class="preview"><b>第 '+(s.round+1)+' 轮</b><span>规则　'+esc(up.event.short)+'</span><span>摸牌　'+esc(up.guest.short)+'</span><small>'+esc(duelLevels.text(s,up.event))+'</small></div>';
    }else if(game===free){
      const tip=s.endless?s.over==='win'?'击倒 +1　得分 +'+r.reward+'　下一局关羽上限 '+duelLevels.nextMax(s):'共击倒 '+s.knockouts+' 次　最终得分 '+s.score:
-      s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+unlockText+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
+      s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+extraCards+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
      html+='<div class="closing">'+esc(tip)+btn('verdict','查看结果 ›')+'</div>';
    }else html+='<p class="closing">'+esc(s.challenge&&s.over!=='win'?s.challenge.tip:(!s.over?'试梗结束，点任意杯再试一次。':s.over==='win'?'关羽醉倒，你赢了！':s.over==='loss'?'你先醉倒，关羽获胜。':'双方同时醉倒，平局。'))+'</p>';
    return html;
@@ -303,21 +303,21 @@
      return '<div class="endScore"><span>'+line+'</span><strong>'+s.score+' <small>分</small></strong><b>共击倒 '+s.knockouts+' 次</b></div><p class="endHint">'+hint+'</p>';
    }
    if(s.over==='win'&&s.stage===1)return '<p class="endHint">「周仓，去取关某珍藏的那一坛！」<br>第二局　关羽上限 <b>18 → 27</b></p>';
-   if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+(s.justUnlocked?unlockText:'全卡池开放')+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
+   if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+extraCards+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
      '<p class="endHint">带 3 张牌入席，你的上限为 '+duelLevels.endlessMe+'，关羽为 '+duelLevels.guanBase(3)+'。每击倒一次得分，自己喝吐才散席。</p>';
    return '<p>「'+esc(s.say.line)+'」</p>'+(s.over==='tie'?'<div class="endHint">平局，重打当前局。</div>':'');
  }
  function verdict(s){
    if(!s.over&&!s.challenge||s.mode!=='result'||$('verdict').open)return;
    const d=$('verdict'),win=s.over==='win',tie=s.over==='tie';
-   const official=game===free,unlock=official&&win&&s.stage===2;
-   d.className=(s.over||'loss')+(official?' campaign':'')+(unlock?' unlock':'');
-   const title=unlock?(s.justUnlocked?'无尽模式已解锁':'普通模式通关'):s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
+   const official=game===free,cleared=official&&win&&s.stage===2;
+   d.className=(s.over||'loss')+(official?' campaign':'')+(cleared?' cleared':'');
+   const title=cleared?'普通模式通关':s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
    const left=official?levelName(s):s.challenge?win?'挑战成功':'挑战未通过':tie?'平局':win?'你赢了':'关羽获胜';
    const lost=official&&s.over==='loss';
    const primary=btn(continueKey(s),continueLabel(s),'primary');
-   const actions=lost&&free.unlocked?btn('again','从头开始')+btn('endless',s.endless?'再战无尽':'直接进无尽','primary'):btn('dismiss','看结算')+primary;
-   const links=lost&&free.unlocked?'<div class="endLinks">'+btn('dismiss','看结算')+btn('rank','本地排行榜 ›')+'</div>':'';
+   const actions=lost?btn('again','普通模式')+btn('endless',s.endless?'再战无尽':'挑战无尽','primary'):btn('dismiss','看结算')+primary;
+   const links=lost?'<div class="endLinks">'+btn('dismiss','看结算')+btn('rank','本地排行榜 ›')+'</div>':'';
    d.innerHTML='<div class="victorySheet"><div class="inkHalo"></div><div class="blades"></div><div class="endStamp">'+(tie?'和':win?'胜':'败')+'</div>'+
     '<div class="endRound">'+left+'　·　第 '+s.round+' 轮</div><h2 id="outcome">'+title+'</h2>'+
     '<div class="endNums"><span>你 <b>'+s.me+'</b> / '+s.meMax+'</span><span>关羽 <b>'+s.guan+'</b> / '+s.guanMax+'</span></div>'+
@@ -448,30 +448,60 @@
  function sheet(title,body,yes=null){
    if($('voiceRows'))media.stopVoice();
    confirmAction=yes;$('sheetbody').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+body+(yes?btn('confirm','确认','confirm'):'');
-   document.querySelector('.close').textContent=yes?'取消':'返回';
+   const close=$('sheet').querySelector('.close');
+   close.hidden=false;close.textContent=yes?'取消':'返回';
    if(!$('sheet').open)$('sheet').showModal();
    $('sheetbody').scrollTop=0;
  }
  function menu(){
-   const s=game.s;
+   const s=game.s,current=free.s;
    const row=(key,label,note)=>btn(key,'<b>'+label+'</b><small>'+note+' ›</small>','listitem');
-   const modes=game===free?'<div class="modeChoices">'+
-     btn('reset','<b>普通模式</b><small>从头开始</small>')+
-     btn('endless','<b>无尽模式</b><small>'+(free.unlocked?'直接开始':'普通通关解锁')+'</small>','',!free.unlocked)+'</div>'+
-     '<p class="saveStatus">'+(archive.available?'已自动存档 · '+levelName(s)+' · 第 '+s.round+' 轮':'浏览器未能存档，进度仅本次有效')+'</p>':'';
-   sheet('对局菜单',modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
+   const modes='<div class="modeChoices">'+
+     btn('reset','<b>普通模式</b><small>从第一局开始</small>')+
+     btn('endless','<b>无尽模式</b><small>'+(current?.endless&&current.over!=='loss'?'重新挑战':'全卡池 · 冲榜')+'</small>')+'</div>'+
+     '<p class="saveStatus">'+(!archive.available?'浏览器未能存档，进度仅本次有效':current?'已自动存档 · '+levelName(current)+' · 第 '+current.round+' 轮':'任选一种模式开始对饮')+'</p>';
+   sheet('对局菜单','<div class="gameMenu">'+modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
      row('rank','无尽排行榜',archive.board.length?'最高 '+archive.board[0].score+' 分':'本地前 10 名')+
      row('record','战报',game===free?levelName(s):s.trial?'试梗':'残局')+
-     (free.unlocked?row('collection','无尽新牌',countNew('cards')+' 张手牌 · '+countNew('events')+' 条规则'):'')+
+     row('collection','无尽新牌',countNew('cards')+' 手牌 · '+countNew('events')+' 规则')+
      row('minis','小游戏试玩',Object.keys(tableGames.games).length+' 张牌')+
      row('voices','名台词原声',voiceCount+' 段')+
      row('replayIntro','重看开场','换大盏')+
      row('challenge','残局挑战',solved.size+' / '+challenges.length)+
      row('catalog','按热度试梗',items.length+' 个')+
-     (game===free?'':row('retry','重新开始','再试一次'))+'</div>');
+     (game===free?'':row('retry','重新开始','再试一次'))+'</div></div>');
+   $('sheet').querySelector('.close').textContent='继续游戏';
+ }
+ function startMode(endless){
+   if(game===free)return begin(true,endless);
+   // 试梗和残局由地址片段控制。先备好正式对局，再交给现有的返回流程入席。
+   free.newGame(null,!!free.s?.over,{endless});
+   go('');
+ }
+ function chooseMode(endless){
+   const current=free.s;
+   const restarting=current?.endless&&current.over!=='loss';
+   // 通关记录只控制难度提醒。无尽终局的「再战」沿用一键重开。
+   if(endless&&!free.unlocked&&($('sheet').open||!current?.endless)){
+     const note=restarting?'重新挑战会替换进度，本局不入榜。':
+       current&&!current.over?'将替换当前进度，保留战绩和榜单。':'首局你的酒量是 '+duelLevels.endlessMe+' 点，关羽是 '+duelLevels.guanBase(3)+' 点。';
+     sheet('无尽挑战','<div class="endlessConfirm"><span class="noticeMark" aria-hidden="true">酒</span>'+
+       '<div id="difficulty" role="alert"><h3>无尽模式难度较高</h3><p>你确定不先玩玩普通模式吗？</p><small>'+note+'</small></div>'+
+       '<div class="confirmActions">'+btn('cancelEndless',$('verdict').open?'返回结算':'返回菜单')+
+       btn('confirmEndless',restarting?'重新挑战':'挑战无尽','primary')+'</div></div>');
+     $('sheet').querySelector('.close').hidden=true;
+     $('sheetbody').querySelector('[data-a=cancelEndless]').focus({preventScroll:true});
+     return;
+   }
+   if(!current||current.over==='loss'||endless&&!restarting)return startMode(endless);
+   sheet(endless?'从无尽第一局开始？':'从普通第一局开始？','<p>将替换当前进度，保留通关记录和本地榜单。'+(restarting?'中途离开不计入排行榜。':'')+'</p>',()=>startMode(endless));
+ }
+ function cancelEndless(){
+   if($('verdict').open)return $('sheet').close();
+   menu();
+   $('sheetbody').querySelector('[data-a=endless]').focus({preventScroll:true});
  }
  function collection(){
-   if(!free.unlocked)return;
    const view=free.s?.endless?free.s:{endless:true,level:duelLevels.level(3)};
    const group=type=>items.filter(x=>x.type===type&&free.pools.exclusive.has(x.op));
    const special=x=>duelLevels.capacity.has(x.op);
@@ -489,7 +519,7 @@
      return '<tr'+(s?.report?.finishedAt===r.at?' class="latest"':'')+'><th scope="row">'+(i+1)+'</th><td>'+r.score+'</td><td>'+r.knockouts+'</td><td>'+r.drunkSum+'</td><td>'+date+'</td></tr>';
    }).join('');
    const list=rows?'<table class="ranking"><thead><tr><th>名次</th><th>得分</th><th>击倒</th><th>醉意</th><th>日期</th></tr></thead><tbody>'+rows+'</tbody></table>':
-     '<p class="emptyRanks">'+(free.unlocked?'还没有成绩，等你来开榜。':'连赢普通两局，解锁无尽模式。')+'</p>';
+     '<p class="emptyRanks">还没有成绩。从菜单选择「无尽模式」，来开榜吧！</p>';
    sheet('无尽排行榜',current+list+'<p class="rankNote">每击倒关羽一次得 <b>1000 分</b>。每次击倒时，记下你的当前醉意，累计越高，险胜加分越多，总加分不超过 999 分。</p>'+
      '<p class="rankNote">险胜分 = 1000 × 累计醉意 ÷（累计醉意 + 40），向下取整。自己喝吐时入榜，仅保留本机前 10 名。</p>'+
      (!archive.available?'<p>浏览器未能写入存档，榜单仅本次有效。</p>':''));
@@ -498,8 +528,8 @@
    const s=game.s;
    sheet('怎么玩',
     '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
-    (game===free?'<p><b>普通模式</b>　连赢两局解锁无尽。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
-      '<p><b>无尽模式</b>　'+unlockText+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
+    (game===free?'<p><b>普通模式</b>　连赢两局即可通关。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
+      '<p><b>无尽模式</b>　可从菜单直接挑战。'+extraCards+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
       '<p><b>每次击倒 1000 分</b>　击倒时你的醉意越高，险胜加分越多，累计最多再加 999 分。菜单里可以查本地榜。进度自动保存在这个浏览器，清除网站数据会清空存档。</p>':'')+
     '<p><b>先看酒，再点杯</b>　酒越烈，杯越大。每点酒默认增加 1 点醉意。点任意杯开始打乱。酒罩一样大，揭罩后才看得到杯型和点数。'+(s.challenge?'残局只打一轮。':s.trial?'试梗固定杯位，只打一轮。':'每局备酒时可换酒 1 次，不换规则和牌。')+'</p>'+
     '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，最多存 3 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
@@ -755,13 +785,9 @@
      case 'advance':
        if(game===free&&game.advance())begin();
        return;
-     case 'reset':case 'endless':{
-       const endless=a==='endless';
-       if(game!==free||endless&&!free.unlocked)return;
-       const start=()=>begin(true,endless);
-       if(s.over==='loss')return start();
-       return sheet(endless?'从无尽第一局开始？':'从普通第一局开始？','<p>将替换当前进度，保留已解锁的内容和本地榜单。'+(s.endless?'中途离开不计入排行榜。':'')+'</p>',start);
-     }
+     case 'reset':case 'endless':return chooseMode(a==='endless');
+     case 'cancelEndless':return cancelEndless();
+     case 'confirmEndless':return startMode(true);
      case 'next':return game.next();
      case 'cancel':return game.cancel();
      case 'renew':return game.renew();

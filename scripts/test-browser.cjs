@@ -14,23 +14,54 @@ const pathByStage=[
 ];
 const key='duel.v5.campaign';
 const viewport=(width,height)=>({isMobile:true,hasTouch:true,viewport:{width,height},reducedMotion:'reduce'});
-async function blockedStorage(browser){
+// 独立浏览器从普通首局直入无尽，不消耗下方固定通关路线的随机序列。
+async function directEntry(browser,blocked){
  const ctx=await browser.newContext(viewport(320,568)),p=await ctx.newPage(),errors=[];
  p.setDefaultTimeout(5500);
  p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{
+ if(blocked)await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{
    get(){throw new DOMException('此浏览器不允许本地存储','SecurityError')}
  }));
+ else await p.addInitScript(()=>localStorage.setItem('duel.sound','off'));
+ const read=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ const tap=a=>p.locator('[data-a="'+a+'"]:visible').first().tap();
+ const warning=async()=>{
+   assert(await p.locator('#sheet[open] [data-a=endless]').isEnabled());
+   await tap('endless');
+   assert.match(await p.innerText('#sheet[open] .endlessConfirm'),/难度较高/);
+   assert.equal(await p.getAttribute('body','data-campaign'),'normal');
+ };
  try{
    await p.goto(file);await p.locator('#briefing[open]').tap();
-   await p.locator('button[data-a=menu]').tap();
-   assert.match(await p.innerText('.saveStatus'),/未能存档/);
-   assert(await p.locator('#sheet [data-a=endless]').isDisabled());
-   await p.locator('[data-a=close]').tap();
-   await p.locator('[data-a=cup0]').tap();
-   await p.waitForFunction(()=>document.body.dataset.mode==='plan');
+   await tap('cup0');await p.waitForSelector('body[data-mode=plan],body[data-mode=aim]');
+   const before=blocked?null:await read();
+   await tap('menu');
+   if(blocked)assert.match(await p.innerText('.saveStatus'),/未能存档/);
+   await warning();await tap('cancelEndless');
+   assert(await p.locator('#sheet[open] [data-a=endless]').isVisible());
+   if(!blocked)assert.deepEqual(await read(),before);
+   await warning();await tap('confirmEndless');
+   await p.waitForSelector('body[data-campaign=endless][data-stage="3"]');
+   assert.equal(await p.locator('#sheet[open]').count(),0);
+   await p.locator('#briefing[open]').tap();
+   assert.equal(await p.locator('.hand .playcard').count(),3);
+   await tap('cup0');await p.waitForSelector('body[data-mode=plan],body[data-mode=aim]');
+   if(!blocked){
+     const saved=await read();
+     assert.equal(saved.unlocked,false);
+     assert.equal(saved.progress.state.endless,true);
+     await p.reload();await p.waitForSelector('body[data-campaign=endless]');
+     assert.deepEqual(await read(),saved);
+     await tap('menu');await tap('endless');
+     assert.match(await p.innerText('#sheet[open] .endlessConfirm'),/重新挑战/);
+     await tap('cancelEndless');await tap('close');assert.deepEqual(await read(),saved);
+     await tap('menu');await tap('reset');await tap('confirm');
+     await p.locator('#briefing[open]').tap();
+     await tap('menu');await warning();await tap('cancelEndless');
+     assert.equal((await read()).unlocked,false);
+   }
    assert.deepEqual(errors,[]);
-   console.log('停用浏览器存储时提示无法存档，仍可正常开局和选杯。');
+   console.log(blocked?'停用浏览器存储时提示无法存档，仍可确认进入无尽并选杯。':'未通关时取消保留原局、确认直入无尽、刷新续局、重开确认与返回普通后再次提醒通过。');
  }finally{await ctx.close()}
 }
 async function run(ctx,width,height){
@@ -98,7 +129,10 @@ async function run(ctx,width,height){
    await p.goto(file);await p.locator('#game .cup').first().waitFor();await dismiss();
    assert.equal((await state()).stage,1);assert(!(await read()).unlocked);
    await shot('普通首局');
-   await click('menu');assert(await p.locator('#sheet [data-a=endless]').isDisabled());await shot('未解锁');await click('close');
+   await click('menu');assert(await p.locator('#sheet [data-a=endless]').isEnabled());
+   await shot('对局菜单');
+   await click('endless');assert.match(await p.innerText('#sheet .endlessConfirm'),/难度较高/);
+   await shot('无尽难度提醒');await click('cancelEndless');await click('close');
    // 进入试梗，关闭页面后重新打开该试梗，再回到原局。
    const old=await read();
    await p.goto(file+'#SG090');await p.locator('[data-card=deer]').waitFor();
@@ -135,7 +169,10 @@ async function run(ctx,width,height){
      const last=await state();prevHand=last.hand;
      assert.equal(last.over,i===4?'loss':'win');assert(await p.locator('#verdict').isVisible());
      assert.equal((await read()).unlocked,i>=1);
-     if(i===1)assert.match(await p.innerText('#verdict'),/22 张手牌和 12 条规则/);
+     if(i===1){
+       assert.equal(await p.innerText('#outcome'),'普通模式通关');
+       assert.match(await p.innerText('#verdict'),/22 张手牌和 12 条规则/);
+     }
      if(i===2)assert.equal(last.score,1285);
      if(i===3||i===4)assert.equal(last.score,2344);
      await shot('结果'+(i+1));await reload();
@@ -146,9 +183,9 @@ async function run(ctx,width,height){
    assert.equal(finished.board.length,1);assert.equal(finished.stats.win,2);
    await click('rank');await shot('排行榜');assert.match(await p.innerText('.ranking'),/2344/);await click('close');
    await click('endless');await dismiss();assert.deepEqual([(await state()).stage,(await state()).score],[3,0]);
-   await click('menu');await shot('已解锁');await click('reset');await click('confirm');await dismiss();
+   await click('menu');await shot('普通已通关');await click('reset');await click('confirm');await dismiss();
    assert.equal((await state()).stage,1);assert.deepEqual((await read()).board,finished.board);
-   await click('menu');await click('endless');await click('confirm');await dismiss();
+   await click('menu');await click('endless');assert.equal(await p.locator('#sheet[open]').count(),0);await dismiss();
    assert.equal((await state()).stage,3);assert.equal((await state()).meMax,18);
    await reload();
    // 真实动画尚未播放完时刷新。盖杯已提交，不能回到备酒重洗。
@@ -158,7 +195,7 @@ async function run(ctx,width,height){
    await reload();
    assert(['plan','aim'].includes((await state()).mode));
    assert.deepEqual(errors,[]);
-   console.log(width+'×'+height+' · 普通两局、解锁、两次击倒、2344 分、续档与排行榜通过。布局异常',issues.length);
+   console.log(width+'×'+height+' · 普通通关、直接进无尽、两次击倒、2344 分、续档与排行榜通过。布局异常',issues.length);
    if(issues.length)console.log(JSON.stringify(issues.slice(0,4)));
    assert.equal(issues.length,0);
    return await read();
@@ -190,7 +227,8 @@ if(require.main===module)(async()=>{
  }
  const browser=await type.launch(launch);
  try{
-   await blockedStorage(browser);
+   await directEntry(browser,true);
+   await directEntry(browser,false);
    for(const size of sizes)await run(await browser.newContext(viewport(...size)),...size);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack.slice(0,1500));process.exitCode=1});

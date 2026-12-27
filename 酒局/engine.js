@@ -159,8 +159,8 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  const freePlaces=()=>ids.filter(i=>i!==s.banned);
  // 「蛐蛐都有情有义」的试梗桌留两杯奇数。点左杯能替喝，点右杯不生效。
  const trialMenu=k=>k==='bug'?[1,3,4]:['shark','last','identical','pair','dance','couple','two'].includes(k)?[2,2,6]:k==='poem'?[1,5,6]:['dragon','seven','water','half'].includes(k)?[1,4,7]:k==='alone'?[1,4,6]:[1,4,5];
+ // 沿用旧存档字段 unlocked 记录普通通关。直接开始或恢复无尽都不改变这项记录。
  function newGame(trial=null,again=false,{challenge=null,endless=false}={}){
-   if(endless&&!unlocked)return false;
    return openStage(trial||challenge?1:endless?3:1,trial,challenge,again);
  }
  function openStage(stage,trial=null,challenge=null,again=false,carry=null){
@@ -714,7 +714,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      const cards=a=>Array.isArray(a)&&a.every(x=>allowed(x,'C'));
      const plan=p=>trio(p?.menu,positive)&&allowed(p.event,'E')&&allowed(p.guest,'C');
      return v&&!v.trial&&!v.challenge&&modes.includes(v.mode)&&positive(v.stage)&&positive(v.round)&&
-       v.endless===(v.stage>=3)&&(!v.endless||unlocked)&&nat(v.me)&&nat(v.guan)&&positive(v.meMax)&&positive(v.guanMax)&&
+       v.endless===(v.stage>=3)&&nat(v.me)&&nat(v.guan)&&positive(v.meMax)&&positive(v.guanMax)&&
        nat(v.knockouts)&&nat(v.drunkSum)&&v.score===levels.score(v.knockouts,v.drunkSum)&&
        (v.endless?v.knockouts===v.stage-3+Number(v.over==='win'):!v.knockouts&&!v.drunkSum)&&
        cards(v.hand)&&v.hand.length<=3&&cards(v.played)&&allowed(v.event,'E')&&v.event.op===v.ev&&

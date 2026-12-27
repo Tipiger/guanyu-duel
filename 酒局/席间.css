@@ -911,8 +911,6 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 .modeChoices small{color:#f2eccb;font-size:13px}
 .modeChoices [data-a=endless]{background:linear-gradient(145deg,#23535c,#112b37);border-color:#8eb1b5}
 .modeChoices [data-a=endless] b{color:#d0f0ef}
-.modeChoices button:disabled{background:#132c2a;border-color:#567266}
-.modeChoices button:disabled :is(b,small){color:#a7bdaf}
 .saveStatus{font-size:12px;color:var(--muted);margin:7px 0 1px;text-align:center}
 .storageOff .saveStatus{color:#ffbc89}
 .options .listitem{min-height:51px}
@@ -929,7 +927,7 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 .rankNote{font-size:13px;color:#ccdaca;margin:12px 0 0}
 .emptyRanks{padding:28px 10px;text-align:center;border-block:1px solid #d1ba7440;color:#ffdf9f}
 #verdict.campaign h2{font-size:clamp(27px,8.4vw,38px)}
-#verdict.unlock h2{font-size:clamp(23px,7.35vw,32px)}
+#verdict.cleared h2{font-size:clamp(23px,7.35vw,32px)}
 #verdict.campaign .endStamp{width:clamp(83px,15svh,116px);font-size:clamp(50px,10.5svh,80px);margin:clamp(-64px,-7.7svh,-39px) auto 10px}
 #verdict.campaign .endRound{letter-spacing:.06em;margin-top:8px}
 #verdict .endHint{font:500 clamp(14px,3.9vw,16px)/1.6 -apple-system,"PingFang SC",sans-serif;color:#dbe8d6;margin:13px 0;text-wrap:pretty}
@@ -1142,3 +1140,106 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  to{opacity:0;transform:scale(1.46) translateY(10px)}
 }
 @media(max-height:500px){.nightCrest{display:none}}
+
+/* 对局菜单只装饰主入口，牌库、战报及其他共用弹窗保留原布局。 */
+#sheet:has(.gameMenu,.endlessConfirm){
+ --gutter:clamp(11px,3.9vw,18px);--gap:clamp(7px,1.18svh,11px);
+ --felt:#193e37;--shadow:#0a2324;--tile:#20483f;--hint:#b9d5c8;
+ padding:var(--gutter);max-height:94svh;
+ border-color:#e0b166;border-radius:14px;
+ background:radial-gradient(ellipse 85% 41% at 50% 0,#d9bb5730,transparent),
+ linear-gradient(150deg,var(--felt),var(--shadow) 83%);
+ box-shadow:inset 0 0 0 3px #140f1385,inset 0 0 0 4px #efc07665,inset 0 0 26px #0509127d,0 12px 60px #03060ab8;
+}
+[data-campaign=endless] #sheet:has(.gameMenu,.endlessConfirm){
+ --felt:#342136;--shadow:#111d2b;--tile:#303144;--hint:#c5cbd6;
+}
+#sheet:has(.gameMenu,.endlessConfirm)::backdrop{background:#060e13cb;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#sheetbody:has(.gameMenu,.endlessConfirm){max-height:calc(94svh - var(--gutter) * 2 - 69px);scrollbar-width:thin}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle{
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ font-size:clamp(19px,2.8svh,24px);line-height:1.44;letter-spacing:.1em;color:#ffe4a7;text-shadow:0 2px 4px #14050c;
+ margin:0 0 var(--gap);
+}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:before,
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:after{
+ content:"";width:23%;height:10px;background:linear-gradient(90deg,transparent,#d69038 50%,#ffe7a6);
+ clip-path:polygon(0 42%,73% 42%,77% 17%,81% 42%,89% 42%,94% 0,100% 50%,94% 100%,89% 58%,81% 58%,77% 83%,73% 58%,0 58%);
+}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:after{transform:scaleX(-1)}
+.gameMenu{padding:2px 1px 4px}
+.gameMenu .options,.gameMenu .modeChoices,.confirmActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.gameMenu button{position:relative;display:grid;align-content:center;grid-template-columns:auto minmax(0,1fr);gap:2px clamp(6px,2vw,10px);text-align:left}
+.gameMenu button:focus-visible,.confirmActions button:focus-visible,#sheet:has(.gameMenu) .close:focus-visible{outline:2px solid #fff4ce;outline-offset:-3px}
+.gameMenu button:before{
+ content:"";width:clamp(20px,6.2vw,26px);aspect-ratio:1;grid-row:1/3;align-self:center;
+ background:linear-gradient(145deg,#fff2bd,#ecb558);-webkit-mask:var(--glyph) center/contain no-repeat;mask:var(--glyph) center/contain no-repeat;
+}
+.gameMenu [data-a=reset]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M5 11a7 3 0 1 0 14 0a7 3 0 1 0-14 0M5 11Q5 19 12 19T19 11M8 20h8M5 11C1 9 0 15 6 15M19 11C23 9 24 15 18 15M9 6c2-2-1-2 1-4M14 6c2-2-1-2 1-4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=endless]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M2 13C1 8 7 6 10 10L14 15C17 19 22 17 22 13C22 8 17 8 15 10L9 16Q4 20 2 13ZM12 1L13 4L16 5L13 6L12 8L11 6L8 5L11 4ZM8 20L12 22L16 20'/%3E%3C/svg%3E")}
+.gameMenu [data-a=rank]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M6 4h12v4q0 7-6 7T6 8ZM6 6H2q0 6 5 6M18 6h4q0 6-5 6M12 15v4M8 20h8M12 7l1.3 2L12 11l-1.3-2Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=record]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M5 5a2 2 0 1 1 4 0v14a2 2 0 1 1-4 0ZM9 5h10v15H9M13 8v7M16 8v4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=collection]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M9 5l11 2-3 14-11-2ZM6 15H3L4 2l11 1M13 10l2 3-3 3-2-3Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=minis]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 7Q3 4 6 4H18Q21 4 21 7V18Q21 21 18 21H6Q3 21 3 18ZM7 8h.3M17 8h.3M12 12.5h.3M7 17h.3M17 17h.3'/%3E%3C/svg%3E")}
+.gameMenu [data-a=voices]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 10v4M7.5 6v12M12 3v18M16.5 6v12M21 10v4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=replayIntro]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 5L4 10H9M5 9a8 8 0 1 1-.2 7M11 9l5 3-5 3Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=challenge]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 21L8 16M16 8l4-5 1 1-1 4-10 9M5 13l6 6M3 3l4 1 9 10M4 7l-1-4M4 7l6 6M14 18l5-5M16.5 16.5L21 21'/%3E%3C/svg%3E")}
+.gameMenu [data-a=catalog]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M10 3q5 4 4 9 3-1 4-5Q25 19 13 21C4 23 0 15 6 9Q8 12 9 12Q12 8 10 3ZM10 21q-2-3 2-6 4 4 2 6'/%3E%3C/svg%3E")}
+.gameMenu [data-a=free]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 12H20M4 12L12 5M4 12L12 19'/%3E%3C/svg%3E")}
+.gameMenu [data-a=retry]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 5L4 10H9M5 9a8 8 0 1 1-.2 7'/%3E%3C/svg%3E")}
+.gameMenu .modeChoices button{
+ min-height:clamp(72px,11svh,94px);padding:9px clamp(8px,2.55vw,15px);
+ border-radius:9px;border:1px solid #e5c288;box-shadow:inset 0 1px 5px #ffefc639,0 3px 0 #060b1270;
+ background:radial-gradient(ellipse at 16% 22%,#90f7b841,transparent 56%),linear-gradient(138deg,#276f5c,#0f453c 74%);
+}
+.gameMenu .modeChoices [data-a=endless]{
+ border-color:#ffcc6e;background:radial-gradient(ellipse at 16% 25%,#ffb94554,transparent 61%),linear-gradient(138deg,#cd4121,#84121d 76%);
+}
+.gameMenu .modeChoices button:before{width:clamp(26px,8.55vw,38px);background:linear-gradient(160deg,#fff8d4 35%,#efb458)}
+.gameMenu .modeChoices button:after{
+ content:"";position:absolute;inset:3px;border:1px solid #ffdc966b;border-radius:6px;
+ background:radial-gradient(5px 5px at 100% 0,#ffde94 85%,transparent),radial-gradient(5px 5px at 0 100%,#ffde94 85%,transparent);
+ pointer-events:none;
+}
+.gameMenu .modeChoices b{font:800 clamp(16px,4.95vw,21px)/1.4 var(--serif);letter-spacing:.04em;color:#fff1bf;text-shadow:0 1px 3px #240a14}
+.gameMenu .modeChoices small{color:#fff0d4;font-size:clamp(12px,3.28vw,14px);line-height:1.38;text-wrap:balance}
+.gameMenu .saveStatus{margin:var(--gap) 0;color:var(--hint);line-height:1.6;text-wrap:balance}
+.storageOff .gameMenu .saveStatus{color:#ffc589}
+.gameMenu .listitem{
+ padding:7px clamp(7px,2.5vw,14px);min-height:clamp(52px,7.84svh,70px);
+ border:1px solid #e3c38159;border-radius:8px;
+ background:linear-gradient(119deg,#ffedc40c,#0b0b1714),var(--tile);box-shadow:inset 0 1px #fff4ca10,0 2px #050d1544;
+}
+.gameMenu .listitem b{color:#ffedcb;font:700 clamp(14px,4.12vw,17px)/1.35 var(--serif)}
+.gameMenu .listitem small{color:var(--hint);font-size:clamp(11px,3vw,13px);line-height:1.34;white-space:normal;text-wrap:pretty}
+.gameMenu .listitem:last-child:nth-child(odd){grid-column:1/-1}
+#sheet:has(.gameMenu) .close,.confirmActions button{
+ min-height:clamp(46px,6.7svh,55px);font:800 clamp(16px,4.6vw,18px)/1.42 var(--serif);letter-spacing:.08em;
+ color:#3e210e;background:linear-gradient(#ffe7a0,#e8ad56);border:1px solid #fff0b5;border-radius:8px;
+ box-shadow:inset 0 0 0 3px #ffdb8c,inset 0 0 0 4px #9b561981,0 2px #6a341e;
+}
+#sheet:has(.gameMenu) .close{margin-top:calc(var(--gap) - 2px)}
+.endlessConfirm{text-align:center;padding:6px 2px 5px}
+#sheet:has(.endlessConfirm){width:min(376px,94vw)}
+#sheetbody:has(.endlessConfirm){max-height:calc(94svh - var(--gutter) * 2 - 3px)}
+#sheetbody:has(.endlessConfirm) #dialogTitle{font-size:16px}
+.noticeMark{
+ display:grid;place-items:center;margin:4px auto 18px;width:56px;aspect-ratio:1;transform:rotate(-6deg);
+ font:800 34px/1 var(--serif);color:#fff1bf;border:2px solid #ffda88;border-radius:7px;
+ background:linear-gradient(145deg,#d64c21,#801723);box-shadow:inset 0 0 0 3px #9b251c,inset 0 0 0 4px #ffdd8b,0 0 20px #ffa03b50;
+}
+.endlessConfirm h3{font-size:clamp(21px,5.9vw,25px);color:#ffe3aa;line-height:1.4;margin:0 0 6px}
+.endlessConfirm p{font-size:clamp(16px,4.5vw,18px);color:#fff0d7;margin:0}
+.endlessConfirm small{display:block;font-size:13px;color:var(--hint);margin-top:10px;line-height:1.55;text-wrap:pretty}
+.confirmActions{margin-top:clamp(16px,3svh,26px)}
+.confirmActions [data-a=cancelEndless]{color:#ffebbc;border-color:#cfaf76;background:var(--tile);box-shadow:inset 0 0 0 3px #020f171a}
+@media(max-width:367px){
+ .gameMenu .listitem{grid-template-columns:18px minmax(0,1fr);column-gap:5px;row-gap:3px;padding:6px 4px}
+ .gameMenu .listitem:before{grid-row:1;width:17px}
+ .gameMenu .listitem small{grid-column:1/-1;text-align:center}
+ .gameMenu .modeChoices button{padding-inline:6px;column-gap:5px}
+}
+@media(max-width:306px){
+ .gameMenu .modeChoices button:before{display:none}
+ .gameMenu .modeChoices button{grid-template-columns:1fr;text-align:center}
+}

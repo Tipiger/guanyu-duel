@@ -920,8 +920,6 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 .modeChoices small{color:#f2eccb;font-size:13px}
 .modeChoices [data-a=endless]{background:linear-gradient(145deg,#23535c,#112b37);border-color:#8eb1b5}
 .modeChoices [data-a=endless] b{color:#d0f0ef}
-.modeChoices button:disabled{background:#132c2a;border-color:#567266}
-.modeChoices button:disabled :is(b,small){color:#a7bdaf}
 .saveStatus{font-size:12px;color:var(--muted);margin:7px 0 1px;text-align:center}
 .storageOff .saveStatus{color:#ffbc89}
 .options .listitem{min-height:51px}
@@ -938,7 +936,7 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 .rankNote{font-size:13px;color:#ccdaca;margin:12px 0 0}
 .emptyRanks{padding:28px 10px;text-align:center;border-block:1px solid #d1ba7440;color:#ffdf9f}
 #verdict.campaign h2{font-size:clamp(27px,8.4vw,38px)}
-#verdict.unlock h2{font-size:clamp(23px,7.35vw,32px)}
+#verdict.cleared h2{font-size:clamp(23px,7.35vw,32px)}
 #verdict.campaign .endStamp{width:clamp(83px,15svh,116px);font-size:clamp(50px,10.5svh,80px);margin:clamp(-64px,-7.7svh,-39px) auto 10px}
 #verdict.campaign .endRound{letter-spacing:.06em;margin-top:8px}
 #verdict .endHint{font:500 clamp(14px,3.9vw,16px)/1.6 -apple-system,"PingFang SC",sans-serif;color:#dbe8d6;margin:13px 0;text-wrap:pretty}
@@ -1151,6 +1149,109 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  to{opacity:0;transform:scale(1.46) translateY(10px)}
 }
 @media(max-height:500px){.nightCrest{display:none}}
+
+/* 对局菜单只装饰主入口，牌库、战报及其他共用弹窗保留原布局。 */
+#sheet:has(.gameMenu,.endlessConfirm){
+ --gutter:clamp(11px,3.9vw,18px);--gap:clamp(7px,1.18svh,11px);
+ --felt:#193e37;--shadow:#0a2324;--tile:#20483f;--hint:#b9d5c8;
+ padding:var(--gutter);max-height:94svh;
+ border-color:#e0b166;border-radius:14px;
+ background:radial-gradient(ellipse 85% 41% at 50% 0,#d9bb5730,transparent),
+ linear-gradient(150deg,var(--felt),var(--shadow) 83%);
+ box-shadow:inset 0 0 0 3px #140f1385,inset 0 0 0 4px #efc07665,inset 0 0 26px #0509127d,0 12px 60px #03060ab8;
+}
+[data-campaign=endless] #sheet:has(.gameMenu,.endlessConfirm){
+ --felt:#342136;--shadow:#111d2b;--tile:#303144;--hint:#c5cbd6;
+}
+#sheet:has(.gameMenu,.endlessConfirm)::backdrop{background:#060e13cb;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#sheetbody:has(.gameMenu,.endlessConfirm){max-height:calc(94svh - var(--gutter) * 2 - 69px);scrollbar-width:thin}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle{
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ font-size:clamp(19px,2.8svh,24px);line-height:1.44;letter-spacing:.1em;color:#ffe4a7;text-shadow:0 2px 4px #14050c;
+ margin:0 0 var(--gap);
+}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:before,
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:after{
+ content:"";width:23%;height:10px;background:linear-gradient(90deg,transparent,#d69038 50%,#ffe7a6);
+ clip-path:polygon(0 42%,73% 42%,77% 17%,81% 42%,89% 42%,94% 0,100% 50%,94% 100%,89% 58%,81% 58%,77% 83%,73% 58%,0 58%);
+}
+#sheetbody:has(.gameMenu,.endlessConfirm) #dialogTitle:after{transform:scaleX(-1)}
+.gameMenu{padding:2px 1px 4px}
+.gameMenu .options,.gameMenu .modeChoices,.confirmActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.gameMenu button{position:relative;display:grid;align-content:center;grid-template-columns:auto minmax(0,1fr);gap:2px clamp(6px,2vw,10px);text-align:left}
+.gameMenu button:focus-visible,.confirmActions button:focus-visible,#sheet:has(.gameMenu) .close:focus-visible{outline:2px solid #fff4ce;outline-offset:-3px}
+.gameMenu button:before{
+ content:"";width:clamp(20px,6.2vw,26px);aspect-ratio:1;grid-row:1/3;align-self:center;
+ background:linear-gradient(145deg,#fff2bd,#ecb558);-webkit-mask:var(--glyph) center/contain no-repeat;mask:var(--glyph) center/contain no-repeat;
+}
+.gameMenu [data-a=reset]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M5 11a7 3 0 1 0 14 0a7 3 0 1 0-14 0M5 11Q5 19 12 19T19 11M8 20h8M5 11C1 9 0 15 6 15M19 11C23 9 24 15 18 15M9 6c2-2-1-2 1-4M14 6c2-2-1-2 1-4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=endless]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M2 13C1 8 7 6 10 10L14 15C17 19 22 17 22 13C22 8 17 8 15 10L9 16Q4 20 2 13ZM12 1L13 4L16 5L13 6L12 8L11 6L8 5L11 4ZM8 20L12 22L16 20'/%3E%3C/svg%3E")}
+.gameMenu [data-a=rank]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M6 4h12v4q0 7-6 7T6 8ZM6 6H2q0 6 5 6M18 6h4q0 6-5 6M12 15v4M8 20h8M12 7l1.3 2L12 11l-1.3-2Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=record]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M5 5a2 2 0 1 1 4 0v14a2 2 0 1 1-4 0ZM9 5h10v15H9M13 8v7M16 8v4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=collection]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M9 5l11 2-3 14-11-2ZM6 15H3L4 2l11 1M13 10l2 3-3 3-2-3Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=minis]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 7Q3 4 6 4H18Q21 4 21 7V18Q21 21 18 21H6Q3 21 3 18ZM7 8h.3M17 8h.3M12 12.5h.3M7 17h.3M17 17h.3'/%3E%3C/svg%3E")}
+.gameMenu [data-a=voices]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 10v4M7.5 6v12M12 3v18M16.5 6v12M21 10v4'/%3E%3C/svg%3E")}
+.gameMenu [data-a=replayIntro]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 5L4 10H9M5 9a8 8 0 1 1-.2 7M11 9l5 3-5 3Z'/%3E%3C/svg%3E")}
+.gameMenu [data-a=challenge]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M3 21L8 16M16 8l4-5 1 1-1 4-10 9M5 13l6 6M3 3l4 1 9 10M4 7l-1-4M4 7l6 6M14 18l5-5M16.5 16.5L21 21'/%3E%3C/svg%3E")}
+.gameMenu [data-a=catalog]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M10 3q5 4 4 9 3-1 4-5Q25 19 13 21C4 23 0 15 6 9Q8 12 9 12Q12 8 10 3ZM10 21q-2-3 2-6 4 4 2 6'/%3E%3C/svg%3E")}
+.gameMenu [data-a=free]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 12H20M4 12L12 5M4 12L12 19'/%3E%3C/svg%3E")}
+.gameMenu [data-a=retry]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath stroke='black' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' fill='none' d='M4 5L4 10H9M5 9a8 8 0 1 1-.2 7'/%3E%3C/svg%3E")}
+.gameMenu .modeChoices button{
+ min-height:clamp(72px,11svh,94px);padding:9px clamp(8px,2.55vw,15px);
+ border-radius:9px;border:1px solid #e5c288;box-shadow:inset 0 1px 5px #ffefc639,0 3px 0 #060b1270;
+ background:radial-gradient(ellipse at 16% 22%,#90f7b841,transparent 56%),linear-gradient(138deg,#276f5c,#0f453c 74%);
+}
+.gameMenu .modeChoices [data-a=endless]{
+ border-color:#ffcc6e;background:radial-gradient(ellipse at 16% 25%,#ffb94554,transparent 61%),linear-gradient(138deg,#cd4121,#84121d 76%);
+}
+.gameMenu .modeChoices button:before{width:clamp(26px,8.55vw,38px);background:linear-gradient(160deg,#fff8d4 35%,#efb458)}
+.gameMenu .modeChoices button:after{
+ content:"";position:absolute;inset:3px;border:1px solid #ffdc966b;border-radius:6px;
+ background:radial-gradient(5px 5px at 100% 0,#ffde94 85%,transparent),radial-gradient(5px 5px at 0 100%,#ffde94 85%,transparent);
+ pointer-events:none;
+}
+.gameMenu .modeChoices b{font:800 clamp(16px,4.95vw,21px)/1.4 var(--serif);letter-spacing:.04em;color:#fff1bf;text-shadow:0 1px 3px #240a14}
+.gameMenu .modeChoices small{color:#fff0d4;font-size:clamp(12px,3.28vw,14px);line-height:1.38;text-wrap:balance}
+.gameMenu .saveStatus{margin:var(--gap) 0;color:var(--hint);line-height:1.6;text-wrap:balance}
+.storageOff .gameMenu .saveStatus{color:#ffc589}
+.gameMenu .listitem{
+ padding:7px clamp(7px,2.5vw,14px);min-height:clamp(52px,7.84svh,70px);
+ border:1px solid #e3c38159;border-radius:8px;
+ background:linear-gradient(119deg,#ffedc40c,#0b0b1714),var(--tile);box-shadow:inset 0 1px #fff4ca10,0 2px #050d1544;
+}
+.gameMenu .listitem b{color:#ffedcb;font:700 clamp(14px,4.12vw,17px)/1.35 var(--serif)}
+.gameMenu .listitem small{color:var(--hint);font-size:clamp(11px,3vw,13px);line-height:1.34;white-space:normal;text-wrap:pretty}
+.gameMenu .listitem:last-child:nth-child(odd){grid-column:1/-1}
+#sheet:has(.gameMenu) .close,.confirmActions button{
+ min-height:clamp(46px,6.7svh,55px);font:800 clamp(16px,4.6vw,18px)/1.42 var(--serif);letter-spacing:.08em;
+ color:#3e210e;background:linear-gradient(#ffe7a0,#e8ad56);border:1px solid #fff0b5;border-radius:8px;
+ box-shadow:inset 0 0 0 3px #ffdb8c,inset 0 0 0 4px #9b561981,0 2px #6a341e;
+}
+#sheet:has(.gameMenu) .close{margin-top:calc(var(--gap) - 2px)}
+.endlessConfirm{text-align:center;padding:6px 2px 5px}
+#sheet:has(.endlessConfirm){width:min(376px,94vw)}
+#sheetbody:has(.endlessConfirm){max-height:calc(94svh - var(--gutter) * 2 - 3px)}
+#sheetbody:has(.endlessConfirm) #dialogTitle{font-size:16px}
+.noticeMark{
+ display:grid;place-items:center;margin:4px auto 18px;width:56px;aspect-ratio:1;transform:rotate(-6deg);
+ font:800 34px/1 var(--serif);color:#fff1bf;border:2px solid #ffda88;border-radius:7px;
+ background:linear-gradient(145deg,#d64c21,#801723);box-shadow:inset 0 0 0 3px #9b251c,inset 0 0 0 4px #ffdd8b,0 0 20px #ffa03b50;
+}
+.endlessConfirm h3{font-size:clamp(21px,5.9vw,25px);color:#ffe3aa;line-height:1.4;margin:0 0 6px}
+.endlessConfirm p{font-size:clamp(16px,4.5vw,18px);color:#fff0d7;margin:0}
+.endlessConfirm small{display:block;font-size:13px;color:var(--hint);margin-top:10px;line-height:1.55;text-wrap:pretty}
+.confirmActions{margin-top:clamp(16px,3svh,26px)}
+.confirmActions [data-a=cancelEndless]{color:#ffebbc;border-color:#cfaf76;background:var(--tile);box-shadow:inset 0 0 0 3px #020f171a}
+@media(max-width:367px){
+ .gameMenu .listitem{grid-template-columns:18px minmax(0,1fr);column-gap:5px;row-gap:3px;padding:6px 4px}
+ .gameMenu .listitem:before{grid-row:1;width:17px}
+ .gameMenu .listitem small{grid-column:1/-1;text-align:center}
+ .gameMenu .modeChoices button{padding-inline:6px;column-gap:5px}
+}
+@media(max-width:306px){
+ .gameMenu .modeChoices button:before{display:none}
+ .gameMenu .modeChoices button{grid-template-columns:1fr;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -1798,8 +1899,8 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  const freePlaces=()=>ids.filter(i=>i!==s.banned);
  // 「蛐蛐都有情有义」的试梗桌留两杯奇数。点左杯能替喝，点右杯不生效。
  const trialMenu=k=>k==='bug'?[1,3,4]:['shark','last','identical','pair','dance','couple','two'].includes(k)?[2,2,6]:k==='poem'?[1,5,6]:['dragon','seven','water','half'].includes(k)?[1,4,7]:k==='alone'?[1,4,6]:[1,4,5];
+ // 沿用旧存档字段 unlocked 记录普通通关。直接开始或恢复无尽都不改变这项记录。
  function newGame(trial=null,again=false,{challenge=null,endless=false}={}){
-   if(endless&&!unlocked)return false;
    return openStage(trial||challenge?1:endless?3:1,trial,challenge,again);
  }
  function openStage(stage,trial=null,challenge=null,again=false,carry=null){
@@ -2353,7 +2454,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      const cards=a=>Array.isArray(a)&&a.every(x=>allowed(x,'C'));
      const plan=p=>trio(p?.menu,positive)&&allowed(p.event,'E')&&allowed(p.guest,'C');
      return v&&!v.trial&&!v.challenge&&modes.includes(v.mode)&&positive(v.stage)&&positive(v.round)&&
-       v.endless===(v.stage>=3)&&(!v.endless||unlocked)&&nat(v.me)&&nat(v.guan)&&positive(v.meMax)&&positive(v.guanMax)&&
+       v.endless===(v.stage>=3)&&nat(v.me)&&nat(v.guan)&&positive(v.meMax)&&positive(v.guanMax)&&
        nat(v.knockouts)&&nat(v.drunkSum)&&v.score===levels.score(v.knockouts,v.drunkSum)&&
        (v.endless?v.knockouts===v.stage-3+Number(v.over==='win'):!v.knockouts&&!v.drunkSum)&&
        cards(v.hand)&&v.hand.length<=3&&cards(v.played)&&allowed(v.event,'E')&&v.event.op===v.ev&&
@@ -4607,7 +4708,7 @@ function nightSparks(canvas,random){
  const memory=read('seen',{}),free=banquet(items,Math.random,memory,archive.unlocked);
  const resumed=free.restore(archive.progress);
  const countNew=key=>free.pools.full[key].length-free.pools.normal[key].length;
- const unlockText='新增 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
+ const extraCards='无尽模式多 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
  const solved=new Set(read('solved',[]));
  const levelName=s=>s.endless?'无尽 · 第 '+(s.stage-2)+' 局':'普通 · 第 '+s.stage+' 局';
  const opponentRule=s=>s.challenge?'关羽从剩余酒杯中选择点数最低的一杯。':'关羽从剩余酒杯中随机选择1杯。';
@@ -4863,7 +4964,7 @@ function nightSparks(canvas,random){
      html+='<div class="preview"><b>第 '+(s.round+1)+' 轮</b><span>规则　'+esc(up.event.short)+'</span><span>摸牌　'+esc(up.guest.short)+'</span><small>'+esc(duelLevels.text(s,up.event))+'</small></div>';
    }else if(game===free){
      const tip=s.endless?s.over==='win'?'击倒 +1　得分 +'+r.reward+'　下一局关羽上限 '+duelLevels.nextMax(s):'共击倒 '+s.knockouts+' 次　最终得分 '+s.score:
-      s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+unlockText+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
+      s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+extraCards+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
      html+='<div class="closing">'+esc(tip)+btn('verdict','查看结果 ›')+'</div>';
    }else html+='<p class="closing">'+esc(s.challenge&&s.over!=='win'?s.challenge.tip:(!s.over?'试梗结束，点任意杯再试一次。':s.over==='win'?'关羽醉倒，你赢了！':s.over==='loss'?'你先醉倒，关羽获胜。':'双方同时醉倒，平局。'))+'</p>';
    return html;
@@ -4899,21 +5000,21 @@ function nightSparks(canvas,random){
      return '<div class="endScore"><span>'+line+'</span><strong>'+s.score+' <small>分</small></strong><b>共击倒 '+s.knockouts+' 次</b></div><p class="endHint">'+hint+'</p>';
    }
    if(s.over==='win'&&s.stage===1)return '<p class="endHint">「周仓，去取关某珍藏的那一坛！」<br>第二局　关羽上限 <b>18 → 27</b></p>';
-   if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+(s.justUnlocked?unlockText:'全卡池开放')+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
+   if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+extraCards+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
      '<p class="endHint">带 3 张牌入席，你的上限为 '+duelLevels.endlessMe+'，关羽为 '+duelLevels.guanBase(3)+'。每击倒一次得分，自己喝吐才散席。</p>';
    return '<p>「'+esc(s.say.line)+'」</p>'+(s.over==='tie'?'<div class="endHint">平局，重打当前局。</div>':'');
  }
  function verdict(s){
    if(!s.over&&!s.challenge||s.mode!=='result'||$('verdict').open)return;
    const d=$('verdict'),win=s.over==='win',tie=s.over==='tie';
-   const official=game===free,unlock=official&&win&&s.stage===2;
-   d.className=(s.over||'loss')+(official?' campaign':'')+(unlock?' unlock':'');
-   const title=unlock?(s.justUnlocked?'无尽模式已解锁':'普通模式通关'):s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
+   const official=game===free,cleared=official&&win&&s.stage===2;
+   d.className=(s.over||'loss')+(official?' campaign':'')+(cleared?' cleared':'');
+   const title=cleared?'普通模式通关':s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
    const left=official?levelName(s):s.challenge?win?'挑战成功':'挑战未通过':tie?'平局':win?'你赢了':'关羽获胜';
    const lost=official&&s.over==='loss';
    const primary=btn(continueKey(s),continueLabel(s),'primary');
-   const actions=lost&&free.unlocked?btn('again','从头开始')+btn('endless',s.endless?'再战无尽':'直接进无尽','primary'):btn('dismiss','看结算')+primary;
-   const links=lost&&free.unlocked?'<div class="endLinks">'+btn('dismiss','看结算')+btn('rank','本地排行榜 ›')+'</div>':'';
+   const actions=lost?btn('again','普通模式')+btn('endless',s.endless?'再战无尽':'挑战无尽','primary'):btn('dismiss','看结算')+primary;
+   const links=lost?'<div class="endLinks">'+btn('dismiss','看结算')+btn('rank','本地排行榜 ›')+'</div>':'';
    d.innerHTML='<div class="victorySheet"><div class="inkHalo"></div><div class="blades"></div><div class="endStamp">'+(tie?'和':win?'胜':'败')+'</div>'+
     '<div class="endRound">'+left+'　·　第 '+s.round+' 轮</div><h2 id="outcome">'+title+'</h2>'+
     '<div class="endNums"><span>你 <b>'+s.me+'</b> / '+s.meMax+'</span><span>关羽 <b>'+s.guan+'</b> / '+s.guanMax+'</span></div>'+
@@ -5044,30 +5145,60 @@ function nightSparks(canvas,random){
  function sheet(title,body,yes=null){
    if($('voiceRows'))media.stopVoice();
    confirmAction=yes;$('sheetbody').innerHTML='<h2 id="dialogTitle">'+esc(title)+'</h2>'+body+(yes?btn('confirm','确认','confirm'):'');
-   document.querySelector('.close').textContent=yes?'取消':'返回';
+   const close=$('sheet').querySelector('.close');
+   close.hidden=false;close.textContent=yes?'取消':'返回';
    if(!$('sheet').open)$('sheet').showModal();
    $('sheetbody').scrollTop=0;
  }
  function menu(){
-   const s=game.s;
+   const s=game.s,current=free.s;
    const row=(key,label,note)=>btn(key,'<b>'+label+'</b><small>'+note+' ›</small>','listitem');
-   const modes=game===free?'<div class="modeChoices">'+
-     btn('reset','<b>普通模式</b><small>从头开始</small>')+
-     btn('endless','<b>无尽模式</b><small>'+(free.unlocked?'直接开始':'普通通关解锁')+'</small>','',!free.unlocked)+'</div>'+
-     '<p class="saveStatus">'+(archive.available?'已自动存档 · '+levelName(s)+' · 第 '+s.round+' 轮':'浏览器未能存档，进度仅本次有效')+'</p>':'';
-   sheet('对局菜单',modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
+   const modes='<div class="modeChoices">'+
+     btn('reset','<b>普通模式</b><small>从第一局开始</small>')+
+     btn('endless','<b>无尽模式</b><small>'+(current?.endless&&current.over!=='loss'?'重新挑战':'全卡池 · 冲榜')+'</small>')+'</div>'+
+     '<p class="saveStatus">'+(!archive.available?'浏览器未能存档，进度仅本次有效':current?'已自动存档 · '+levelName(current)+' · 第 '+current.round+' 轮':'任选一种模式开始对饮')+'</p>';
+   sheet('对局菜单','<div class="gameMenu">'+modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
      row('rank','无尽排行榜',archive.board.length?'最高 '+archive.board[0].score+' 分':'本地前 10 名')+
      row('record','战报',game===free?levelName(s):s.trial?'试梗':'残局')+
-     (free.unlocked?row('collection','无尽新牌',countNew('cards')+' 张手牌 · '+countNew('events')+' 条规则'):'')+
+     row('collection','无尽新牌',countNew('cards')+' 手牌 · '+countNew('events')+' 规则')+
      row('minis','小游戏试玩',Object.keys(tableGames.games).length+' 张牌')+
      row('voices','名台词原声',voiceCount+' 段')+
      row('replayIntro','重看开场','换大盏')+
      row('challenge','残局挑战',solved.size+' / '+challenges.length)+
      row('catalog','按热度试梗',items.length+' 个')+
-     (game===free?'':row('retry','重新开始','再试一次'))+'</div>');
+     (game===free?'':row('retry','重新开始','再试一次'))+'</div></div>');
+   $('sheet').querySelector('.close').textContent='继续游戏';
+ }
+ function startMode(endless){
+   if(game===free)return begin(true,endless);
+   // 试梗和残局由地址片段控制。先备好正式对局，再交给现有的返回流程入席。
+   free.newGame(null,!!free.s?.over,{endless});
+   go('');
+ }
+ function chooseMode(endless){
+   const current=free.s;
+   const restarting=current?.endless&&current.over!=='loss';
+   // 通关记录只控制难度提醒。无尽终局的「再战」沿用一键重开。
+   if(endless&&!free.unlocked&&($('sheet').open||!current?.endless)){
+     const note=restarting?'重新挑战会替换进度，本局不入榜。':
+       current&&!current.over?'将替换当前进度，保留战绩和榜单。':'首局你的酒量是 '+duelLevels.endlessMe+' 点，关羽是 '+duelLevels.guanBase(3)+' 点。';
+     sheet('无尽挑战','<div class="endlessConfirm"><span class="noticeMark" aria-hidden="true">酒</span>'+
+       '<div id="difficulty" role="alert"><h3>无尽模式难度较高</h3><p>你确定不先玩玩普通模式吗？</p><small>'+note+'</small></div>'+
+       '<div class="confirmActions">'+btn('cancelEndless',$('verdict').open?'返回结算':'返回菜单')+
+       btn('confirmEndless',restarting?'重新挑战':'挑战无尽','primary')+'</div></div>');
+     $('sheet').querySelector('.close').hidden=true;
+     $('sheetbody').querySelector('[data-a=cancelEndless]').focus({preventScroll:true});
+     return;
+   }
+   if(!current||current.over==='loss'||endless&&!restarting)return startMode(endless);
+   sheet(endless?'从无尽第一局开始？':'从普通第一局开始？','<p>将替换当前进度，保留通关记录和本地榜单。'+(restarting?'中途离开不计入排行榜。':'')+'</p>',()=>startMode(endless));
+ }
+ function cancelEndless(){
+   if($('verdict').open)return $('sheet').close();
+   menu();
+   $('sheetbody').querySelector('[data-a=endless]').focus({preventScroll:true});
  }
  function collection(){
-   if(!free.unlocked)return;
    const view=free.s?.endless?free.s:{endless:true,level:duelLevels.level(3)};
    const group=type=>items.filter(x=>x.type===type&&free.pools.exclusive.has(x.op));
    const special=x=>duelLevels.capacity.has(x.op);
@@ -5085,7 +5216,7 @@ function nightSparks(canvas,random){
      return '<tr'+(s?.report?.finishedAt===r.at?' class="latest"':'')+'><th scope="row">'+(i+1)+'</th><td>'+r.score+'</td><td>'+r.knockouts+'</td><td>'+r.drunkSum+'</td><td>'+date+'</td></tr>';
    }).join('');
    const list=rows?'<table class="ranking"><thead><tr><th>名次</th><th>得分</th><th>击倒</th><th>醉意</th><th>日期</th></tr></thead><tbody>'+rows+'</tbody></table>':
-     '<p class="emptyRanks">'+(free.unlocked?'还没有成绩，等你来开榜。':'连赢普通两局，解锁无尽模式。')+'</p>';
+     '<p class="emptyRanks">还没有成绩。从菜单选择「无尽模式」，来开榜吧！</p>';
    sheet('无尽排行榜',current+list+'<p class="rankNote">每击倒关羽一次得 <b>1000 分</b>。每次击倒时，记下你的当前醉意，累计越高，险胜加分越多，总加分不超过 999 分。</p>'+
      '<p class="rankNote">险胜分 = 1000 × 累计醉意 ÷（累计醉意 + 40），向下取整。自己喝吐时入榜，仅保留本机前 10 名。</p>'+
      (!archive.available?'<p>浏览器未能写入存档，榜单仅本次有效。</p>':''));
@@ -5094,8 +5225,8 @@ function nightSparks(canvas,random){
    const s=game.s;
    sheet('怎么玩',
     '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
-    (game===free?'<p><b>普通模式</b>　连赢两局解锁无尽。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
-      '<p><b>无尽模式</b>　'+unlockText+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
+    (game===free?'<p><b>普通模式</b>　连赢两局即可通关。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
+      '<p><b>无尽模式</b>　可从菜单直接挑战。'+extraCards+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
       '<p><b>每次击倒 1000 分</b>　击倒时你的醉意越高，险胜加分越多，累计最多再加 999 分。菜单里可以查本地榜。进度自动保存在这个浏览器，清除网站数据会清空存档。</p>':'')+
     '<p><b>先看酒，再点杯</b>　酒越烈，杯越大。每点酒默认增加 1 点醉意。点任意杯开始打乱。酒罩一样大，揭罩后才看得到杯型和点数。'+(s.challenge?'残局只打一轮。':s.trial?'试梗固定杯位，只打一轮。':'每局备酒时可换酒 1 次，不换规则和牌。')+'</p>'+
     '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，最多存 3 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
@@ -5351,13 +5482,9 @@ function nightSparks(canvas,random){
      case 'advance':
        if(game===free&&game.advance())begin();
        return;
-     case 'reset':case 'endless':{
-       const endless=a==='endless';
-       if(game!==free||endless&&!free.unlocked)return;
-       const start=()=>begin(true,endless);
-       if(s.over==='loss')return start();
-       return sheet(endless?'从无尽第一局开始？':'从普通第一局开始？','<p>将替换当前进度，保留已解锁的内容和本地榜单。'+(s.endless?'中途离开不计入排行榜。':'')+'</p>',start);
-     }
+     case 'reset':case 'endless':return chooseMode(a==='endless');
+     case 'cancelEndless':return cancelEndless();
+     case 'confirmEndless':return startMode(true);
      case 'next':return game.next();
      case 'cancel':return game.cancel();
      case 'renew':return game.renew();
