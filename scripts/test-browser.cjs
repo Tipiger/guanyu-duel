@@ -8,10 +8,11 @@ const images=process.env.DUMP_TO;
 const pathByStage=[
  'cup0 cup1 cup1 cup0 cup1 cup1 cup1 cup0 cup1 cup1 cup1 trade0 cup0 cup2 cup2 cup1 trade0 cup0 cup2 cup2 cup1 trade0 cup0 cup2 cup2',
  'cup0 cup2 cup1 cup0 cup1 cup1 cup1 cup0 cup0 cup0 cup1 trade0 cup0 cup0 cup0 cup1 trade0 cup0 cup2 cup2',
- 'cup0 hand2 cup1 cup1 cup0 cup0 cup1 trade0 cup0 hand0 cup0 cup1 cup0 cup2 cup1 trade0 cup0 cup2 cup1 trade0 cup0 hand0 cup2 cup0',
- 'cup0 hand2 cup2 cup1 cup0 cup0 cup1 trade0 cup0 cup1 cup1 trade1 cup0 cup1 cup1 trade1 cup0 hand1 hand0 cup2 cup0',
- 'cup0 cup0 cup1 cup0 cup2'
+ 'cup0 cup0 cup1 cup0 cup1 cup1 trade0 cup0 cup0 cup2 cup1 trade0 cup0 cup0 cup0 cup1 trade0 cup0 cup2',
+ 'trade0 cup0 cup1 cup1 trade0 cup0 cup0 cup0 cup2 cup1 trade0 cup0 cup1',
+ 'trade0 cup0 cup0 cup1 trade0 cup0 cup1 cup1 trade0 cup0 cup0 cup1 trade0 cup0 cup2'
 ];
+const draftActions={2:'pick-SG047',3:'pick-SG152'};
 const key='duel.v5.campaign';
 const viewport=(width,height)=>({isMobile:true,hasTouch:true,viewport:{width,height},reducedMotion:'reduce'});
 // 独立浏览器从普通首局直入无尽，不消耗下方固定通关路线的随机序列。
@@ -44,7 +45,7 @@ async function directEntry(browser,blocked){
    await p.waitForSelector('body[data-campaign=endless][data-stage="3"]');
    assert.equal(await p.locator('#sheet[open]').count(),0);
    await p.locator('#briefing[open]').tap();
-   assert.equal(await p.locator('.hand .playcard').count(),3);
+   assert.equal(await p.locator('.hand .playcard').count(),2);
    await tap('cup0');await p.waitForSelector('body[data-mode=plan],body[data-mode=aim]');
    if(!blocked){
      const saved=await read();
@@ -140,7 +141,7 @@ async function run(ctx,width,height){
    await p.reload();await p.locator('[data-card=deer]').waitFor();await click('free');
    await p.waitForFunction(()=>document.body.dataset.campaign==='normal');await dismiss();
    assert.deepEqual(await read(),old);
-   const expected=[[15,18,0,0],[15,27,0,0],[18,41,0,0],[20,58,1,1285],[22,88,2,2344]];
+   const expected=[[15,18,0,0],[15,27,0,0],[15,18,0,0],[18,24,1,1166],[27,30,2,2245]];
    let prevHand=[];
    for(const [i,words] of pathByStage.entries()){
      const entry=await state();
@@ -150,7 +151,7 @@ async function run(ctx,width,height){
      assert.equal(await p.locator('#portrait.silver').count(),Number(i>0));
      assert.equal(await p.getAttribute('.opponent .meter','aria-valuemax'),String(entry.guanMax));
      assert.equal(await p.getAttribute('.me .meter','aria-valuemax'),String(entry.meMax));
-     if(i===2){assert.equal(entry.hand.length,3);await click('menu');await click('collection');await shot('新牌');assert.equal(await p.locator('#sheet .cardInfo').count(),34);await click('close')}
+     if(i===2){assert.equal(entry.hand.length,2);await click('menu');await click('collection');await shot('新牌');assert.equal(await p.locator('#sheet .cardInfo').count(),34);await click('close')}
      await dismiss();await shot('入局'+(i+1));await check('入局'+(i+1));await reload();
      let j=0;
      for(const a of words.split(' ')){
@@ -173,20 +174,33 @@ async function run(ctx,width,height){
        assert.equal(await p.innerText('#outcome'),'普通模式通关');
        assert.match(await p.innerText('#verdict'),/22 张手牌和 12 条规则/);
      }
-     if(i===2)assert.equal(last.score,1285);
-     if(i===3||i===4)assert.equal(last.score,2344);
+     if(i===2)assert.equal(last.score,1166);
+     if(i===3||i===4)assert.equal(last.score,2245);
      await shot('结果'+(i+1));await reload();
      assert(await p.locator('#verdict').isVisible());
+     if(draftActions[i]){
+       assert(await p.locator('#verdict [data-a=advance]').isDisabled());
+       assert.equal(await p.locator('.pouchPick').count(),3);
+       assert.match(await p.innerText('#nextGrowth'),/你的上限.*[+]3/);
+       assert.match(await p.innerText('#nextGrowth'),/关羽上限.*[+]6/);
+       await click('dismiss');await click('cup1');
+       assert.deepEqual((await state()).report.options,last.report.options);
+       await click('carryInfo');await click('close');
+       await click(draftActions[i]);await reload();
+       assert.equal(await p.getAttribute('.pouchPick[aria-pressed=true]','data-kit'),draftActions[i].slice(5));
+       if(i===3)assert.match(await p.innerText('#nextGrowth'),/祖茂另加 6 点/);
+       await check('已选锦囊');await shot('选计'+i);
+     }
      if(i!==4)await click('advance');
    }
    const finished=await read();
    assert.equal(finished.board.length,1);assert.equal(finished.stats.win,2);
-   await click('rank');await shot('排行榜');assert.match(await p.innerText('.ranking'),/2344/);await click('close');
+   await click('rank');await shot('排行榜');assert.match(await p.innerText('.ranking'),/2245/);await click('close');
    await click('endless');await dismiss();assert.deepEqual([(await state()).stage,(await state()).score],[3,0]);
    await click('menu');await shot('普通已通关');await click('reset');await click('confirm');await dismiss();
    assert.equal((await state()).stage,1);assert.deepEqual((await read()).board,finished.board);
    await click('menu');await click('endless');assert.equal(await p.locator('#sheet[open]').count(),0);await dismiss();
-   assert.equal((await state()).stage,3);assert.equal((await state()).meMax,18);
+   assert.equal((await state()).stage,3);assert.equal((await state()).meMax,15);
    await reload();
    // 真实动画尚未播放完时刷新。盖杯已提交，不能回到备酒重洗。
    await p.emulateMedia({reducedMotion:'no-preference'});
@@ -195,7 +209,7 @@ async function run(ctx,width,height){
    await reload();
    assert(['plan','aim'].includes((await state()).mode));
    assert.deepEqual(errors,[]);
-   console.log(width+'×'+height+' · 普通通关、直接进无尽、两次击倒、2344 分、续档与排行榜通过。布局异常',issues.length);
+   console.log(width+'×'+height+' · 普通通关、直接进无尽、两次击倒、2245 分、续档与排行榜通过。布局异常',issues.length);
    if(issues.length)console.log(JSON.stringify(issues.slice(0,4)));
    assert.equal(issues.length,0);
    return await read();
@@ -204,7 +218,7 @@ async function run(ctx,width,height){
    throw e;
  }finally{await ctx.close()}
 }
-module.exports={pathByStage};
+module.exports={pathByStage,draftActions};
 if(require.main===module)(async()=>{
  const type=pw[process.env.TEST_BROWSER||'chromium'];
  const launch={executablePath:process.env.CHROME_PATH||undefined};

@@ -9,9 +9,13 @@ const banquet=require('../酒局/engine.js'),archive=require('../酒局/存档.j
 global.window={};require('../酒局/牌库.js');
 function fixture(){
  const {items}=window.SGDATA;
- let seed=30211,save;
+ let seed=27193,save;
  const g=banquet(items,()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),{},true);
  g.newGame(null,false,{endless:true});
+ // 无尽第五局的酒度才到 11，保留三张手牌测试闪卡错峰。
+ const levels=require('../酒局/酒量.js');
+ Object.assign(g.s,{stage:7,level:levels.level(7),meMax:27,guanMax:42,knockouts:4,score:4000});
+ g.s.hand.push(g.ops.fire);assert(g.renew());
  assert.deepEqual(g.s.cups,[3,8,11]);assert.equal(g.s.hand[0].op,'edit');
  archive(items,{getItem(){return null},setItem(k,v){save=v}}).save(g);
  return save;

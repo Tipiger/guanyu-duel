@@ -228,7 +228,7 @@ function banquetNetwork({songs,lines,stills}){
    if(!s)return;
    state=s;needed=new Set();
    // 先补齐桌面上已经发出的牌，再取已确定的下一轮。绝不额外抽牌或消耗随机数。
-   const ids=new Set([s.event,s.trial,...s.hand,s.pending,s.guest,s.say,s.upcoming?.event,s.upcoming?.guest]
+   const ids=new Set([s.event,s.trial,...s.hand,s.pending,...(s.drawQueue||[]),s.guest,s.say,s.pouch,s.upcoming?.event,s.upcoming?.guest,s.upcoming?.returned]
      .map(x=>x?.id).filter(Boolean));
    for(const id of ids)for(const key of art.get(id)||[]){
      needed.add(stills[key].file);picture(key);

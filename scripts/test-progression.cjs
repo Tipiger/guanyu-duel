@@ -2,7 +2,15 @@
 const assert=require('node:assert/strict');
 const banquet=require('../酒局/engine.js'),archive=require('../酒局/存档.js'),levels=require('../酒局/酒量.js');
 global.window={};require('../酒局/牌库.js');
-const {items}=window.SGDATA,eq=assert.deepEqual;
+const {items}=window.SGDATA,eq=assert.deepEqual,kits=require('../酒局/锦囊.js');
+function advance(g){
+ if(g.s.endless&&g.s.over==='win'){
+   const ids=g.s.report.options;
+   eq(new Set(ids).size,3);assert(!g.advance());assert(!g.choosePouch('SG017'));
+   assert(g.choosePouch(ids.find(id=>['SG105','SG092'].includes(id))||ids[0]));
+ }
+ return g.advance();
+}
 const random=seed=>()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
 function cache(){
  const data=new Map();
@@ -42,11 +50,11 @@ for(const cleared of [false,true]){
  const db=cache();let g=banquet(items,()=>.99,{},cleared);
  const resume=()=>{g=reload(g,db);eq(g.unlocked,cleared)};
  assert(g.newGame(null,false,{endless:true}));
- eq([g.s.stage,g.s.meMax,g.s.guanMax,g.s.hand.length,g.s.score],[3,18,41,3,0]);resume();
- arrange(g,{guan:34,cards:['pain']});assert(g.use('pain'));resume();assert(g.cancel());
- eq(drink(g),'win');assert(!g.s.justUnlocked);resume();assert(g.advance());resume();
+ eq([g.s.stage,g.s.meMax,g.s.guanMax,g.s.hand.length,g.s.score],[3,15,18,2,0]);resume();
+ arrange(g,{guan:11,cards:['pain']});assert(g.use('pain'));resume();assert(g.cancel());
+ eq(drink(g),'win');assert(!g.s.justUnlocked);resume();assert(advance(g));resume();
  eq([g.s.stage,g.s.knockouts],[4,1]);
- arrange(g,{me:17});eq(drink(g),'loss');resume();resume();
+ arrange(g,{me:g.s.meMax-1});eq(drink(g),'loss');resume();resume();
  eq(archive(items,db).board.map(row=>row.knockouts),[1]);
  assert(g.newGame(null,true,{endless:true}));resume();
  eq([g.s.stage,g.s.knockouts,g.s.score],[3,0,0]);
@@ -56,7 +64,7 @@ for(const cleared of [false,true]){
  for(let stage=1;stage<=2;stage++){
    arrange(g,{guan:g.s.guanMax-7});eq(drink(g),'win');
    eq(g.unlocked,cleared||stage===2);eq(!!g.s.justUnlocked,!cleared&&stage===2);
-   g=reload(g,db);assert(g.advance());
+   g=reload(g,db);assert(advance(g));
  }
  assert(g.s.endless&&g.unlocked);
 }
@@ -65,61 +73,61 @@ for(const cleared of [false,true]){
  assert(!g.unlocked);
  const initial=g.newGame();eq([initial.stage,initial.meMax,initial.guanMax],[1,15,18]);
  assert(!g.advance());
- arrange(g,{me:14,guan:11});eq(drink(g),'tie');assert(g.advance());eq(g.s.stage,1);
+ arrange(g,{me:14,guan:11});eq(drink(g),'tie');assert(advance(g));eq(g.s.stage,1);
  arrange(g,{guan:11});eq(drink(g),'win');g=reload(g,db);assert(!g.unlocked);
- assert(g.advance());eq([g.s.stage,g.s.me,g.s.guan,g.s.guanMax],[2,0,0,27]);
- arrange(g,{me:14,guan:20});eq(drink(g),'tie');assert(!g.unlocked);assert(g.advance());eq(g.s.stage,2);
+ assert(advance(g));eq([g.s.stage,g.s.me,g.s.guan,g.s.guanMax],[2,0,0,27]);
+ arrange(g,{me:14,guan:20});eq(drink(g),'tie');assert(!g.unlocked);assert(advance(g));eq(g.s.stage,2);
  arrange(g,{guan:20});eq(drink(g),'win');assert(g.unlocked&&g.s.justUnlocked);g=reload(g,db);
- assert(g.advance());eq([g.s.stage,g.s.meMax,g.s.guanMax,g.s.hand.length,g.s.score],[3,18,41,3,0]);
- arrange(g,{me:9,guan:32,cards:['heart','pain','wine']});
- assert(g.use('heart'));eq([g.s.me,g.s.meMax],[4,16]);
- assert(g.use('pain'));g=reload(g,db);assert(g.canCancel());assert(g.cancel());eq([g.s.me,g.s.meMax],[4,16]);
- assert(g.use('pain'));assert(g.aim(2));eq([g.s.me,g.s.guanMax],[6,38]);
- eq(drink(g),'win');eq([g.s.knockouts,g.s.score,g.s.drunkSum],[1,levels.score(1,7),7]);
- g=reload(g,db);assert(g.advance());
- eq([g.s.stage,g.s.me,g.s.guan,g.s.meMax,g.s.guanMax,g.s.hand[0].op],[4,0,0,16,58,'wine']);
+ assert(advance(g));eq([g.s.stage,g.s.meMax,g.s.guanMax,g.s.hand.length,g.s.score],[3,15,18,2,0]);
+ arrange(g,{me:9,guan:11,cards:['heart','pain','wine']});
+ assert(g.use('heart'));eq([g.s.me,g.s.meMax],[6,14]);
+ assert(g.use('pain'));g=reload(g,db);assert(g.canCancel());assert(g.cancel());eq([g.s.me,g.s.meMax],[6,14]);
+ assert(g.use('pain'));assert(g.aim(2));eq([g.s.me,g.s.guanMax],[7,16]);
+ eq(drink(g),'win');eq([g.s.knockouts,g.s.score,g.s.drunkSum],[1,levels.score(1,8),8]);
+ g=reload(g,db);assert(advance(g));
+ eq([g.s.stage,g.s.me,g.s.guan,g.s.meMax,g.s.guanMax,g.s.hand[0].op],[4,0,0,17,22,'wine']);
  assert(!g.advance());
- arrange(g,{me:1,guan:51,cards:['wine','zhao','flag']});
+ arrange(g,{me:1,guan:15,cards:['wine','zhao','flag']});
  assert(g.use('wine'));assert(g.use('zhao'));eq(g.s.meMax,18);
- eq(drink(g),'win');eq(g.s.drunkSum,8);
- const score=levels.score(2,8);eq(g.s.score,score);
- const debt=g.s.debt;assert(g.advance());eq(g.s.owedFromLast,debt);eq(g.s.hand[0].op,'flag');
- eq(g.s.guanMax,88);g=reload(g,db);
- arrange(g,{me:17,guan:81});eq(drink(g),'loss');eq(g.s.score,score);assert(!g.advance());
+ eq(drink(g),'win');eq(g.s.drunkSum,9);
+ const score=levels.score(2,9);eq(g.s.score,score);
+ const debt=g.s.debt;assert(advance(g));eq(g.s.owedFromLast,debt);eq(g.s.hand[0].op,'flag');
+ eq(g.s.guanMax,28);g=reload(g,db);
+ arrange(g,{me:g.s.meMax-1,guan:21});eq(drink(g),'loss');eq(g.s.score,score);assert(!g.advance());
  g=reload(g,db);g=reload(g,db);
  const record=archive(items,db);eq(record.board.length,1);eq(record.board[0].score,score);eq(record.board[0].knockouts,2);
  g.newGame();assert(g.unlocked);eq(g.s.stage,1);
- for(let i=0;i<2;i++){arrange(g,{guan:g.s.guanMax-7});eq(drink(g),'win');assert(!g.s.justUnlocked);assert(g.advance())}
- eq([g.s.meMax,g.s.guanMax,g.s.score,g.s.knockouts],[18,41,0,0]);
+ for(let i=0;i<2;i++){arrange(g,{guan:g.s.guanMax-7});eq(drink(g),'win');assert(!g.s.justUnlocked);assert(advance(g))}
+ eq([g.s.meMax,g.s.guanMax,g.s.score,g.s.knockouts],[15,18,0,0]);
  g=reload(g,db);eq(archive(items,db).board.length,1);
  const trial=banquet(items);trial.newGame(g.ops.pain);record.save(trial);assert(!trial.advance());eq(archive(items,db).progress.state.stage,3);
 }
-for(const [carry,ms,me,max] of [['pot',1799,3,44],['pot',1800,6,41],['stove',5000,3,44]]){
+for(const [carry,ms,me,max] of [['pot',1799,5,20],['pot',1800,7,18],['stove',5000,5,20]]){
  let g=endless();arrange(g,{me:8,cards:['deer']});assert(g.use('deer'));g=reload(g);
  assert(g.decide({carry,ms}));eq([g.s.me,g.s.guanMax],[me,max]);assert(!g.cancel());
 }
 {
  let g=endless();
- arrange(g,{me:17,guan:34,event:'lastbreath'});eq(drink(g),'');eq([g.s.me,g.s.guan],[17,40]);
+ arrange(g,{me:14,guan:11,event:'lastbreath'});eq(drink(g),'');eq([g.s.me,g.s.guan],[14,17]);
  g=reload(g);const next=g.s.upcoming;assert(g.next());assert.equal(g.s.drawn,next.guest);assert.equal(g.s.event,next.event);
- g=endless();arrange(g,{me:16,cards:['pain']});assert(!g.use('pain'));
- g=endless();arrange(g,{cards:['edit','oath','honey'],cups:[1,9,11]});
- assert(g.use('edit'));assert(g.aim(2));g=reload(g);assert(!g.decide(12));assert(g.decide(13));
- assert(g.use('honey'));assert(g.aim(1));eq(g.s.cups,[1,14,13]);
- assert(g.use('oath'));assert(g.guess('烈'));eq(drink(g,1),'');eq(g.s.me,11);
- g=endless();arrange(g,{cards:['sword','fire'],cups:[2,5,11]});
+ g=endless();arrange(g,{me:14,cards:['pain']});assert(!g.use('pain'));
+ g=endless();arrange(g,{cards:['edit','oath','honey'],cups:[1,6,7]});
+ assert(g.use('edit'));assert(g.aim(2));g=reload(g);assert(!g.decide(12));assert(g.decide(8));
+ assert(g.use('honey'));assert(g.aim(1));eq(g.s.cups,[1,9,8]);
+ assert(g.use('oath'));assert(g.guess('烈'));eq(drink(g,1),'');eq(g.s.me,7);
+ g=endless();arrange(g,{cards:['sword','fire'],cups:[2,5,7]});
  assert(g.use('sword'));assert(g.aim(0));g=reload(g);assert(!g.canCancel());assert(g.aim(1));
- assert(g.use('fire'));assert(g.aim(2));drink(g);eq([g.s.me,g.s.guan],[0,25]);
+ assert(g.use('fire'));assert(g.aim(2));drink(g);eq([g.s.me,g.s.guan],[1,16]);
  g=endless();arrange(g,{cards:['listen']});assert(g.use('listen'));assert(g.decide('start'));
  g=reload(g);assert(!g.cancel());const side=g.s.mini.blade;assert(g.decide('again'));eq(g.s.mini.blade,side);
- assert(g.decide(side));drink(g,1);eq(g.s.me,0);
+ assert(g.decide(side));drink(g,1);eq(g.s.me,1);
 }
 {
  const g=endless(),db=cache(),book=archive(items,db);
  for(let n=0;n<24;n++){
    g.newGame(null,false,{endless:true});
    for(let i=0;i<n%4;i++){
-     arrange(g,{me:n%16,guan:g.s.guanMax-7});eq(drink(g),'win');book.save(g);assert(g.advance());
+     arrange(g,{me:n%14,guan:g.s.guanMax-7});eq(drink(g),'win');book.save(g);assert(advance(g));
    }
    arrange(g,{me:g.s.meMax-1});eq(drink(g),'loss');book.save(g);book.save(g);
  }
@@ -146,11 +154,11 @@ for(const [carry,ms,me,max] of [['pot',1799,3,44],['pot',1800,6,41],['stove',500
 }
 {
  let g=endless();
- const s=arrange(g,{guan:34,cards:['pain','wine','heart']});
- eq(drink(g),'win');g=reload(g);assert(g.advance());
+ const s=arrange(g,{guan:11,cards:['pain','wine','heart']});
+ eq(drink(g),'win');g=reload(g);assert(advance(g));
  eq(g.s.mode,'exchange');eq(g.s.hand,s.hand);
  g=reload(g);assert(g.exchange(-1));eq(g.s.hand,s.hand);
- eq(g.s.meMax,s.meMax);eq(g.s.guanMax,61);
+ eq(g.s.meMax,s.meMax+3);eq(g.s.guanMax,24);
 }
 console.log('普通胜负与重打、无尽直入与通关记录隔离、上限取舍、延后还债、反复读档、榜单、同醉及分数优先级通过。');
 {
@@ -166,7 +174,8 @@ console.log('普通胜负与重打、无尽直入与通关记录隔离、上限�
    const row={stage,base:levels.guanBase(stage),min:wine[0],median:wine[wine.length/2],max:wine.at(-1),mean:+avg.toFixed(2),
      variance:+(wine.reduce((sum,v)=>sum+(v-avg)**2,0)/wine.length).toFixed(2)};
    eq(row.min,1);eq(row.max,s.level.top);
-   if(stage>2)for(const field of ['base','median','max','mean','variance'])assert(row[field]>result.at(-1)[field],field);
+   if(stage>=3){eq(row.base,18+6*(stage-3));eq(row.max,7+stage-3)}
+   if(stage>3)for(const field of ['base','max','mean','variance'])assert(row[field]>result.at(-1)[field],field);
    result.push(row);
  }
  console.table(result);
@@ -188,7 +197,7 @@ function simulate(count){
      if(t===999)throw Error('未能正常退出 '+s.mode);
      s=g.s;moves++;modes.add(s.mode);
      if(direct)eq(g.unlocked,cleared);
-     assert(s.hand.length<=3&&new Set(s.hand).size===s.hand.length);
+     assert(s.hand.length<=kits.limit(s)&&new Set(s.hand).size===s.hand.length);
      assert(s.cups.every(x=>Number.isInteger(x)&&x>=0&&x<=s.level.spirit));
      eq([...s.cups].sort((a,b)=>a-b),s.menu);
      for(const x of [s.event,s.drawn,...s.hand,...s.played,s.pending,s.upcoming?.event,s.upcoming?.guest].filter(Boolean)){
@@ -198,8 +207,9 @@ function simulate(count){
      if(i<150&&rng()<.4){
        g=reload(g,cache(),rng);s=g.s;reloads++;
      }
+     if(g.canPouch()&&rng()<.5){use('usePouch');continue}
      switch(s.mode){
-       case 'exchange':use('exchange',pick([-1,0,1,2]));break;
+       case 'exchange':use('exchange',pick([-1,...s.hand.keys()]));break;
        case 'show':if(s.roll&&rng()<.2)use('renew');else use('hide',pick([0,1,2]));break;
        case 'plan':case 'offer':{
          const cards=s.hand.filter(x=>!g.blocked(x.op));
@@ -238,9 +248,14 @@ function simulate(count){
          const hand=[...s.hand];
          if(s.over){
            if(s.over==='loss'||s.over==='tie')break;
+           if(s.endless){
+             assert(!g.advance());eq(new Set(s.report.options).size,3);
+             use('choosePouch',pick(s.report.options));
+           }
            use('advance');
            if(s.endless){
-             wins++;assert(hand.every(x=>g.s.hand.includes(x)));eq(g.s.meMax,s.meMax);eq(g.s.guanMax,levels.nextMax(s));
+             wins++;assert(hand.every(x=>g.s.hand.includes(x)||g.s.pending===x));
+             eq(g.s.pouch.id,s.report.choice);eq(levels.permanentMe(g.s),levels.nextMe(s));eq(g.s.guanMax,levels.nextMax(s));
              eq([g.s.me,g.s.guan,g.s.score],[0,0,s.score]);
            }
          }else{

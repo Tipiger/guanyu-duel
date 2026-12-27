@@ -108,7 +108,7 @@ function director(){
    syncLevel();old.done?.(false);
  }
  // 先占位再解码。跳过、切关、静音或连续点试听都会令旧请求失效。
- function playVoice(key,done,manual=false){
+ function playVoice(key,done,manual=false,segment=null){
    const clip=voices[key];
    if(!clip||(!clip.audio&&!net)||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
    stopVoice();
@@ -138,10 +138,13 @@ function director(){
        voice=null;syncLevel();done?.(true);
      };
      // 切关和换试听都会先停旧句。即使新片段已缓存，也让上一句先淡出。
-     syncLevel();node.start(Math.max(context.currentTime,silenceAt));
+     syncLevel();
+     const at=Math.max(context.currentTime,silenceAt);
+     if(segment)node.start(at,segment[0],segment[1]-segment[0]);
+     else node.start(at);
    }).catch(()=>{if(voice===entry)stopVoice()});
    // 还在等网络时不按整段对白的长度延迟结算。
-   return pending&&!manual?1:clip.ms;
+   return pending&&!manual?1:segment?Math.round((segment[1]-segment[0])*1000):clip.ms;
  }
  function setLevel(n){
    level=Math.max(0,Math.min(1,+n||0));

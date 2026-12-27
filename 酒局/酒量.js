@@ -1,18 +1,21 @@
 'use strict';
 // 第 1、2 局为普通，第 3 局起为无尽。杯内点数、牌面和结算共用这张数表。
 const duelLevels=(()=>{
- const baseMe=15,endlessMe=18;
- // 在极深局保留安全整数的运算余量，避免溢出导致结算或存档失效。
- const factor=n=>Math.min(1e12,1.5**Math.max(0,n));
- const guanBase=stage=>Math.round(18*factor(stage-1));
- function level(stage){
-   const scale=factor(stage-2),points=n=>Math.round(n*scale);
+ const baseMe=15,endlessMe=baseMe,meGrowth=3,guanGrowth=6;
+ const depth=stage=>Math.max(0,stage-3);
+ const guanBase=stage=>stage===2?27:18+guanGrowth*depth(stage);
+ function level(stage,legacy=false){
+   // 旧档仅在当前席沿用原来的酒度，换席即使用新曲线。牌效和酒度同比例增长。
+   const scale=legacy?Math.min(1e12,1.5**Math.max(0,stage-2)):(7+depth(stage))/7;
+   const points=n=>Math.round(n*scale);
    return {one:points(1),two:points(2),three:points(3),five:points(5),six:points(6),top:points(7),spirit:points(9)};
  }
  function nextMax(s){
    // 只叠加曲线差额。鹿肉和苦肉计改变的上限不会在清杯时被抹掉。
-   return s.guanMax+guanBase(s.stage+1)-guanBase(s.stage);
+   return s.endless?s.guanMax+guanGrowth:guanBase(s.stage+1);
  }
+ const permanentMe=s=>s.meMax-(s.pouch?.bonus||0);
+ const nextMe=s=>s.endless?permanentMe(s)+meGrowth:baseMe;
  function pools(items){
    const group=type=>items.filter(x=>x.type===type).sort((a,b)=>a.rank-b.rank);
    const full={cards:group('C'),events:group('E')};
@@ -79,6 +82,6 @@ const duelLevels=(()=>{
      default:return x.play;
    }
  }
- return {baseMe,endlessMe,guanBase,level,nextMax,pools,score,edits,capacity,text};
+ return {baseMe,endlessMe,meGrowth,guanGrowth,guanBase,level,nextMax,permanentMe,nextMe,pools,score,edits,capacity,text};
 })();
 if(typeof module!=='undefined')module.exports=duelLevels;

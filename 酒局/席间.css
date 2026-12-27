@@ -1243,3 +1243,148 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  .gameMenu .modeChoices button:before{display:none}
  .gameMenu .modeChoices button{grid-template-columns:1fr;text-align:center}
 }
+
+/* 无尽 · 席间锦囊。小印跟随所选锦囊，杯位上的姓氏和伏兵留在原处。 */
+.pouchIcon{display:block;flex:none;width:46px;height:auto;filter:drop-shadow(0 2px 2px #0905149c)}
+.pouchIcon.kind0{color:#ab3526}
+.pouchIcon.kind1{color:#157662}
+.pouchIcon.kind2{color:#405b9b}
+.pouchIcon text{font-family:var(--serif)}
+#pouch{display:flex;gap:5px;align-items:stretch;min-width:0;border:1px solid #cd9e5a96;border-radius:6px;
+ background:linear-gradient(110deg,#5b2535f5,#341f2bf2 40%,#142430f5);box-shadow:inset 0 0 0 2px #130d214d}
+#pouch button{min-height:clamp(28px,4.1svh,39px)}
+.pouchDetail{padding:0 7px 0 4px;flex:1;min-width:0;gap:6px;white-space:nowrap}
+.pouchDetail b{font:700 clamp(13px,3.85vw,17px)/1.15 var(--serif);color:#ffe2a3}
+.pouchDetail span{margin-left:auto;font-size:clamp(12px,3.3vw,14px);color:#ffedcf;overflow:hidden;text-overflow:ellipsis}
+.pouchDetail i,.carryInfo i{font:19px/1 Georgia;color:#ffda8b}
+.pouchDetail .pouchIcon{width:clamp(23px,3.7svh,34px)}
+.pouchAction{padding:0 10px;background:linear-gradient(#b53d21,#85231e);color:#ffeebd;font-size:14px;font-weight:700;border-left:1px solid #d4a961;border-radius:0 5px 5px 0}
+.pouchIntro{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d7ac643b;padding:9px 1px}
+#sheetbody .pouchIntro p{flex:1;margin:0;line-height:1.45}
+.pouchIntro b{font:700 17px/1.7 var(--serif);color:#ffe3a7}
+.pouchIntro small{font-size:11px;color:#adcac1}
+.seatSeal{display:inline-block;min-width:1.5em;padding:1px 3px;border:1px solid #ffcd80;background:#952922;border-radius:3px;margin-right:4px;text-align:center;color:#ffedb5;font:700 12px/1.1 var(--serif)}
+.jadeChoice{width:100%;border:1px solid #d4b17b;border-radius:10px;gap:16px;padding:12px 17px;background:linear-gradient(105deg,#4d1d28,#162e2d);font-size:14px;text-align:left}
+.jadeChoice b{display:block;font:700 19px/1.5 var(--serif);color:#fbe0aa}
+.deniedRule{padding:12px;color:#f1d6ad;font-weight:600}
+.deniedRule s{opacity:.7}
+#still .pouchIcon{width:26%;height:78%}
+#still:has(.pouchIcon) .punch b{font-size:clamp(18px,5.2vw,25px)}
+#verdict.pouchWin{width:min(94vw,426px);max-height:96svh;overflow:auto;overscroll-behavior:contain;border-radius:14px;scrollbar-width:thin;
+ background:#15171f;box-shadow:0 16px 50px #07040a91}
+#verdict.pouchWin::backdrop{background:#070915bc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#verdict.pouchWin .draft{
+ margin:0;padding:clamp(13px,2.35svh,23px) clamp(12px,4vw,20px) clamp(13px,2.3svh,20px);
+ border:1px solid #f0c07d;border-radius:13px;box-shadow:inset 0 0 0 4px #231925,inset 0 0 0 5px #d3985469;
+ background:radial-gradient(ellipse at 15% 0,#85292a80,transparent 41%),radial-gradient(ellipse at 97% 100%,#6a282959,transparent 48%),linear-gradient(147deg,#361e2d,#161c2a 57%,#121e28);
+ text-align:left;animation:openDraft .34s ease-out both
+}
+@keyframes openDraft{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+.victoryTop,.nextSeat,.nextCaps,.nextCaps>div,.pickTitle,.carryInfo,.pouchPick{display:flex;align-items:center;gap:8px}
+.victoryTop{padding-bottom:clamp(9px,1.6svh,16px);gap:11px}
+#verdict.pouchWin .endStamp{margin:0 3px;width:clamp(41px,7.3svh,59px);font-size:clamp(26px,4.6svh,39px);border-width:4px;border-radius:8px}
+#verdict.pouchWin h2{font:900 clamp(21px,6.2vw,29px)/1.2 var(--serif);letter-spacing:.03em;margin:0 0 4px}
+.victoryTop span,.earned small,.nextSeat,.pickTitle span,.carryInfo,.noCarry{color:#e3cfc0;font-size:clamp(12px,3.35vw,14px);line-height:1.4}
+.earned{margin-left:auto;text-align:right;color:#ffcf7d}
+.earned b{display:block;font:700 clamp(23px,6.65vw,31px)/1 Georgia}
+.earned small{color:#f4cf9d}
+.nextSeat,.nextCaps,.pickTitle{justify-content:space-between}
+.nextSeat{padding-top:9px;border-top:1px solid #dbac6a66}
+.nextSeat b,.pickTitle b{font:700 16px/1.4 var(--serif);color:#ffdf9f}
+.nextCaps{gap:7px;margin-top:7px}
+.nextCaps>div{flex:1;justify-content:space-between;gap:4px;padding:6px 9px;border-radius:5px;background:#080e19a1}
+.nextCaps span{font-size:13px;color:#e8e0d3;white-space:nowrap}
+.nextCaps em{font-style:normal;color:#87edc2;font-weight:bold}
+.nextCaps>div+div em{color:#ffac81}
+.nextCaps b{font:700 clamp(16px,4.8vw,22px)/1.28 Georgia;color:#fff0ce;white-space:nowrap}
+.nextCaps i{font:14px/1 sans-serif;color:#bc9b72}
+#nextGrowth small{display:block;color:#9ae6c0;font-size:13px;margin-top:4px;text-align:center}
+.carryInfo,.noCarry{min-height:34px;width:100%;gap:7px;line-height:1.3}
+.carryInfo b{white-space:nowrap;color:#eec78f;font-weight:500}
+.carryInfo span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1;text-align:left}
+.noCarry{display:flex;align-items:center;justify-content:center}
+.pickTitle{margin:2px 0 10px;border-top:1px solid #dbac6a66;padding-top:10px}
+.pickTitle b{letter-spacing:.1em;font-size:20px;display:inline-flex;align-items:center;gap:6px}
+.pickTitle b:before{content:"";width:8px;height:8px;background:#e2a55c;transform:rotate(45deg);border:2px solid #3c212c;box-shadow:0 0 0 1px #f1bd74;margin-inline:3px}
+.pouchPicks{display:grid;gap:clamp(6px,1.1svh,10px)}
+.pouchPick{position:relative;text-align:left;justify-content:flex-start;width:100%;border-radius:8px;border:1px solid #a58866;
+ background:linear-gradient(105deg,#51303a66,#3028388f),#141e2b;padding:clamp(7px,1.4svh,13px) 10px;gap:10px}
+.pouchPick b,.pouchPick small{display:block}
+.pouchPick b{font:700 clamp(16px,4.5vw,19px)/1.26 var(--serif);margin-bottom:3px;color:#ffdfa2}
+.pouchPick small{font-size:clamp(13px,3.55vw,15px);line-height:1.4;color:#f3e9dc;text-wrap:pretty}
+.pouchPick i{display:grid;place-items:center;flex:none;width:19px;height:19px;line-height:1;border:1px solid #c9a47b;margin-left:auto;border-radius:50%}
+.pouchPick[aria-pressed=true]{background:linear-gradient(115deg,#833229,#502031 90%);border-color:#ffcf78;box-shadow:inset 0 0 0 2px #57242a,inset 0 0 0 3px #ffc6648c,0 0 9px #f892361f}
+.pouchPick[aria-pressed=true] i{background:#ffcd79;border-color:#ffe4a1;color:#632120}
+.pouchPick[aria-pressed=true] i:after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(43deg)}
+.pouchWin .endMenu{margin-top:clamp(10px,1.8svh,17px)}
+.pouchWin .endMenu button.primary:disabled{background:#ffffff0a;border-color:#9e8c7e6b;color:#d0bdb0}
+@media(max-height:730px),(max-width:360px){
+ #verdict.pouchWin .draft{padding:12px;margin:0}
+ #verdict.pouchWin .endStamp{width:41px;font-size:26px;margin:0}
+ #verdict.pouchWin h2{font-size:21px}
+ .victoryTop{gap:8px;padding-bottom:7px}
+ .nextSeat{padding-top:5px}
+ .nextSeat b{font-size:14px}
+ .nextCaps{gap:5px;margin-top:4px}
+ .nextCaps>div{padding:5px}
+ .nextCaps span{font-size:12px}
+ .nextCaps b{font-size:16px}
+ .nextCaps i{font-size:12px}
+ .pickTitle{padding-top:6px;margin:0 0 6px}
+ .pickTitle b{font-size:17px}
+ .pouchPick{padding:6px;gap:6px}
+ .pouchPick .pouchIcon{width:34px}
+ .pouchPick b{font-size:15px;margin-bottom:2px}
+ .pouchPick small{font-size:12.5px;line-height:1.33}
+ .pouchPick i{width:16px;height:16px}
+ .pouchDetail{gap:4px}
+ .pouchAction{font-size:13px;padding-inline:7px}
+ .carryInfo,.noCarry{min-height:29px}
+ .pouchWin .endMenu{margin-top:8px}
+}
+@media(max-height:620px){
+ #pouch button{min-height:25px}
+ .pouchDetail .pouchIcon{width:21px}
+ [data-pouch] #game{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ [data-pouch] #panel{gap:3px}
+}
+/* 数值独占一行，给后期的三位数上限、临时加成留足空间。 */
+.nextCaps>div{flex-direction:column;gap:1px;padding:6px 3px}
+.nextCaps em{margin-left:4px}
+.nextCaps b{font-size:clamp(19px,5.8vw,26px)}
+.nextCaps i{padding-inline:3px}
+@media(max-height:620px){
+ .nextCaps>div{padding:3px}
+ .nextCaps span{line-height:1.25}
+ .nextCaps b{font-size:17px}
+}
+#game .hand[data-count="4"]{gap:5px}
+#game .hand[data-count="4"] .playcard{padding:2px}
+#game .hand[data-count="4"] .playcard .card-desc{padding:5px 4px;gap:3px;min-height:0}
+#game .hand[data-count="4"] .rule-text{font-size:clamp(12px,3.3vw,14px);line-height:1.28}
+#game .hand[data-count="4"] .card-header b{font-size:clamp(13px,3.6vw,16px)}
+#game .hand[data-count="4"] .plate{min-height:24px}
+@media(max-height:740px),(max-width:355px){
+ #game .hand[data-count="4"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:4px}
+ #game .hand[data-count="4"] .playcard{justify-content:center}
+ #game .hand[data-count="4"] .playcard .plate{position:absolute;inset:0 0 0 auto;width:48%;height:100%;opacity:.16;z-index:-1}
+ #game .hand[data-count="4"] .playcard .card-desc{padding:4px;gap:2px}
+ #game .hand[data-count="4"] .card-header{display:flex;text-align:left;gap:1px;flex-wrap:nowrap}
+ #game .hand[data-count="4"] .card-header b{font-size:13px}
+ #game .hand[data-count="4"] .state{position:static;padding:1px 3px;font-size:10px;max-width:48%;line-height:1.1;text-wrap:balance}
+ #game .hand[data-count="4"] .rule-text{font-size:12px;line-height:1.19}
+ #game[data-tight] .hand[data-count="4"] .card-desc{padding-block:2px}
+}
+@media(max-height:740px){
+ /* 换牌时把待选牌收进原来的杯位区，给上方的弃牌提示留空。 */
+ [data-pouch] .newDraw{padding-inline:1%}
+ [data-pouch] .newDraw .plate{width:21%;min-height:48px}
+ [data-pouch] .newDraw .card-desc{gap:2px;padding:4px 7px}
+ [data-pouch] .newDraw .card-header b{font-size:15px}
+ [data-pouch] .newDraw .state{font-size:11px}
+ [data-pouch] .newDraw .rule-text{font-size:13px;line-height:1.26}
+}
+@media(max-height:620px){
+ [data-pouch] #game[data-tight="2"]{--gap:1px;--hstep:20px;--hero:57px;--bowl:61px}
+ [data-pouch] #game[data-tight="2"] .newDraw .card-desc{padding-block:2px}
+}

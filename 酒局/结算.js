@@ -1,15 +1,17 @@
 'use strict';
+const pouchEntries=(typeof module!=='undefined'&&module.exports?require('./锦囊.js'):duelPouches).byId;
 // 从首杯原点数开始，记录每一笔实际生效的增减。引擎、动效、明细、战报共用这一份顺序和数字。
 // 只有整轮算完才判醉倒。过程数值允许短暂越过醉意上限，抵扣不会使单杯增量低于零。
 function settleDrinks(s,ops){
  const m=s.mine,g=s.his,r=3-m-g,[a,b,c]=[m,g,r].map(i=>s.cups[i]);
  const diff=a-b,ev=s.ev,before=[s.me,s.guan],v=[0,0],steps=[],pos=['左杯','中杯','右杯'];
+ const p=s.pouch;
  const {one,two,three,five,six,top}=s.level;
  const has=k=>s.played.some(x=>x.op===k);
  const high=diff>0?0:1,low=1-high;
  let supplement='',bonusA=0,bonusB=0;
  function post(op,caption,d0,d1,{floor=[0,0],pour=null,base=false}={}){
-   const source=ops[op]||null,rows=[];
+   const source=ops[op]||pouchEntries[op]||null,rows=[];
    for(const side of [0,1]){
      const n=side?d1:d0,from=before[side]+v[side];
      // 显式醒酒产生的负值不被之后的零额修正冲掉。
@@ -42,6 +44,13 @@ function settleDrinks(s,ops){
    }
  }
  post('','首杯点数',a,b,{base:true});
+ // 杯面点数不改，仍按原点数比较大小、判定奇偶、补喝。锦囊单列一笔。
+ switch(p?.id){
+   case 'SG045':if((p.mask|1<<m)===7)post(p.id,'集齐三姓，首杯倒戈',-a,a);break;
+   case 'SG075':if(p.prev===g)add(p.id,pos[g]+'再中伏，首杯翻倍',1,b);break;
+   case 'SG085':if(!s.played.length)add(p.id,'本轮未出牌，首杯减半',0,-Math.ceil(a/2));break;
+   case 'SG041':if(!s.info[m].open)add(p.id,'盲选暗杯，首杯减半',0,-Math.ceil(a/2));break;
+ }
  glass(m,0,0);glass(g,1,0);
  if(ev==='pride')post(ev,'上轮少喝的一方受罚',s.prev>0?-two:two,s.prev>0?two:-two);
  if(ev==='two'&&diff)post(ev,'高者加'+one+'，低者减'+one,one*Math.sign(diff),-one*Math.sign(diff));
@@ -88,6 +97,7 @@ function settleDrinks(s,ops){
    if(side)bonusB=v[1]-start;else bonusA=v[0]-start;
  }
  if(s.owedFromLast)add('zhao','归还上轮借来的子龙',0,s.owedFromLast);
+ if(p?.id==='SG050'&&p.guard)add(p.id,'子龙走了，赵云再挡一轮',0,-three);
  // 先结算首杯和补喝，再按出牌先后逐张结算整体修正。转移醉意和保命效果最后处理。
  for(const x of s.played){
    const k=x.op;
@@ -97,7 +107,7 @@ function settleDrinks(s,ops){
      case 'assist':add(k,'本轮另出'+(s.played.length-1)+'张牌',0,-one*Math.min(s.played.length-1,3));break;
      case 'calm':add(k,'结束出牌',0,-three);break;
      case 'mild':if(s.played.length===1)add(k,'本轮只出1张',0,-two);break;
-     case 'zhao':add(k,'借子龙 · 下轮还'+two+'点',0,-three);break;
+     case 'zhao':add(k,p?.id==='SG050'?'子龙挡酒，下轮赵云再来':'借子龙 · 下轮还'+two+'点',0,-three);break;
      case 'wine':
        if(s.endless)post(k,'练酒量，双方各加'+two+'点',two,two);
        else{post(k,'双方各加1点',1,1);if(s.played.length>1)add(k,'另出过牌，再劝2点',1,2)}
@@ -113,10 +123,18 @@ function settleDrinks(s,ops){
      case 'bare':if(diff>=0)add(k,'未选到较低点',0,three);break;
    }
  }
+ if(p?.id==='SG122'&&p.delivery)add(p.id,'周仓送到上轮余酒',1,p.delivery);
+ if(p?.id==='SG027'&&p.prev!=null&&Math.abs(p.prev-m)===2)add(p.id,'横跨左右，关羽陪半杯',1,Math.ceil(a/2));
+ if(p?.id==='SG047'){
+   const times=Math.floor((p.count+s.played.length)/4);
+   if(times)add(p.id,'四声骂齐，关羽再饮',1,b*times);
+ }
  if(has('bug')&&a%2===b%2)handOff('bug',two,'同奇偶，关羽替你喝');
  if(has('bare')&&diff<0)handOff('bare',Infinity,'点数更低，转给关羽');
  if(ev==='lastbreath')post(ev,'恰好达到上限，留1点',s.me+v[0]===s.meMax?-1:0,s.guan+v[1]===s.guanMax?-1:0);
+ const rescued=p?.id==='SG089'&&!p.used&&s.me+v[0]>=s.meMax&&s.guan+v[1]<s.guanMax;
+ if(rescued)add(p.id,'云长留步，距喝吐还差1点',0,s.meMax-1-s.me-v[0],{floor:[-s.me,0]});
  const total=v.map((n,i)=>n+before[i]-s.initial[i]);
- return {m,g,r,a,b,c,before,gainA:v[0],gainB:v[1],total,bonusA,bonusB,supplement,steps};
+ return {m,g,r,a,b,c,before,gainA:v[0],gainB:v[1],total,bonusA,bonusB,supplement,steps,rescued};
 }
 if(typeof module!=='undefined')module.exports=settleDrinks;

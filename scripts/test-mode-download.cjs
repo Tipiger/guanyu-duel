@@ -97,6 +97,8 @@ async function check(browser){
    await p.goto(url);
    await p.waitForSelector('#assetDialog[open][data-mode=normal]');
    await until(async()=>requested('music/theme128.')&&(await cache()).length>=10,'普通包应自动下载首轮以外的素材');
+   // CacheStorage 写入后，下载面板在下一帧绘制。等页面也显示已下载，仍须通过百分比和字节数断言。
+   await p.waitForFunction(()=>parseInt(document.getElementById('assetCount').textContent,10)>=10);
    const initial=await save();assert(initial);
    const normal=await read('normal');
    assert(normal.n>0&&normal.n<100);assert.match(normal.toggle,/暂停/);

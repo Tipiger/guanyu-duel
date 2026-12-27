@@ -1252,6 +1252,151 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  .gameMenu .modeChoices button:before{display:none}
  .gameMenu .modeChoices button{grid-template-columns:1fr;text-align:center}
 }
+
+/* 无尽 · 席间锦囊。小印跟随所选锦囊，杯位上的姓氏和伏兵留在原处。 */
+.pouchIcon{display:block;flex:none;width:46px;height:auto;filter:drop-shadow(0 2px 2px #0905149c)}
+.pouchIcon.kind0{color:#ab3526}
+.pouchIcon.kind1{color:#157662}
+.pouchIcon.kind2{color:#405b9b}
+.pouchIcon text{font-family:var(--serif)}
+#pouch{display:flex;gap:5px;align-items:stretch;min-width:0;border:1px solid #cd9e5a96;border-radius:6px;
+ background:linear-gradient(110deg,#5b2535f5,#341f2bf2 40%,#142430f5);box-shadow:inset 0 0 0 2px #130d214d}
+#pouch button{min-height:clamp(28px,4.1svh,39px)}
+.pouchDetail{padding:0 7px 0 4px;flex:1;min-width:0;gap:6px;white-space:nowrap}
+.pouchDetail b{font:700 clamp(13px,3.85vw,17px)/1.15 var(--serif);color:#ffe2a3}
+.pouchDetail span{margin-left:auto;font-size:clamp(12px,3.3vw,14px);color:#ffedcf;overflow:hidden;text-overflow:ellipsis}
+.pouchDetail i,.carryInfo i{font:19px/1 Georgia;color:#ffda8b}
+.pouchDetail .pouchIcon{width:clamp(23px,3.7svh,34px)}
+.pouchAction{padding:0 10px;background:linear-gradient(#b53d21,#85231e);color:#ffeebd;font-size:14px;font-weight:700;border-left:1px solid #d4a961;border-radius:0 5px 5px 0}
+.pouchIntro{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d7ac643b;padding:9px 1px}
+#sheetbody .pouchIntro p{flex:1;margin:0;line-height:1.45}
+.pouchIntro b{font:700 17px/1.7 var(--serif);color:#ffe3a7}
+.pouchIntro small{font-size:11px;color:#adcac1}
+.seatSeal{display:inline-block;min-width:1.5em;padding:1px 3px;border:1px solid #ffcd80;background:#952922;border-radius:3px;margin-right:4px;text-align:center;color:#ffedb5;font:700 12px/1.1 var(--serif)}
+.jadeChoice{width:100%;border:1px solid #d4b17b;border-radius:10px;gap:16px;padding:12px 17px;background:linear-gradient(105deg,#4d1d28,#162e2d);font-size:14px;text-align:left}
+.jadeChoice b{display:block;font:700 19px/1.5 var(--serif);color:#fbe0aa}
+.deniedRule{padding:12px;color:#f1d6ad;font-weight:600}
+.deniedRule s{opacity:.7}
+#still .pouchIcon{width:26%;height:78%}
+#still:has(.pouchIcon) .punch b{font-size:clamp(18px,5.2vw,25px)}
+#verdict.pouchWin{width:min(94vw,426px);max-height:96svh;overflow:auto;overscroll-behavior:contain;border-radius:14px;scrollbar-width:thin;
+ background:#15171f;box-shadow:0 16px 50px #07040a91}
+#verdict.pouchWin::backdrop{background:#070915bc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#verdict.pouchWin .draft{
+ margin:0;padding:clamp(13px,2.35svh,23px) clamp(12px,4vw,20px) clamp(13px,2.3svh,20px);
+ border:1px solid #f0c07d;border-radius:13px;box-shadow:inset 0 0 0 4px #231925,inset 0 0 0 5px #d3985469;
+ background:radial-gradient(ellipse at 15% 0,#85292a80,transparent 41%),radial-gradient(ellipse at 97% 100%,#6a282959,transparent 48%),linear-gradient(147deg,#361e2d,#161c2a 57%,#121e28);
+ text-align:left;animation:openDraft .34s ease-out both
+}
+@keyframes openDraft{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+.victoryTop,.nextSeat,.nextCaps,.nextCaps>div,.pickTitle,.carryInfo,.pouchPick{display:flex;align-items:center;gap:8px}
+.victoryTop{padding-bottom:clamp(9px,1.6svh,16px);gap:11px}
+#verdict.pouchWin .endStamp{margin:0 3px;width:clamp(41px,7.3svh,59px);font-size:clamp(26px,4.6svh,39px);border-width:4px;border-radius:8px}
+#verdict.pouchWin h2{font:900 clamp(21px,6.2vw,29px)/1.2 var(--serif);letter-spacing:.03em;margin:0 0 4px}
+.victoryTop span,.earned small,.nextSeat,.pickTitle span,.carryInfo,.noCarry{color:#e3cfc0;font-size:clamp(12px,3.35vw,14px);line-height:1.4}
+.earned{margin-left:auto;text-align:right;color:#ffcf7d}
+.earned b{display:block;font:700 clamp(23px,6.65vw,31px)/1 Georgia}
+.earned small{color:#f4cf9d}
+.nextSeat,.nextCaps,.pickTitle{justify-content:space-between}
+.nextSeat{padding-top:9px;border-top:1px solid #dbac6a66}
+.nextSeat b,.pickTitle b{font:700 16px/1.4 var(--serif);color:#ffdf9f}
+.nextCaps{gap:7px;margin-top:7px}
+.nextCaps>div{flex:1;justify-content:space-between;gap:4px;padding:6px 9px;border-radius:5px;background:#080e19a1}
+.nextCaps span{font-size:13px;color:#e8e0d3;white-space:nowrap}
+.nextCaps em{font-style:normal;color:#87edc2;font-weight:bold}
+.nextCaps>div+div em{color:#ffac81}
+.nextCaps b{font:700 clamp(16px,4.8vw,22px)/1.28 Georgia;color:#fff0ce;white-space:nowrap}
+.nextCaps i{font:14px/1 sans-serif;color:#bc9b72}
+#nextGrowth small{display:block;color:#9ae6c0;font-size:13px;margin-top:4px;text-align:center}
+.carryInfo,.noCarry{min-height:34px;width:100%;gap:7px;line-height:1.3}
+.carryInfo b{white-space:nowrap;color:#eec78f;font-weight:500}
+.carryInfo span{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1;text-align:left}
+.noCarry{display:flex;align-items:center;justify-content:center}
+.pickTitle{margin:2px 0 10px;border-top:1px solid #dbac6a66;padding-top:10px}
+.pickTitle b{letter-spacing:.1em;font-size:20px;display:inline-flex;align-items:center;gap:6px}
+.pickTitle b:before{content:"";width:8px;height:8px;background:#e2a55c;transform:rotate(45deg);border:2px solid #3c212c;box-shadow:0 0 0 1px #f1bd74;margin-inline:3px}
+.pouchPicks{display:grid;gap:clamp(6px,1.1svh,10px)}
+.pouchPick{position:relative;text-align:left;justify-content:flex-start;width:100%;border-radius:8px;border:1px solid #a58866;
+ background:linear-gradient(105deg,#51303a66,#3028388f),#141e2b;padding:clamp(7px,1.4svh,13px) 10px;gap:10px}
+.pouchPick b,.pouchPick small{display:block}
+.pouchPick b{font:700 clamp(16px,4.5vw,19px)/1.26 var(--serif);margin-bottom:3px;color:#ffdfa2}
+.pouchPick small{font-size:clamp(13px,3.55vw,15px);line-height:1.4;color:#f3e9dc;text-wrap:pretty}
+.pouchPick i{display:grid;place-items:center;flex:none;width:19px;height:19px;line-height:1;border:1px solid #c9a47b;margin-left:auto;border-radius:50%}
+.pouchPick[aria-pressed=true]{background:linear-gradient(115deg,#833229,#502031 90%);border-color:#ffcf78;box-shadow:inset 0 0 0 2px #57242a,inset 0 0 0 3px #ffc6648c,0 0 9px #f892361f}
+.pouchPick[aria-pressed=true] i{background:#ffcd79;border-color:#ffe4a1;color:#632120}
+.pouchPick[aria-pressed=true] i:after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(43deg)}
+.pouchWin .endMenu{margin-top:clamp(10px,1.8svh,17px)}
+.pouchWin .endMenu button.primary:disabled{background:#ffffff0a;border-color:#9e8c7e6b;color:#d0bdb0}
+@media(max-height:730px),(max-width:360px){
+ #verdict.pouchWin .draft{padding:12px;margin:0}
+ #verdict.pouchWin .endStamp{width:41px;font-size:26px;margin:0}
+ #verdict.pouchWin h2{font-size:21px}
+ .victoryTop{gap:8px;padding-bottom:7px}
+ .nextSeat{padding-top:5px}
+ .nextSeat b{font-size:14px}
+ .nextCaps{gap:5px;margin-top:4px}
+ .nextCaps>div{padding:5px}
+ .nextCaps span{font-size:12px}
+ .nextCaps b{font-size:16px}
+ .nextCaps i{font-size:12px}
+ .pickTitle{padding-top:6px;margin:0 0 6px}
+ .pickTitle b{font-size:17px}
+ .pouchPick{padding:6px;gap:6px}
+ .pouchPick .pouchIcon{width:34px}
+ .pouchPick b{font-size:15px;margin-bottom:2px}
+ .pouchPick small{font-size:12.5px;line-height:1.33}
+ .pouchPick i{width:16px;height:16px}
+ .pouchDetail{gap:4px}
+ .pouchAction{font-size:13px;padding-inline:7px}
+ .carryInfo,.noCarry{min-height:29px}
+ .pouchWin .endMenu{margin-top:8px}
+}
+@media(max-height:620px){
+ #pouch button{min-height:25px}
+ .pouchDetail .pouchIcon{width:21px}
+ [data-pouch] #game{padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ [data-pouch] #panel{gap:3px}
+}
+/* 数值独占一行，给后期的三位数上限、临时加成留足空间。 */
+.nextCaps>div{flex-direction:column;gap:1px;padding:6px 3px}
+.nextCaps em{margin-left:4px}
+.nextCaps b{font-size:clamp(19px,5.8vw,26px)}
+.nextCaps i{padding-inline:3px}
+@media(max-height:620px){
+ .nextCaps>div{padding:3px}
+ .nextCaps span{line-height:1.25}
+ .nextCaps b{font-size:17px}
+}
+#game .hand[data-count="4"]{gap:5px}
+#game .hand[data-count="4"] .playcard{padding:2px}
+#game .hand[data-count="4"] .playcard .card-desc{padding:5px 4px;gap:3px;min-height:0}
+#game .hand[data-count="4"] .rule-text{font-size:clamp(12px,3.3vw,14px);line-height:1.28}
+#game .hand[data-count="4"] .card-header b{font-size:clamp(13px,3.6vw,16px)}
+#game .hand[data-count="4"] .plate{min-height:24px}
+@media(max-height:740px),(max-width:355px){
+ #game .hand[data-count="4"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:4px}
+ #game .hand[data-count="4"] .playcard{justify-content:center}
+ #game .hand[data-count="4"] .playcard .plate{position:absolute;inset:0 0 0 auto;width:48%;height:100%;opacity:.16;z-index:-1}
+ #game .hand[data-count="4"] .playcard .card-desc{padding:4px;gap:2px}
+ #game .hand[data-count="4"] .card-header{display:flex;text-align:left;gap:1px;flex-wrap:nowrap}
+ #game .hand[data-count="4"] .card-header b{font-size:13px}
+ #game .hand[data-count="4"] .state{position:static;padding:1px 3px;font-size:10px;max-width:48%;line-height:1.1;text-wrap:balance}
+ #game .hand[data-count="4"] .rule-text{font-size:12px;line-height:1.19}
+ #game[data-tight] .hand[data-count="4"] .card-desc{padding-block:2px}
+}
+@media(max-height:740px){
+ /* 换牌时把待选牌收进原来的杯位区，给上方的弃牌提示留空。 */
+ [data-pouch] .newDraw{padding-inline:1%}
+ [data-pouch] .newDraw .plate{width:21%;min-height:48px}
+ [data-pouch] .newDraw .card-desc{gap:2px;padding:4px 7px}
+ [data-pouch] .newDraw .card-header b{font-size:15px}
+ [data-pouch] .newDraw .state{font-size:11px}
+ [data-pouch] .newDraw .rule-text{font-size:13px;line-height:1.26}
+}
+@media(max-height:620px){
+ [data-pouch] #game[data-tight="2"]{--gap:1px;--hstep:20px;--hero:57px;--bowl:61px}
+ [data-pouch] #game[data-tight="2"] .newDraw .card-desc{padding-block:2px}
+}
 </style>
 </head>
 <body>
@@ -1431,6 +1576,7 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 </svg><!--立绘结束--><p id="quote"><button id="quoteVoice" data-a="quoteVoice" aria-pressed="false" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button><span aria-live="polite" id="quoteText"></span></p>
 </div>
 <nav id="steps" aria-label="回合进度"></nav>
+<section id="pouch" aria-label="本局锦囊" hidden></section>
 <section id="edict" aria-label="本轮规则"></section>
 <section id="table" aria-label="酒杯"></section>
 <section id="player" aria-label="你的醉意"></section>
@@ -1458,18 +1604,21 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 <script>'use strict';
 // 第 1、2 局为普通，第 3 局起为无尽。杯内点数、牌面和结算共用这张数表。
 const duelLevels=(()=>{
- const baseMe=15,endlessMe=18;
- // 在极深局保留安全整数的运算余量，避免溢出导致结算或存档失效。
- const factor=n=>Math.min(1e12,1.5**Math.max(0,n));
- const guanBase=stage=>Math.round(18*factor(stage-1));
- function level(stage){
-   const scale=factor(stage-2),points=n=>Math.round(n*scale);
+ const baseMe=15,endlessMe=baseMe,meGrowth=3,guanGrowth=6;
+ const depth=stage=>Math.max(0,stage-3);
+ const guanBase=stage=>stage===2?27:18+guanGrowth*depth(stage);
+ function level(stage,legacy=false){
+   // 旧档仅在当前席沿用原来的酒度，换席即使用新曲线。牌效和酒度同比例增长。
+   const scale=legacy?Math.min(1e12,1.5**Math.max(0,stage-2)):(7+depth(stage))/7;
+   const points=n=>Math.round(n*scale);
    return {one:points(1),two:points(2),three:points(3),five:points(5),six:points(6),top:points(7),spirit:points(9)};
  }
  function nextMax(s){
    // 只叠加曲线差额。鹿肉和苦肉计改变的上限不会在清杯时被抹掉。
-   return s.guanMax+guanBase(s.stage+1)-guanBase(s.stage);
+   return s.endless?s.guanMax+guanGrowth:guanBase(s.stage+1);
  }
+ const permanentMe=s=>s.meMax-(s.pouch?.bonus||0);
+ const nextMe=s=>s.endless?permanentMe(s)+meGrowth:baseMe;
  function pools(items){
    const group=type=>items.filter(x=>x.type===type).sort((a,b)=>a.rank-b.rank);
    const full={cards:group('C'),events:group('E')};
@@ -1536,9 +1685,121 @@ const duelLevels=(()=>{
      default:return x.play;
    }
  }
- return {baseMe,endlessMe,guanBase,level,nextMax,pools,score,edits,capacity,text};
+ return {baseMe,endlessMe,meGrowth,guanGrowth,guanBase,level,nextMax,permanentMe,nextMe,pools,score,edits,capacity,text};
 })();
 if(typeof module!=='undefined')module.exports=duelLevels;
+</script>
+<script>'use strict';
+// 锦囊引用原梗的 SG 编号。它们不是手牌，不参与手牌去重、抽牌权重或出牌次数。
+const duelPouches=(()=>{
+ const groups=['奇招','应变','谋局'];
+ const rows=[
+   ['SG050','尤其是那个赵云','赵','入席送「只借常山赵子龙」。本轮子龙挡酒，下轮赵云再挡一次，免还。'],
+   ['SG122','周仓2G','迟','留在桌上的那杯，下轮送给关羽。按杯面的一半加醉意，向上取整。'],
+   ['SG045','三姓家奴','吕','左、中、右各喝过一次，集齐时的首杯由关羽代喝。可重复。'],
+   ['SG133','客官名字太长','书','首次打出牌名至少五个汉字的手牌，下轮收回这张牌。'],
+   ['SG075','丞相何故发笑','伏','关羽连续两轮喝同一位置的酒，第二轮首杯基础醉意翻倍。'],
+   ['SG092','孙坚空手捧玺','玺','手牌首次打空，得一枚不占手牌的玉玺，可指定关羽喝哪杯。'],
+   ['SG152','祖茂耐活王','寿','你的酒量上限额外提高 25%，向上取整。'],
+   ['SG024','三叔四伯','肆','手牌上限由 3 张升至 4 张，入席额外摸 1 张。'],
+   ['SG085','朕不能自立吗','立','一整轮不出手牌，你的首杯基础醉意减半，向下取整。'],
+   ['SG089','云长，我不能走','留','首次只有你喝吐时，改为距上限差 1 点。双方同吐依然输。'],
+   ['SG055','更衣好啊','换','每轮备酒时，可将刚摸到的牌换成另一张随机牌，限 1 次。'],
+   ['SG105','万万没有此事','否','备酒时可否认本轮规则，酒和手牌照旧。每局限 2 次。'],
+   ['SG027','他过江我也过江','渡','相邻两轮从最左喝到最右或反过来，关羽陪喝你这杯的一半，向上取整。'],
+   ['SG070','百分之百可信','信','每轮打乱后，军师告诉你两杯的大小关系，移杯改点后同步更新。'],
+   ['SG047','曹贼奸贼恶贼逆贼','骂','每打出一张牌，马超骂一声。跨轮每满四声，关羽再加首杯点数。'],
+   ['SG041','莫非朕不知兵','盲','从打乱到碰杯前，你的首杯一直没揭开，基础醉意减半，向下取整。'],
+   ['SG106','下下下三策','策','关羽前两次自行挑酒时，必选可选杯中最烈的一杯。'],
+ ];
+ const list=rows.map(([id,short,seal,play],i)=>({id,op:id,type:'P',short,seal,play,group:Math.floor(i/6)}));
+ const byId=Object.fromEntries(list.map(x=>[x.id,x]));
+ const names=['吕','丁','董'],places=['左','中','右'],calls=['曹贼','奸贼','恶贼','逆贼'];
+ const longName=x=>(x.short.match(/\p{Script=Han}/gu)||[]).length>=5;
+ const bonus=base=>Math.ceil(base/4);
+ const limit=s=>s.pouch?.id==='SG024'?4:3;
+ function draw(random,previous){
+   // 三类各出一计，上一席用过的锦囊歇一席。只在击倒时抽一次，顺序一并保存。
+   const out=groups.map((_,i)=>{
+     const pool=list.filter(x=>x.group===i&&x.id!==previous);
+     return pool[Math.floor(random()*pool.length)].id;
+   });
+   for(let i=out.length-1;i>0;i--){
+     const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];
+   }
+   return out;
+ }
+ function create(id,base){
+   if(!id)return null;
+   const p={id};
+   switch(id){
+     case 'SG152':p.bonus=bonus(base);break;
+     case 'SG045':p.mask=0;break;
+     case 'SG027':case 'SG075':p.prev=null;break;
+     case 'SG122':p.delivery=0;break;
+     case 'SG047':p.count=0;break;
+     case 'SG106':case 'SG105':p.left=2;break;
+   }
+   return p;
+ }
+ // 座位上的标记永远不跟着杯子移动。军师的情报则比较此刻的实际杯面。
+ function hint(s){
+   const pair=s.pouch.pair;
+   if(!pair||s.mode==='show'||s.mode==='exchange')return '打乱后报信';
+   const [i,j]=pair.includes(s.banned)?[0,1,2].filter(i=>i!==s.banned):pair;
+   const d=s.cups[i]-s.cups[j];
+   return places[i]+'杯'+(d===0?'等于':d>0?'大于':'小于')+places[j]+'杯';
+ }
+ function status(s){
+   const p=s.pouch,done=s.mode==='result';
+   switch(p.id){
+     case 'SG050':return p.guard?'赵云再挡 '+s.level.three+' 点':s.played.some(x=>x.op==='zhao')?'下轮再挡酒':'借子龙免还';
+     case 'SG122':return p.delivery?'周仓送酒 ＋'+p.delivery:'等候余酒';
+     case 'SG045':return names.map((n,i)=>n+(p.mask&(1<<i)?'✓':'○')).join(' ');
+     case 'SG133':return s.upcoming?.returned?'下轮归还':p.used?'已归还':'五字起算';
+     case 'SG075':return p.prev==null?'等待设伏':places[p.prev]+'杯有伏兵';
+     case 'SG092':return p.used?'已用玺':p.jade?'已得玉玺':'空手得玺';
+     case 'SG152':return '本局上限 ＋'+p.bonus;
+     case 'SG024':return '最多留 4 张';
+     case 'SG085':return s.played.length?'本轮已出牌':'不出牌减半';
+     case 'SG089':return p.used?'已留一命':'可留一命';
+     case 'SG055':return s.redrawn?'本轮已换':'每轮可换牌';
+     case 'SG105':return s.vetoed?'本轮已否认':'余 '+p.left+' 次';
+     case 'SG027':return p.prev===0?'喝右杯过江':p.prev===2?'喝左杯过江':'横跨左右杯';
+     case 'SG070':return hint(s);
+     case 'SG047':{
+       const n=(p.count+(done?0:s.played.length))%4||(s.played.length?4:0);
+       return (n?calls[n-1]+'！ ':'')+n+' / 4';
+     }
+     case 'SG041':return '暗杯减半';
+     case 'SG106':return '余 '+p.left+' 次';
+   }
+ }
+ function valid(v){
+   const p=v.pouch,r=v.report;
+   const known=id=>typeof id==='string'&&Object.hasOwn(byId,id);
+   if(p){
+     if(!v.endless||!known(p.id))return false;
+     if(p.id==='SG152'?!(Number.isSafeInteger(p.bonus)&&p.bonus>0&&p.bonus<v.meMax):p.bonus!=null)return false;
+     if(p.id==='SG045'&&(!Number.isInteger(p.mask)||p.mask<0||p.mask>6))return false;
+     if(p.id==='SG047'&&![0,1,2,3].includes(p.count))return false;
+     if(['SG105','SG106'].includes(p.id)&&![0,1,2].includes(p.left))return false;
+     if(['SG027','SG075'].includes(p.id)&&![0,1,2,null].includes(p.prev))return false;
+     if(p.id==='SG122'&&(!Number.isSafeInteger(p.delivery)||p.delivery<0))return false;
+     if(p.pair&&(!Array.isArray(p.pair)||p.pair.length!==2||!p.pair.every(i=>[0,1,2].includes(i))||p.pair[0]===p.pair[1]))return false;
+   }
+   if(v.vetoed&&p?.id!=='SG105')return false;
+   if(v.request==='jade'&&p?.id!=='SG092')return false;
+   if(v.endless&&v.over==='win'){
+     if(!Object.hasOwn(v,'pouch')&&!r?.options)return true; // 旧版胜局，由 restore 补抽
+     return Array.isArray(r?.options)&&r.options.length===3&&new Set(r.options).size===3&&
+       r.options.every(known)&&(r.choice==null||r.options.includes(r.choice));
+   }
+   return !r?.options&&!r?.choice;
+ }
+ return {list,groups,byId,names,places,calls,longName,bonus,limit,draw,create,status,valid};
+})();
+if(typeof module!=='undefined')module.exports=duelPouches;
 </script>
 <script>'use strict';
 // 一次写入进度、解锁和榜单，避免关页恰好落在计分与存档之间。
@@ -1587,17 +1848,19 @@ function duelArchive(items,storage,oldStats={}){
 if(typeof module!=='undefined')module.exports=duelArchive;
 </script>
 <script>'use strict';
+const pouchEntries=(typeof module!=='undefined'&&module.exports?require('./锦囊.js'):duelPouches).byId;
 // 从首杯原点数开始，记录每一笔实际生效的增减。引擎、动效、明细、战报共用这一份顺序和数字。
 // 只有整轮算完才判醉倒。过程数值允许短暂越过醉意上限，抵扣不会使单杯增量低于零。
 function settleDrinks(s,ops){
  const m=s.mine,g=s.his,r=3-m-g,[a,b,c]=[m,g,r].map(i=>s.cups[i]);
  const diff=a-b,ev=s.ev,before=[s.me,s.guan],v=[0,0],steps=[],pos=['左杯','中杯','右杯'];
+ const p=s.pouch;
  const {one,two,three,five,six,top}=s.level;
  const has=k=>s.played.some(x=>x.op===k);
  const high=diff>0?0:1,low=1-high;
  let supplement='',bonusA=0,bonusB=0;
  function post(op,caption,d0,d1,{floor=[0,0],pour=null,base=false}={}){
-   const source=ops[op]||null,rows=[];
+   const source=ops[op]||pouchEntries[op]||null,rows=[];
    for(const side of [0,1]){
      const n=side?d1:d0,from=before[side]+v[side];
      // 显式醒酒产生的负值不被之后的零额修正冲掉。
@@ -1630,6 +1893,13 @@ function settleDrinks(s,ops){
    }
  }
  post('','首杯点数',a,b,{base:true});
+ // 杯面点数不改，仍按原点数比较大小、判定奇偶、补喝。锦囊单列一笔。
+ switch(p?.id){
+   case 'SG045':if((p.mask|1<<m)===7)post(p.id,'集齐三姓，首杯倒戈',-a,a);break;
+   case 'SG075':if(p.prev===g)add(p.id,pos[g]+'再中伏，首杯翻倍',1,b);break;
+   case 'SG085':if(!s.played.length)add(p.id,'本轮未出牌，首杯减半',0,-Math.ceil(a/2));break;
+   case 'SG041':if(!s.info[m].open)add(p.id,'盲选暗杯，首杯减半',0,-Math.ceil(a/2));break;
+ }
  glass(m,0,0);glass(g,1,0);
  if(ev==='pride')post(ev,'上轮少喝的一方受罚',s.prev>0?-two:two,s.prev>0?two:-two);
  if(ev==='two'&&diff)post(ev,'高者加'+one+'，低者减'+one,one*Math.sign(diff),-one*Math.sign(diff));
@@ -1676,6 +1946,7 @@ function settleDrinks(s,ops){
    if(side)bonusB=v[1]-start;else bonusA=v[0]-start;
  }
  if(s.owedFromLast)add('zhao','归还上轮借来的子龙',0,s.owedFromLast);
+ if(p?.id==='SG050'&&p.guard)add(p.id,'子龙走了，赵云再挡一轮',0,-three);
  // 先结算首杯和补喝，再按出牌先后逐张结算整体修正。转移醉意和保命效果最后处理。
  for(const x of s.played){
    const k=x.op;
@@ -1685,7 +1956,7 @@ function settleDrinks(s,ops){
      case 'assist':add(k,'本轮另出'+(s.played.length-1)+'张牌',0,-one*Math.min(s.played.length-1,3));break;
      case 'calm':add(k,'结束出牌',0,-three);break;
      case 'mild':if(s.played.length===1)add(k,'本轮只出1张',0,-two);break;
-     case 'zhao':add(k,'借子龙 · 下轮还'+two+'点',0,-three);break;
+     case 'zhao':add(k,p?.id==='SG050'?'子龙挡酒，下轮赵云再来':'借子龙 · 下轮还'+two+'点',0,-three);break;
      case 'wine':
        if(s.endless)post(k,'练酒量，双方各加'+two+'点',two,two);
        else{post(k,'双方各加1点',1,1);if(s.played.length>1)add(k,'另出过牌，再劝2点',1,2)}
@@ -1701,11 +1972,19 @@ function settleDrinks(s,ops){
      case 'bare':if(diff>=0)add(k,'未选到较低点',0,three);break;
    }
  }
+ if(p?.id==='SG122'&&p.delivery)add(p.id,'周仓送到上轮余酒',1,p.delivery);
+ if(p?.id==='SG027'&&p.prev!=null&&Math.abs(p.prev-m)===2)add(p.id,'横跨左右，关羽陪半杯',1,Math.ceil(a/2));
+ if(p?.id==='SG047'){
+   const times=Math.floor((p.count+s.played.length)/4);
+   if(times)add(p.id,'四声骂齐，关羽再饮',1,b*times);
+ }
  if(has('bug')&&a%2===b%2)handOff('bug',two,'同奇偶，关羽替你喝');
  if(has('bare')&&diff<0)handOff('bare',Infinity,'点数更低，转给关羽');
  if(ev==='lastbreath')post(ev,'恰好达到上限，留1点',s.me+v[0]===s.meMax?-1:0,s.guan+v[1]===s.guanMax?-1:0);
+ const rescued=p?.id==='SG089'&&!p.used&&s.me+v[0]>=s.meMax&&s.guan+v[1]<s.guanMax;
+ if(rescued)add(p.id,'云长留步，距喝吐还差1点',0,s.meMax-1-s.me-v[0],{floor:[-s.me,0]});
  const total=v.map((n,i)=>n+before[i]-s.initial[i]);
- return {m,g,r,a,b,c,before,gainA:v[0],gainB:v[1],total,bonusA,bonusB,supplement,steps};
+ return {m,g,r,a,b,c,before,gainA:v[0],gainB:v[1],total,bonusA,bonusB,supplement,steps,rescued};
 }
 if(typeof module!=='undefined')module.exports=settleDrinks;
 </script>
@@ -1744,6 +2023,8 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  const mini=typeof module!=='undefined'&&module.exports?require('./小游戏.js'):tableGames;
  const settle=typeof module!=='undefined'&&module.exports?require('./结算.js'):settleDrinks;
  const levels=typeof module!=='undefined'&&module.exports?require('./酒量.js'):duelLevels;
+ const kits=typeof module!=='undefined'&&module.exports?require('./锦囊.js'):duelPouches;
+ const active=id=>s.pouch?.id===id;
  const ids=[0,1,2],pos=['左','中','右'];
  const pick=pool=>pool[Math.floor(random()*pool.length)];
  const ops=Object.fromEntries(items.filter(x=>x.type!=='T').map(x=>[x.op,x]));
@@ -1769,7 +2050,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    s.say={title,line,id,round:s.round,spoken:true};s.history.push(s.say);
  }
  function speak(x){if(x){retort(x.line,x.id,x.short);see(x)}}
- function cue(op){speak(s.trial?.type==='T'&&s.trial.op===op?s.trial:choose(cuesByTag[op]||[]))}
+ function cue(op){speak(s.trial?.type==='T'&&s.trial.op===op?s.trial:choose((cuesByTag[op]||[]).filter(x=>!active(x.id))))}
  function note(t){s.note=t}
  function reaction(){
    const r=s.report;
@@ -1874,7 +2155,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    if(['deer','sleep','heart'].includes(k)&&s.me===0)return false;
    if(['edit','marry','duck','honey'].includes(k)&&ev==='shark')return false;
    if(k==='pain'&&s.me+s.level.one>=s.meMax)return false;
-   if(k==='heart'&&s.endless&&s.meMax<=s.level.one)return false;
+   if(k==='heart'&&s.endless&&levels.permanentMe(s)<=s.level.one)return false;
    return true;
  }
  function cardFor(r,event,m,hand,exclude=[]){
@@ -1889,10 +2170,11 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      return hot(x)*scale*info*special*recent;
    });
  }
- function deal(r,oldMenu){
+ function deal(r,oldMenu,returned=null){
    const m=menu(r,oldMenu);
    const event=weighted(deck().events.filter(e=>matches(e.op,m)),e=>ruleWeight(e,r));
-   return {menu:m,event,guest:cardFor(r,event,m,s.hand)};
+   const hand=returned?[...s.hand,returned]:s.hand;
+   return {menu:m,event,guest:cardFor(r,event,m,hand),returned};
  }
  const cupInfo=open=>ids.map(()=>({open,mark:'',delta:0,mods:[]}));
  const timings=()=>s.his===null?'你选杯后':'关羽选杯后';
@@ -1905,8 +2187,10 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  }
  function openStage(stage,trial=null,challenge=null,again=false,carry=null){
    undo=null;
+   const base=carry?levels.nextMe(carry):levels.baseMe;
+   const pouch=kits.create(carry?.report.choice,base);
    s={trial,challenge,stage,endless:stage>=3,level:levels.level(stage),
-      meMax:carry?.meMax??(stage>=3?levels.endlessMe:levels.baseMe),guanMax:carry?levels.nextMax(carry):levels.guanBase(stage),
+      pouch,meMax:base+(pouch?.bonus||0),guanMax:carry?levels.nextMax(carry):levels.guanBase(stage),
       knockouts:carry?.knockouts||0,drunkSum:carry?.drunkSum||0,score:carry?.score||0,
       round:0,me:0,guan:0,roll:1,history:[],prev:carry?.prev||0,over:'',
       drawHistory:carry?.drawHistory.slice(-4)||[],hand:carry?.hand.slice()||[],debt:carry?.debt||0,lastPlayed:carry?.lastPlayed||null,played:[]};
@@ -1919,6 +2203,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      if(trial.op==='guanHigh')s.guan=12;
    }
    startRound();
+   if(pouch)log('席间锦囊',kits.byId[pouch.id].short+' · 仅本局生效');
    if(challenge)speak(s.guest||s.event);
    else if(stage===2)retort('须发虽白，关某的酒量可没老。再来！');
    else if(carry)retort('周仓，满上！方才那盏，权当漱口了。');
@@ -1928,11 +2213,32 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    else if(trial.type!=='E')hide();
    return s;
  }
+ function choosePouch(id){
+   if(!s.endless||s.mode!=='result'||s.over!=='win'||!s.report.options.includes(id))return false;
+   s.report.choice=id;
+   return true;
+ }
  function advance(){
    if(s.mode!=='result'||s.trial||s.challenge)return false;
    if(s.over==='tie')return openStage(s.stage);
    if(s.over!=='win')return false;
+   if(s.endless&&!s.report.options.includes(s.report.choice))return false;
    return openStage(s.stage+1,null,null,false,s.endless?s:null);
+ }
+ // 依次处理上局多出的第四张、归还的牌、正常摸牌及开席赠牌。满手不代替玩家丢牌。
+ function offerDraws(){
+   const cap=kits.limit(s);
+   s.pending=null;s.trimming=false;
+   if(s.hand.length>cap){
+     s.pending=s.hand.pop();s.trimming=true;
+   }
+   while(!s.pending&&s.drawQueue.length){
+     const x=s.drawQueue.shift();
+     if(s.hand.length===cap)s.pending=x;
+     else s.hand.push(x);
+   }
+   s.mode=s.pending?'exchange':'show';
+   s.guest=s.hand.includes(s.drawn)?s.drawn:s.hand[0]||null;
  }
  function startRound(){
    undo=null;
@@ -1949,21 +2255,23 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      const showBig=['toast','accept','refuse','boostG','boostMe'].includes(op);
      plan={menu:trialMenu(op),event:t.type==='E'?t:showBig?ops.big:null,guest:t.type==='A'?ops.table:t.type==='C'?t:null};
    }else plan=s.upcoming||deal(s.round);
-   const {menu:set,event,guest}=plan,full=s.hand.length===3&&!!guest;
-   if(guest&&!full)s.hand=[...s.hand,guest];
+   const {menu:set,event,guest,returned}=plan;
+   s.drawQueue=[returned,guest].filter(Boolean);
+   if(returned)log(kits.byId.SG133.short,'收回「'+returned.short+'」');
    // 两种进入无尽的方式起手相同。此后每次换局只按正常轮次摸一张，满手可弃新。
-   if(s.stage===3&&s.round===1){
-     while(s.hand.length<3){
-       const extra=cardFor(s.round,event,set,s.hand);
-       s.hand.push(extra);see(extra);s.drawHistory.push(extra.op);log('起手',extra.short);
-     }
+   if(s.round===1&&(s.stage===3||active('SG024')||active('SG050'))){
+     const held=[...s.hand,...s.drawQueue];
+     const extra=active('SG050')&&!held.includes(ops.zhao)?ops.zhao:cardFor(s.round,event,set,held);
+     s.drawQueue.push(extra);see(extra);s.drawHistory.push(extra.op);
+     log(s.pouch?kits.byId[s.pouch.id].short:'起手',extra.short);
    }
-   if(t&&['book','assist'].includes(t.op))s.hand.push(ops.fire);
-   Object.assign(s,{menu:set.slice(),cups:set.slice(),info:cupInfo(true),mode:full?'exchange':'show',note:'',mine:null,his:null,request:null,first:null,
+   if(t&&['book','assist'].includes(t.op))s.drawQueue.push(ops.fire);
+   Object.assign(s,{menu:set.slice(),cups:set.slice(),info:cupInfo(true),note:'',mine:null,his:null,request:null,first:null,
       banned:null,forced:null,limit:null,lock:false,order:false,switched:false,hit:null,report:null,upcoming:null,
       played:[],changes:[],immediate:[],cupChanges:[],capChanges:[],initial:[s.me,s.guan],previousDiff:s.prev,pair:null,owedFromLast:s.debt,debt:0,guessed:null,denied:[],shot:null,shotHit:false,mini:null,heardBlade:false,
-      beforeEdit:null,chosenIndex:null,permutation:[0,1,2],event,ev:event?.op||'plain',guest:full?s.hand[0]:guest,drawn:guest,pending:full?guest:null,
+      beforeEdit:null,chosenIndex:null,permutation:[0,1,2],event,ev:event?.op||'plain',drawn:guest,redrawn:false,vetoed:false,
       denyActive:false,snack:0,bird:null,guessHit:false,kiss:false,offered:[]});
+   offerDraws();
    if(event)speak(event);
    if(guest){see(guest);s.drawHistory.push(guest.op)}
    log('发酒',s.menu.join('、')+' 点'+(event?' · '+event.short:'')+(guest?' · 摸到「'+guest.short+'」':''));
@@ -1971,10 +2279,37 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    if(!c&&!t&&s.round>1)cue(new Set(s.menu).size<3?'identical':s.menu.includes(7)?'seven':'show');
  }
  function exchange(i){
-   if(s.mode!=='exchange'||![-1,0,1,2].includes(i))return false;
+   if(s.mode!=='exchange'||!Number.isInteger(i)||i< -1||i>=s.hand.length)return false;
    const lost=i===-1?s.pending:s.hand[i];
-   if(i!==-1){s.hand[i]=s.pending;s.guest=s.pending}
-   log('弃牌',lost.short);s.note='';s.pending=null;s.mode='show';return true;
+   if(i!==-1)s.hand[i]=s.pending;
+   log('弃牌',lost.short);s.note='';offerDraws();return true;
+ }
+ function canPouch(){
+   if(active('SG055'))return !s.redrawn&&!s.trimming&&
+     (s.mode==='exchange'&&s.pending===s.drawn||s.mode==='show'&&s.hand.includes(s.drawn));
+   if(active('SG105'))return s.mode==='show'&&!s.vetoed&&s.pouch.left>0;
+   if(active('SG092'))return s.mode==='plan'&&s.pouch.jade&&!s.pouch.used&&!s.lock&&
+     s.forced===null&&s.ev!=='host'&&freePlaces().some(i=>i!==s.limit);
+   return false;
+ }
+ function usePouch(){
+   if(!canPouch())return false;
+   const p=s.pouch,name=kits.byId[p.id].short;
+   if(active('SG055')){
+     const old=s.drawn,hand=s.hand.filter(x=>x!==old);
+     const next=cardFor(s.round,s.event,s.menu,hand,[old]);
+     if(s.mode==='exchange')s.pending=next;
+     else{s.hand[s.hand.indexOf(old)]=next;s.guest=next}
+     s.redrawn=true;s.drawn=next;s.drawHistory.push(next.op);see(next);
+     log(name,'「'+old.short+'」换为「'+next.short+'」');
+   }else if(active('SG105')){
+     p.left--;s.ev='plain';s.vetoed=true;
+     log(name,'已否认「'+s.event.short+'」');
+     retort('方才说过规矩？关某怎么不记得了？');
+   }else{
+     undo={state:{...s},seen:{...memory}};target('jade');
+   }
+   return true;
  }
  function renew(){
    if(s.mode!=='show'||s.challenge||s.trial||!s.roll)return false;
@@ -2017,7 +2352,12 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      }
    }
    for(const i of s.challenge?.reveal||[])reveal(i);
-   if(s.event)retort(s.event.line,s.event.id,s.event.short);else cue('shuffle');
+   if(active('SG070')){
+     const pairs=[[0,1],[0,2],[1,2]].filter(([i,j])=>s.cups[i]!==s.cups[j]);
+     s.pouch.pair=pick(pairs);
+     log(kits.byId.SG070.short,kits.status(s));
+   }
+   if(s.event&&!s.vetoed)retort(s.event.line,s.event.id,s.event.short);else cue('shuffle');
    if(s.trial?.type==='A')speak(s.guest);
    if(s.trial?.op==='shuffle')cue('shuffle');
    if(s.mode==='plan')autoPick();
@@ -2040,7 +2380,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    if(['swap','wind'].includes(op)&&s.ev==='pioneer')return '先锋已锁定位置';
    if(['heart','sleep','deer'].includes(op)&&s.me===0)return '醉意已经为0';
    if(op==='pain'&&s.me+s.level.one>=s.meMax)return '酒量不足以受刑';
-   if(op==='heart'&&s.endless&&s.meMax<=s.level.one)return '酒量不足以消愁';
+   if(op==='heart'&&s.endless&&levels.permanentMe(s)<=s.level.one)return '酒量不足以消愁';
    if(['letter','book','guess'].includes(op)&&!hidden().length)return '没有暗杯';
    if(op==='spring'&&s.hand.length===1)return '没有其他手牌';
    if(op==='back'&&(!s.lastPlayed||s.lastPlayed.op==='back'||s.hand.includes(s.lastPlayed)||has(s.lastPlayed.op)))return '没有可取回的牌';
@@ -2074,6 +2414,10 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  function pay(x){
    const i=s.hand.indexOf(x);if(i<0)throw Error('无法使用手牌');
    s.hand.splice(i,1);s.played.push(x);speak(x);log('出牌',x.short);
+   if(active('SG047'))log('马超',kits.calls[(s.pouch.count+s.played.length-1)%4]+'！');
+   if(active('SG092')&&!s.hand.length&&!s.pouch.jade){
+     s.pouch.jade=true;log('空手捧玺','获得一枚玉玺，可以指定关羽喝一杯。');
+   }
  }
  function instant(op,n){
    const from=s.me;
@@ -2093,7 +2437,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    if(!x||blocked(x.op))return false;
    if(s.mode==='offer')return activate(x);
    const op=x.op;
-   const state={...s,hand:s.hand.slice(),played:s.played.slice(),history:s.history.slice(),immediate:s.immediate.slice(),changes:[]};
+   const state={...s,pouch:s.pouch&&{...s.pouch},hand:s.hand.slice(),played:s.played.slice(),history:s.history.slice(),immediate:s.immediate.slice(),changes:[]};
    const before={state,seen:{...memory}};
    s.guest=x;s.mini=null;s.changes=[];s.request=null;s.first=null;s.chosenIndex=null;s.hit=null;
    note('');pay(x);
@@ -2131,7 +2475,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
        modifier(0,op,op==='swap'?-1:2,op==='swap'?'渡江':'鞭');break;
      }
      case 'oath':case 'guess':s.request=op;s.mode='guess';break;
-     case 'zhao':s.debt=s.level.two;break;
+     case 'zhao':if(!active('SG050'))s.debt=s.level.two;break;
      case 'sour':case 'bare':case 'bug':case 'assist':case 'far':case 'mild':break;
      default:target(op);
    }
@@ -2161,7 +2505,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    if(!ids.includes(i)||s.banned===i)return false;
    if(['letter','book','guess'].includes(op))return !s.info[i].open;
    if(op==='sword')return first!==i;
-   if(['flag','pain'].includes(op))return i!==s.limit;
+   if(['flag','pain','jade'].includes(op))return i!==s.limit;
    if(remove.has(op))return i!==s.forced&&i!==s.limit;
    return true;
  }
@@ -2191,6 +2535,10 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    switch(op){
      case 'letter':reveal(i);mark(i,n===s.menu[2]?'最高':'非最高');cue('peek');note(pos[i]+'杯为'+n+'点。');break;
      case 'flag':s.forced=i;mark(i,'插标');cue('flag');note('关羽必须喝'+pos[i]+'杯。');break;
+     case 'jade':
+       s.forced=i;s.request=null;s.pouch.used=true;mark(i,'玉玺');
+       log('玉玺','指定关羽喝'+pos[i]+'杯');retort('手里空空，竟也能传旨？');
+       break;
      case 'paper':reveal(i);note(pos[i]+'杯为'+n+'点。');break;
      case 'love':case 'eat':
        s.banned=i;reveal(i);
@@ -2281,7 +2629,9 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      case 'readMore':
        if(value==='stop'){note('已停止翻杯。');break}
        if(!Number.isInteger(value)||!s.hand[value])return false;
-       log('烧卷','弃掉「'+s.hand.splice(value,1)[0].short+'」');s.mode='aim';return true;
+       log('烧卷','弃掉「'+s.hand.splice(value,1)[0].short+'」');
+       if(active('SG092')&&!s.hand.length)s.pouch.jade=true;
+       s.mode='aim';return true;
      case 'shoot':{
        const v=+value;if(!Number.isFinite(v)||v<0||v>100)return false;
        s.hit=s.shotHit=Math.abs(v-50)<=15;s.shot=v;
@@ -2351,6 +2701,12 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  }
  function selectForGuan(pool){
    if(s.challenge)return pool.slice().sort((a,b)=>s.cups[a]-s.cups[b])[0];
+   if(active('SG106')&&pool.length>1&&s.pouch.left>0){
+     s.pouch.left--;
+     const top=Math.max(...pool.map(i=>s.cups[i])),i=pick(pool.filter(i=>s.cups[i]===top));
+     log(kits.byId.SG106.short,'关羽挑了最烈的'+pos[i]+'杯');
+     return i;
+   }
    if(s.trial)return pool[0];return pick(pool);
  }
  function opponent(){
@@ -2398,9 +2754,30 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      s.knockouts++;s.drunkSum+=s.me;
      s.score=levels.score(s.knockouts,s.drunkSum);
      r.reward=s.score-before;
+     r.options=kits.draw(random,s.pouch?.id);r.choice=null;
    }
    s.prev=r.total[0]-r.total[1];s.lastPlayed=s.played.at(-1)||null;
-   if(!s.over&&!s.challenge&&!s.trial)s.upcoming=deal(s.round+1,s.menu);
+   if(active('SG047'))s.pouch.count=(s.pouch.count+s.played.length)%4;
+   if(!s.over&&!s.challenge&&!s.trial){
+     // 结算记录只读本轮状态。确定有下一轮后，才把进度与余酒交过去。
+     const p=s.pouch;
+     let returned=null;
+     switch(p?.id){
+       case 'SG050':p.guard=has('zhao');break;
+       case 'SG122':p.delivery=s.banned===null&&!r.supplement?Math.ceil(r.c/2):0;break;
+       case 'SG045':p.mask|=1<<r.m;if(p.mask===7)p.mask=0;break;
+       case 'SG133':
+         if(!p.used){
+           returned=s.played.find(kits.longName)||null;
+           if(returned){p.used=true;log(kits.byId.SG133.short,'下轮归还「'+returned.short+'」')}
+         }
+         break;
+       case 'SG075':p.prev=r.g;break;
+       case 'SG027':p.prev=r.m;break;
+       case 'SG089':if(r.rescued)p.used=true;break;
+     }
+     s.upcoming=deal(s.round+1,s.menu,returned);
+   }
    for(const step of r.steps)log(step.source?.short||'首杯',step.caption+'　'+step.rows.map(z=>(z.side?'关羽':'你')+' '+z.from+' → '+z.to).join('，'));
    log('结算','你 '+s.me+'/'+s.meMax+'　关羽 '+s.guan+'/'+s.guanMax);
    if(r.reward)log('击倒 '+s.knockouts+' 次','险胜醉意 '+s.me+'，本次 +'+r.reward+' 分，共 '+s.score+' 分');
@@ -2452,12 +2829,15 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      const trio=(a,test)=>Array.isArray(a)&&a.length===3&&a.every(test);
      const allowed=(x,type)=>x?.type===type&&ops[x.op]===x&&(v.endless||!pools.exclusive.has(x.op));
      const cards=a=>Array.isArray(a)&&a.every(x=>allowed(x,'C'));
-     const plan=p=>trio(p?.menu,positive)&&allowed(p.event,'E')&&allowed(p.guest,'C');
+     const plan=p=>trio(p?.menu,positive)&&allowed(p.event,'E')&&allowed(p.guest,'C')&&
+       (p.returned==null||v.pouch?.id==='SG133'&&allowed(p.returned,'C'));
      return v&&!v.trial&&!v.challenge&&modes.includes(v.mode)&&positive(v.stage)&&positive(v.round)&&
        v.endless===(v.stage>=3)&&nat(v.me)&&nat(v.guan)&&positive(v.meMax)&&positive(v.guanMax)&&
        nat(v.knockouts)&&nat(v.drunkSum)&&v.score===levels.score(v.knockouts,v.drunkSum)&&
        (v.endless?v.knockouts===v.stage-3+Number(v.over==='win'):!v.knockouts&&!v.drunkSum)&&
-       cards(v.hand)&&v.hand.length<=3&&cards(v.played)&&allowed(v.event,'E')&&v.event.op===v.ev&&
+       kits.valid(v)&&cards(v.hand)&&v.hand.length<=kits.limit(v)&&new Set(v.hand).size===v.hand.length&&
+       cards(v.played)&&allowed(v.event,'E')&&(v.vetoed?v.ev==='plain':v.event.op===v.ev)&&
+       (v.drawQueue===undefined||cards(v.drawQueue)&&v.drawQueue.length<=2)&&
        (v.guest==null||allowed(v.guest,'C'))&&(v.lastPlayed==null||allowed(v.lastPlayed,'C'))&&
        trio(v.cups,nat)&&trio(v.menu,nat)&&trio(v.info,i=>Array.isArray(i?.mods))&&
        [v.history,v.drawHistory,v.denied,v.capChanges,v.cupChanges,v.immediate,v.initial,v.offered].every(Array.isArray)&&
@@ -2466,11 +2846,20 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
        (v.mode==='result'?Array.isArray(v.report?.steps)&&Array.isArray(v.report.total)&&(v.over||plan(v.upcoming)):!v.over&&!v.report);
    }
    if(!valid(data?.state)||data.undo&&(!valid(data.undo.state)||!data.undo.seen))return false;
-   s=data.state;undo=data.undo;s.level=levels.level(s.stage);
-   if(undo)undo.state.level=s.level;
+   s=data.state;undo=data.undo;
+   for(const v of [s,undo?.state].filter(Boolean)){
+     if(!Object.hasOwn(v,'pouch')){
+       v.pouch=null;v.legacySeat=v.endless;
+       if(v.endless&&v.over==='win'){
+         v.report.options=kits.draw(random);v.report.choice=null;
+       }
+     }
+     v.drawQueue??=[];
+     v.level=levels.level(v.stage,v.legacySeat);
+   }
    return true;
  }
- return {get s(){return s},get unlocked(){return unlocked},pools,snapshot,restore,advance,newGame,renew,hide,use,aim,can,dragPlan,blocked,canCancel,cancel,guess,decide,prepare,order,opponent,reconsider,reply,resolve,next,pos,ops,bigRound,actionTiming,replyCard,exchange,pass,focus,has,fitCard};
+ return {get s(){return s},get unlocked(){return unlocked},pools,snapshot,restore,choosePouch,canPouch,usePouch,advance,newGame,renew,hide,use,aim,can,dragPlan,blocked,canCancel,cancel,guess,decide,prepare,order,opponent,reconsider,reply,resolve,next,pos,ops,bigRound,actionTiming,replyCard,exchange,pass,focus,has,fitCard};
 };
 if(typeof module!=='undefined')module.exports=banquet;
 </script>
@@ -2646,7 +3035,7 @@ function director(){
    syncLevel();old.done?.(false);
  }
  // 先占位再解码。跳过、切关、静音或连续点试听都会令旧请求失效。
- function playVoice(key,done,manual=false){
+ function playVoice(key,done,manual=false,segment=null){
    const clip=voices[key];
    if(!clip||(!clip.audio&&!net)||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
    stopVoice();
@@ -2676,10 +3065,13 @@ function director(){
        voice=null;syncLevel();done?.(true);
      };
      // 切关和换试听都会先停旧句。即使新片段已缓存，也让上一句先淡出。
-     syncLevel();node.start(Math.max(context.currentTime,silenceAt));
+     syncLevel();
+     const at=Math.max(context.currentTime,silenceAt);
+     if(segment)node.start(at,segment[0],segment[1]-segment[0]);
+     else node.start(at);
    }).catch(()=>{if(voice===entry)stopVoice()});
    // 还在等网络时不按整段对白的长度延迟结算。
-   return pending&&!manual?1:clip.ms;
+   return pending&&!manual?1:segment?Math.round((segment[1]-segment[0])*1000):clip.ms;
  }
  function setLevel(n){
    level=Math.max(0,Math.min(1,+n||0));
@@ -3355,7 +3747,7 @@ const miniTable=(()=>{
 </script>
 <script>'use strict';
 // 规则在 engine 中执行一次。这个队列只使用已提交的杯位，允许随时跳过或中断。
-function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,checkpoint,current}){
+function makeTimeline({$,art,media,esc,pouchIcon,reduced,speed,stage,render,cup,stats,checkpoint,current}){
  const aborted=Symbol('已取消'),ids=[0,1,2];
  const at=i=>document.querySelector('.tray [data-a="cup'+i+'"]');
  const part=(i,cls)=>at(i)?.querySelector(cls);
@@ -3364,25 +3756,32 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
  const xy=(x,y,r=0,k=1)=>'translate('+x+'px,'+y+'px) rotate('+r+'deg) scale('+k+')';
  const roundSound=new WeakMap();
  const spoken=new WeakMap();
+ const kitSpoken=new WeakSet();
+ // 原有马超对白的四个声段。图鉴仍整句试听，对局按实际确认的出牌次序播放。
+ const shouts=[[.05,1.06],[1.86,2.82],[3.02,4.04],[4.12,5.68]];
  // 只记录实际开播的动作。换酒、取消选牌、再点一次同一条规则都不重置。
- function say(s,key,done){
+ function say(s,key,done,segment=null){
    if(!key||document.hidden)return 0;
    let memo=spoken.get(s);
    if(!memo||memo.round!==s.round){
      memo={round:s.round,keys:new Set(),general:memo?.general};
      spoken.set(s,memo);
    }
-   if(memo.keys.has(key))return 0;
+   const token=segment||key;
+   if(memo.keys.has(token))return 0;
    // 「谁的部将」只在没别的台词的一轮收尾，不连续两轮重复。
    if(key==='general'&&(memo.keys.size||memo.general===s.round-1))return 0;
-   const duration=media.playVoice(key,done);
+   const duration=media.playVoice(key,done,false,segment);
    if(duration){
-     memo.keys.add(key);
+     memo.keys.add(token);
      if(key==='general')memo.general=s.round;
    }
    return duration;
  }
  function opening(s){
+   if(s.round===1&&['SG024','SG152','SG050'].includes(s.pouch?.id)&&!kitSpoken.has(s)){
+     if(say(s,media.replyKey(s.pouch))){kitSpoken.add(s);return}
+   }
    if(!s.trial&&!s.challenge&&!media.voiceKey&&!['dragon','pioneer'].includes(s.ev))say(s,media.replyKey(s.say));
  }
  let live=null,intros=[];
@@ -3404,7 +3803,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
    for(const resume of t.waits)resume();
  }
  function skip(){if(live){jump(live);media.stopTrack(.06);media.stopVoice()}}
- // 定格仅延长人物卡的停留，已确认的杯位和计分不重新执行。
+ // 定格仅延长人物卡和锦囊的停留，已确认的杯位和计分不重新执行。
  function hold(){
    if(!live||live.skip||$('still').hidden)return;
    live.paused=!live.paused;
@@ -3442,19 +3841,23 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      if(t.fast||document.hidden||t.skip&&t.sounded)return;
      media.sfx(name);t.sounded=true;
    };
-   function line(key,done){
+   function line(key,done,segment){
      if(t.fast||t.halt||document.hidden)return 0;
      const ms=say(s,key,ended=>{
        if(!ended||current().s!==s||s.round!==old.round)return;
        if(t.verdict)say(s,t.verdict);
        else done?.();
-     });
+     },segment);
      if(ms){
        t.said=key;
        // 台词的速度和人物的最短停留时间独立于操作动画的倍速。
        if(!t.skip&&!$('still').hidden)t.readUntil=Math.max(t.readUntil,performance.now()+ms+90);
      }
      return ms;
+   }
+   function pouchLine(){
+     if(!s.pouch||kitSpoken.has(s)||s.pouch.id==='SG047')return;
+     if(line(media.replyKey(s.pouch)))kitSpoken.add(s);
    }
    function tension(){
      if(!t.fast&&!document.hidden&&roundSound.get(s)!==s.round){roundSound.set(s,s.round);media.tension()}
@@ -3480,8 +3883,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
    function cut(key,label,small,type){
      ensure();if(t.skip||!key)return;
      const still=$('still'),item=key.startsWith('SG')?window.SGDATA.items.find(v=>v.id===key.slice(0,5)):game.ops[key]||game.ops[x];
-     const id=key.startsWith('SG')?key:item?.id,portrait=art.picture(id,'bigPrint');
-     const face=portrait||art.prop(item?.op||key);
+     const id=key.startsWith('SG')?key:item?.id,kit=type==='席间锦囊';
+     const portrait=kit?null:art.picture(id,'bigPrint');
+     const face=kit?pouchIcon(duelPouches.byId[key]):portrait||art.prop(item?.op||key);
      const headline=label||item?.short||'',name=item?.short||'';
      const eyebrow=type?'<span>'+esc(type)+'</span>':portrait&&name&&!headline.includes(name)&&!name.includes(headline)&&name!==small?'<span>'+esc(name)+'</span>':'';
      still.innerHTML='<div class="silk"></div><div class="rays"></div>'+face+
@@ -3489,9 +3893,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      still.hidden=false;
      // 按实际阅读时间计时。杯子动作可以加速，抠像保留独立的最短展示时间。
      const letters=headline.length+(small||'').length+(eyebrow?name.length:0);
-     const base=portrait?(speed()===2?1800:2250):1000/speed();
+     const base=portrait?(speed()===2?1800:2250):kit?1400:1000/speed();
      t.readUntil=performance.now()+base+(portrait?Math.min(1050,Math.max(0,letters-(type?22:11))*53):0);
-     t.paused=false;$('hold').hidden=!portrait;$('hold').textContent='定格';$('hold').setAttribute('aria-pressed','false');
+     t.paused=false;$('hold').hidden=!portrait&&!kit;$('hold').textContent='定格';$('hold').setAttribute('aria-pressed','false');
      move(still.querySelector('.silk'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],140).catch(()=>{});
      move(still.querySelector('.punch'),[{transform:xy(15,4,3,1.28),opacity:0},{transform:xy(-3,-2,-3,.96),opacity:1,offset:.73},{transform:xy(0,0,-3,1),opacity:1}],215).catch(()=>{});
    }
@@ -3744,6 +4148,9 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
    async function aimed(){
      const op=old.request;
      brief('target');
+     if(op==='jade'){
+       sound('stamp');pouchLine();paint();await stamp(key,'奉旨饮酒');return;
+     }
      const item=old.ev===op?old.event:old.guest;
      const titles={letter:'军师来信',flag:'插标卖首',cover:'曹操盖饭',eat:'吃什么？',sword:old.first===null?'第一剑':'第二剑',guess:s.hit?'吓汝一跳！':'名号报错了',seal:'一万个透明窟窿',love:'我爱死他了！',honey:s.cups[key]===0?'蜜水！':'蜜水呢？'};
      const text={cover:'扣住'+pos[key],sword:pos[key]+' 醉意 −'+s.level.one,eat:'本轮抵消 '+s.cups[key]+' 点',letter:'翻开'+pos[key],flag:'指定关羽喝'+pos[key],seal:'该杯基础醉意减半',fire:pos[key]+'基础醉意翻倍',book:'翻开'+pos[key],guess:pos[key]+' '+s.cups[key]+' 点',pain:s.endless?'关羽上限 −'+s.level.two:''};
@@ -3920,6 +4327,7 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      if(hesitation)tension();
      await wait(137);
      ensure();game.opponent();checkpoint();
+     if(s.pouch?.id==='SG106'&&s.pouch.left<old.pouch.left)pouchLine();
      const order=options.filter(k=>s.his!==k&&s.forced===null).concat(s.his);
      for(const i of order){
        const chosen=i===s.his;
@@ -4043,6 +4451,8 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      if(row.source?.type==='E'&&!['big','pioneer','paper','dragon'].includes(op))return op;
    }
    async function score(r){
+     if(s.upcoming?.returned)pouchLine();
+     if(t.skip&&r.steps.some(step=>step.source?.type==='P'))pouchLine();
      // 试玩即便同一杯分出胜负也先播本条规则，随后由 ending 接上结局。
      if(t.skip&&!t.said&&(!s.over||s.trial)&&!media.voiceKey){
        const first=r.steps.map(effectVoice).find(Boolean);
@@ -4050,10 +4460,11 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
      }
      for(let j=0;j<r.steps.length&&!t.skip;j++){
        const row=r.steps[j],x=row.source;
-       const title=x?(x.type==='E'?'规则 · ':'手牌 · ')+x.short:'首杯醉意';
+       const title=x?(x.type==='P'?'锦囊 · ':x.type==='E'?'规则 · ':'手牌 · ')+x.short:'首杯醉意';
        brief(row.pour?'refill':x?'effect':'score');stage(5,title,row.caption);
        if(x){
-         cut(x.op==='dance'&&art.has('SG007wave')?'SG007wave':x.id,x.short,row.caption,x.type==='E'?'本轮规则':'特殊牌');
+         cut(x.op==='dance'&&art.has('SG007wave')?'SG007wave':x.id,x.short,row.caption,x.type==='P'?'席间锦囊':x.type==='E'?'本轮规则':'特殊牌');
+         if(x.type==='P')pouchLine();
          $('still').dataset.source=x.op;
          if(x.type==='E')$('edict').classList.add('trigger');
        }
@@ -4113,12 +4524,25 @@ function makeTimeline({$,art,media,esc,reduced,speed,stage,render,cup,stats,chec
    else if(old.mode==='aim'&&key!==null)await aimed();
    else if(['plan','take'].includes(old.mode)&&key!==null)await player();
    else if(inTarget(old.mode)||['cover','edit'].includes(old.mode)||a==='order')await choose();
+   else if(a==='usePouch'){paint();if(s.mode!=='aim')pouchLine()}
    else if(old.mode==='exchange'){
      brief('discard');sound('paper');
      if(el)await move(el.querySelector('.filigree'),[{opacity:.27},{opacity:1,backgroundColor:'#aa391c'}],170);
      paint();
    }else paint();
    ensure();
+   if(s.pouch?.id==='SG070'&&(a==='hide'||a==='miniFlip'))pouchLine();
+   if(s.pouch?.id==='SG106'&&s.pouch.left<old.pouch.left)pouchLine();
+   if(s.pouch?.id==='SG047'&&a!=='cancel'&&a!=='resume'&&!game.canCancel()&&
+      (s.played.length>old.played.length||old.pendingShout)){
+     const index=(s.pouch.count+s.played.length-1)%4;
+     const ms=line(media.replyKey(s.pouch),null,shouts[index]);
+     if(!t.skip){
+       const target=$('pouch').querySelector('.pouchDetail span');
+       if(target)await move(target,[{transform:'scale(1.26)',color:'#fff'},{transform:'none'}],260);
+       await wait(Math.max(0,ms*speed()-260));
+     }
+   }
    if(media.scene){await media.scene;ensure()}
    if(s.mode==='opponent')await opponent();
    ensure();
@@ -4727,7 +5151,7 @@ function nightSparks(canvas,random){
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[<>&"']/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
  const btn=(a,text,cls='',off=false)=>'<button data-a="'+a+'" class="'+cls+'" '+(off?'disabled':'')+'>'+text+'</button>';
- const items=window.SGDATA.items, media=director(),art=banquetArt();
+ const items=window.SGDATA.items, media=director(),art=banquetArt(),kits=duelPouches;
  const net=window.SGNetwork;
  const byId=new Map(items.map(x=>[x.id,x]));
  const read=(k,init)=>{try{return JSON.parse(localStorage.getItem('duel.v4.'+k))??init}catch{return init}};
@@ -4739,7 +5163,7 @@ function nightSparks(canvas,random){
  const extraCards='无尽模式多 '+countNew('cards')+' 张手牌和 '+countNew('events')+' 条规则';
  const solved=new Set(read('solved',[]));
  const levelName=s=>s.endless?'无尽 · 第 '+(s.stage-2)+' 局':'普通 · 第 '+s.stage+' 局';
- const opponentRule=s=>s.challenge?'关羽从剩余酒杯中选择点数最低的一杯。':'关羽从剩余酒杯中随机选择1杯。';
+ const opponentRule=s=>s.challenge?'关羽从剩余酒杯中选择点数最低的一杯。':s.pouch?.id==='SG106'&&s.pouch.left?'关羽会在剩余杯中挑最烈的一杯，尚余 '+s.pouch.left+' 次。':'关羽从剩余酒杯中随机选择1杯。';
  const results={win:'你赢了',loss:'关羽获胜',tie:'平局'};
  const trialItem=()=>items.find(x=>'#'+x.id===location.hash);
  const challengeIndex=()=>challenges.findIndex((c,i)=>location.hash==='#C'+(i+1));
@@ -4753,7 +5177,7 @@ function nightSparks(canvas,random){
  const touchMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const intro=banquetIntro({$,media,reduced:()=>touchMotion.matches});
  let speed=read('speed',1)===2?2:1,gauge=null,busy=false;
- const fx=makeTimeline({$,art,media,esc,reduced:()=>touchMotion.matches,speed:()=>speed,stage,render,cup,stats:updateStats,checkpoint,current:()=>game});
+ const fx=makeTimeline({$,art,media,esc,pouchIcon,reduced:()=>touchMotion.matches,speed:()=>speed,stage,render,cup,stats:updateStats,checkpoint,current:()=>game});
  let game,oldLine,oldPhase,confirmAction;
  function syncSound(){
    $('sound').setAttribute('aria-pressed',String(media.enabled));
@@ -4785,6 +5209,7 @@ function nightSparks(canvas,random){
  }
  function showRule(auto=false){
    const s=game.s,x=s.event,box=$('briefing');
+   if(s.vetoed)return;
    if(!x||busy||pulse||$('sheet').open||$('verdict').open||$('intro').open||$('assetDialog')?.open)return;
    if(auto&&(!['exchange','show'].includes(s.mode)||announced.get(s)===s.round))return;
    const desc=effect(x);
@@ -4897,6 +5322,7 @@ function nightSparks(canvas,random){
    if(mode==='readMore')return i===s.first?'停止翻杯':'';
    if(!game.can(i))return '';
    if(mode==='host')return '给关羽';
+   if(mode==='aim'&&s.request==='jade')return '用玺指定';
    if(mode==='aim')return {fire:'点火',flag:'插标',seal:'刺穿',sword:'斩这杯',cover:'扣碗',create:'立主公',eat:'下酒菜',honey:'换这杯',pain:'给关羽',edit:'改点数'}[s.request]||'选这杯';
    return '喝这杯';
  }
@@ -4924,12 +5350,17 @@ function nightSparks(canvas,random){
    const sticker=label?'<span class="sticker '+(inf.delta<0?'green':'')+'">'+esc(label)+'</span>':'';
    const face=secret||covered?vessels.lid(i):vessels.glass(n,s);
    const points=secret||covered?'点数未知':n+'点'+(vessels.strong(n,s)?' 金色兽耳盏':'');
-   const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+points+' '+esc(label)+' '+action;
-   return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1?action+' ›':'':action||'')+'</span></button>';
+   const p=s.pouch;
+   const signet=p?.id==='SG045'?kits.names[i]+(p.mask&(1<<i)?'✓':''):
+     p?.id==='SG075'&&p.prev===i?'伏':p?.id==='SG027'&&p.prev!=null&&Math.abs(p.prev-i)===2?'渡':'';
+   const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+points+' '+esc(label)+' '+signet+' '+action;
+   const seal=signet?'<i class="seatSeal">'+signet+'</i>':'';
+   return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+seal+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1?action+' ›':'':action||'')+'</span></button>';
  }
  function formatted(text){return esc(text).replace(/([＋+−]?\d+(?:至\d+)?(?:点|杯|张|次|轮|%)?)/g,'<em>$1</em>')}
  function effect(x){
    const s=game.s;
+   if(x.op==='zhao'&&s.pouch?.id==='SG050')return '本轮和下轮各少加'+s.level.three+'点醉意，无需还酒。';
    if(x.op==='pride')return '上轮'+(s.previousDiff>0?'关羽':'你')+'少喝，本轮'+(s.previousDiff>0?'关羽':'你')+'多加'+s.level.two+'点，'+(s.previousDiff>0?'你':'关羽')+'少加'+s.level.two+'点醉意。';
    if(x.op==='back'&&s.lastPlayed)return '取回上轮最后打出的「'+s.lastPlayed.short+'」，可立即使用。';
    if(x.op==='shark'&&s.pair)return '喝到成对的'+s.pair+'点酒，额外增加'+s.level.two+'点醉意。';
@@ -4938,6 +5369,7 @@ function nightSparks(canvas,random){
  }
  function edict(s){
    const x=s.event;
+   if(s.vetoed)return '<div class="plainRule deniedRule"><s>'+esc(x.short)+'</s>　已否认 · 本轮无规则</div>';
    if(!x)return '<div class="plainRule">试梗 · 本轮没有额外规则</div>';
    const big=x.op==='big',able=big&&s.mode==='plan';
    const title=big?(s.order?'已开启':able?'点此开启':s.mode==='show'?'可选':'未开启'):'';
@@ -4957,12 +5389,12 @@ function nightSparks(canvas,random){
  }
  function cardRack(s){
    const first=s.mode==='show',choosing=s.mode==='exchange',burn=s.mode==='readMore',offer=s.mode==='offer';
-   const count=s.hand.length;
+   const count=s.hand.length,cap=kits.limit(s);
    const title=choosing?'手牌已满 · 点牌弃掉':burn?'点一张手牌烧掉':offer?'点亮牌回应':first?'你的手牌':'手牌';
    const debt=s.owedFromLast?'归还子龙 +'+s.owedFromLast:s.debt?'下轮还 '+s.debt+' 点':'';
-   const right=choosing?'也可点新牌放弃':burn?'点已翻杯停止':offer?'点已选杯保留牌':first?'打乱后出牌':s.played.length?'已出 '+s.played.length+' 张':count?'可留牌，最多 3 张':'';
+   const right=s.trimming?'第四张也可弃':choosing?'也可点新牌放弃':burn?'点已翻杯停止':offer?'点已选杯保留牌':first?'打乱后出牌':s.played.length?'已出 '+s.played.length+' 张':count?'可留牌，最多 '+cap+' 张':'';
    const recap=s.mode==='plan'&&s.mini?.phase==='done'&&s.note;
-   const caption='<div class="handCap"><b'+(recap?' class="miniRecap"':'')+'>'+esc(recap||title)+'</b><span>'+count+' / 3</span>'+(debt&&!recap?'<em>'+debt+'</em>':'')+(s.played.length&&!choosing&&!first&&!burn&&!offer?btn('played',right+' ›','spentList'):'<small>'+right+'</small>')+'</div>';
+   const caption='<div class="handCap"><b'+(recap?' class="miniRecap"':'')+'>'+esc(recap||title)+'</b><span>'+count+' / '+cap+'</span>'+(debt&&!recap?'<em>'+debt+'</em>':'')+(s.played.length&&!choosing&&!first&&!burn&&!offer?btn('played',right+' ›','spentList'):'<small>'+right+'</small>')+'</div>';
    const cards=s.hand.map((x,i)=>{
      const reaction=game.replyCard(x.op),block=game.blocked(x.op);
      const ready=(s.mode==='plan'||offer)&&!block;
@@ -4978,6 +5410,7 @@ function nightSparks(canvas,random){
    return caption+'<div class="hand" data-count="'+count+'">'+cards+'</div>';
  }
  function focusPanel(s){
+   if(s.request==='jade')return btn('cancel',pouchIcon(kits.byId.SG092)+'<span><b>传玉玺</b>点一杯指定给关羽，或点这里收回玉玺。</span>','jadeChoice');
    let x=s.request===s.ev?s.event:s.guest;
    if(s.mode==='cover')x={...x,id:'SG006ask'};
    if(s.mode==='guess'&&s.request==='guess')x={...x,id:'SG013name'};
@@ -4999,7 +5432,7 @@ function nightSparks(canvas,random){
      const up=s.upcoming;
      html+='<div class="preview"><b>第 '+(s.round+1)+' 轮</b><span>规则　'+esc(up.event.short)+'</span><span>摸牌　'+esc(up.guest.short)+'</span><small>'+esc(duelLevels.text(s,up.event))+'</small></div>';
    }else if(game===free){
-     const tip=s.endless?s.over==='win'?'击倒 +1　得分 +'+r.reward+'　下一局关羽上限 '+duelLevels.nextMax(s):'共击倒 '+s.knockouts+' 次　最终得分 '+s.score:
+     const tip=s.endless?s.over==='win'?'得分 +'+r.reward+'　下局你 +'+duelLevels.meGrowth+'　关羽 +'+duelLevels.guanGrowth:'共击倒 '+s.knockouts+' 次　最终得分 '+s.score:
       s.over==='win'?s.stage===1?'下一局，白发关羽的醉意上限升至 27。':'普通通关！'+extraCards+'。':s.over==='tie'?'同归于醉，本局重来。':'你先醉倒了，明日再战。';
      html+='<div class="closing">'+esc(tip)+btn('verdict','查看结果 ›')+'</div>';
    }else html+='<p class="closing">'+esc(s.challenge&&s.over!=='win'?s.challenge.tip:(!s.over?'试梗结束，点任意杯再试一次。':s.over==='win'?'关羽醉倒，你赢了！':s.over==='loss'?'你先醉倒，关羽获胜。':'双方同时醉倒，平局。'))+'</p>';
@@ -5025,19 +5458,88 @@ function nightSparks(canvas,random){
    if(s.mode==='show'&&s.round>1&&s.me>s.guan||s.mode==='plan'&&s.round===1)return 'smile';
    return 'stern';
  }
- const continueKey=s=>s.challenge?s.over==='win'&&challengeIndex()<challenges.length-1?'nextC':'retry':s.trial?'retry':!s.over?'next':s.over!=='loss'?'advance':s.endless?'endless':'again';
- const continueLabel=s=>({nextC:'下一关',again:'从头开始',endless:'再战无尽',advance:s.over==='tie'?'重打本局':s.endless?'继续对饮':s.stage===1?'迎战白发关羽':'进入无尽',retry:s.trial?'再试一次':'再试本关',next:'下一轮'})[continueKey(s)];
+ const continueKey=s=>s.challenge?s.over==='win'&&challengeIndex()<challenges.length-1?'nextC':'retry':s.trial?'retry':!s.over?'next':s.endless&&s.over==='win'?'verdict':s.over!=='loss'?'advance':s.endless?'endless':'again';
+ const continueLabel=s=>({nextC:'下一关',again:'从头开始',endless:'再战无尽',verdict:'选锦囊',advance:s.over==='tie'?'重打本局':s.stage===1?'迎战白发关羽':'进入无尽',retry:s.trial?'再试一次':'再试本关',next:'下一轮'})[continueKey(s)];
+ // 三种绣色对应三类锦囊，选择页和酒桌沿用同一枚字印。
+ function pouchIcon(x){
+   return '<svg class="pouchIcon kind'+x.group+'" viewBox="0 0 64 68" aria-hidden="true">'+
+     '<path d="M22 18 15 6 24 8 32 3 40 8 49 6 42 18C54 24 60 42 55 52Q50 63 32 63T9 52C4 42 10 24 22 18Z" fill="currentColor" stroke="#f5ce85" stroke-width="1.8"/>'+
+     '<path d="M19 22C3 58 34 63 54 48Q51 63 31 62 2 61 10 36ZM27 17 22 8 31 17ZM41 18 45 8 36 17Z" fill="#170c24" opacity=".35"/>'+
+     '<g fill="none" stroke="#ffcf7e" stroke-linecap="round"><path stroke-width="2.6" d="M21 17H43M21 20H43"/><path d="M30 18Q14 5 12 15 11 21 30 18M34 18Q50 5 52 15 53 21 34 18M32 19Q63 22 58 39m-3 0h6m-5 2-1 8m3-8v9m2-9 1 8" stroke-width="1.6"/>'+
+     '<path d="M32 24 49 41 32 58 15 41Z" fill="#30151d" fill-opacity=".44"/><path d="M12 42Q12 57 28 59M36 59Q50 57 52 42" opacity=".7"/></g>'+
+     '<text x="32" y="47" text-anchor="middle" fill="#fff1c7" font-size="17" font-weight="800">'+x.seal+'</text></svg>';
+ }
+ function pouchBar(s){
+   const bar=$('pouch'),p=s.pouch;
+   bar.hidden=!p;bar.replaceChildren();
+   if(!p){delete document.body.dataset.pouch;return}
+   document.body.dataset.pouch=p.id;
+   const x=kits.byId[p.id],act={SG092:'用玉玺',SG055:'换新牌',SG105:'否认规则'}[p.id];
+   const status=p.id==='SG133'&&s.upcoming?.returned?'还「'+s.upcoming.returned.short+'」':kits.status(s);
+   bar.innerHTML=btn('pouchInfo',pouchIcon(x)+'<b>'+esc(x.short)+'</b><span>'+esc(status)+'</span><i>›</i>','pouchDetail')+
+     (act&&game.canPouch()?btn('usePouch',act,'pouchAction'):'');
+ }
+ function pouchInfo(){
+   const s=game.s,x=kits.byId[s.pouch?.id];if(!x)return;
+   sheet(x.short,'<div class="pouchIntro">'+pouchIcon(x)+'<p>席间锦囊 · 仅本局有效<br><b>'+esc(kits.status(s))+'</b></p></div>'+
+     '<p>'+formatted(x.play)+'</p>'+btn('pouchList','查看全部 '+kits.list.length+' 个锦囊 ›','listitem'));
+ }
+ function pouchList(){
+   sheet('席间锦囊','<p>无尽模式每次击倒关羽，各类随机抽一个，三选一。只在下一局生效，不能叠加。</p>'+
+     kits.groups.map((name,i)=>'<h3>'+name+'</h3>'+kits.list.filter(x=>x.group===i).map(x=>
+       '<div class="pouchIntro">'+pouchIcon(x)+'<p><b>'+esc(x.short)+'</b> <small>'+x.id+'</small><br>'+formatted(x.play)+'</p></div>').join('')).join(''));
+ }
+ function carryInfo(){
+   const s=game.s,view={endless:true,level:duelLevels.level(s.stage+1)};
+   sheet('带入下一局的手牌','<p>以下按下一局的酒力显示。'+(s.hand.length>3?'手牌上限回到 3 张，先自选弃掉一张。':'')+'入席时照常摸一张。</p>'+
+     s.hand.map(x=>'<div class="cardInfo">'+art.print(x)+'<p><b>'+esc(x.short)+'</b><br>'+formatted(x.op==='zhao'&&s.report.choice==='SG050'?'本轮和下轮各少加'+view.level.three+'点醉意，无需还酒。':duelLevels.text(view,x))+'</p></div>').join(''));
+ }
+ function growth(s){
+   const base=duelLevels.permanentMe(s),next=duelLevels.nextMe(s);
+   const extra=s.report.choice==='SG152'?kits.bonus(next):0;
+   const old=s.pouch?.bonus;
+   const row=(who,from,to,bonus=0)=>'<div><span>'+who+'上限 <em>+'+(to-from)+'</em></span><b>'+from+' <i>→</i> '+(to+bonus)+'</b></div>';
+   return '<div class="nextCaps">'+row('你的',base,next,extra)+row('关羽',s.guanMax,duelLevels.nextMax(s))+'</div>'+
+     (extra?'<small>祖茂另加 '+extra+' 点，下局共 '+(next+extra)+' 点</small>':old?'<small>本局临时加成 +'+old+' 到期，按 '+base+' 点成长</small>':'');
+ }
+ function selectPouch(id){
+   if(!$('verdict').open||!game.choosePouch(id))return;
+   checkpoint();
+   for(const b of $('verdict').querySelectorAll('[data-kit]'))b.setAttribute('aria-pressed',String(b.dataset.kit===id));
+   $('nextGrowth').innerHTML=growth(game.s);
+   const next=$('verdict').querySelector('[data-a=advance]');
+   next.disabled=false;next.textContent='继续对饮';
+   media.sfx('paper');
+ }
+ function victoryPouches(s){
+   const r=s.report,level=duelLevels.level(s.stage+1);
+   const hand=s.hand.map(c=>c.short).join('、');
+   const picks=r.options.map(id=>{
+     const x=kits.byId[id];
+     const text=id==='SG152'?'酒量上限额外提高 25%，下局多 '+kits.bonus(duelLevels.nextMe(s))+' 点。':x.play;
+     return '<button class="pouchPick" data-kit="'+id+'" data-a="pick-'+id+'" aria-pressed="'+(r.choice===id)+'">'+pouchIcon(x)+
+       '<span><b>'+esc(x.short)+'</b><small>'+esc(text)+'</small></span><i aria-hidden="true"></i></button>';
+   }).join('');
+   return '<div class="victorySheet draft">'+
+     '<div class="victoryTop"><div class="endStamp">胜</div><div><h2 id="outcome">关羽喝吐了！</h2><span>击倒 '+s.knockouts+' 次 · 累计 '+s.score+' 分</span></div>'+
+     '<div class="earned"><b>+'+r.reward+'</b><small>险胜 +'+(r.reward-1000)+'</small></div></div>'+
+     '<div class="nextSeat"><b>下一局 · 无尽 '+(s.stage-1)+'</b><span>醉意清零 · 酒力 1–'+level.top+' 点</span></div>'+
+     '<div id="nextGrowth" aria-live="polite">'+growth(s)+'</div>'+
+     (hand?btn('carryInfo','<b>留牌 '+s.hand.length+'</b><span>'+esc(hand)+'</span><i>›</i>','carryInfo'):'<div class="noCarry">没有留牌 · 下局照常摸一张</div>')+
+     '<div class="pickTitle"><b>席间锦囊</b><span>三选一 · 仅下一局生效</span></div>'+
+     '<div class="pouchPicks" role="group" aria-label="选择一个锦囊">'+picks+'</div>'+
+     '<div class="endMenu">'+btn('dismiss','看结算')+btn('advance',r.choice?'继续对饮':'请先选锦囊','primary',!r.choice)+'</div></div>';
+ }
  function outcome(s){
    if(s.endless){
-     const win=s.over==='win',r=s.report;
-     const line=win?'击倒 +1000　险胜 +'+(r.reward-1000):s.guan>=s.guanMax?'同轮喝吐，未计本次击倒':'你先喝吐了，本次无尽结束';
-     const hint=win?'醉意清零，保留手牌和上限变化。下一局关羽上限 '+duelLevels.nextMax(s)+'，酒升至 1–'+duelLevels.level(s.stage+1).top+' 点。':
-       r.rank?'本机第 '+r.rank+' 名':'未进入本机前 10 名';
+     const r=s.report;
+     const line=s.guan>=s.guanMax?'同轮喝吐，未计本次击倒':'你先喝吐了，本次无尽结束';
+     const hint=r.rank?'本机第 '+r.rank+' 名':'未进入本机前 10 名';
      return '<div class="endScore"><span>'+line+'</span><strong>'+s.score+' <small>分</small></strong><b>共击倒 '+s.knockouts+' 次</b></div><p class="endHint">'+hint+'</p>';
    }
    if(s.over==='win'&&s.stage===1)return '<p class="endHint">「周仓，去取关某珍藏的那一坛！」<br>第二局　关羽上限 <b>18 → 27</b></p>';
    if(s.over==='win'&&s.stage===2)return '<div class="rewards"><b>'+extraCards+'</b><span>「苦肉计」能削关羽的酒量，「一壶伤心酒」能醒酒，也会伤自己的酒量。</span></div>'+
-     '<p class="endHint">带 3 张牌入席，你的上限为 '+duelLevels.endlessMe+'，关羽为 '+duelLevels.guanBase(3)+'。每击倒一次得分，自己喝吐才散席。</p>';
+     '<p class="endHint">带 2 张牌入席，你的上限为 '+duelLevels.endlessMe+'，关羽为 '+duelLevels.guanBase(3)+'。每击倒一次，可挑一个席间锦囊。</p>';
    return '<p>「'+esc(s.say.line)+'」</p>'+(s.over==='tie'?'<div class="endHint">平局，重打当前局。</div>':'');
  }
  function verdict(s){
@@ -5045,6 +5547,10 @@ function nightSparks(canvas,random){
    const d=$('verdict'),win=s.over==='win',tie=s.over==='tie';
    const official=game===free,cleared=official&&win&&s.stage===2;
    d.className=(s.over||'loss')+(official?' campaign':'')+(cleared?' cleared':'');
+   if(s.endless&&win){
+     d.classList.add('pouchWin');d.innerHTML=victoryPouches(s);
+     d.showModal();d.scrollTop=0;d.querySelector('button:focus')?.blur();return;
+   }
    const title=cleared?'普通模式通关':s.endless?(win?'关羽喝吐了！':'无尽终局'):!s.over?'关羽还没醉！':tie?'同归于醉':win?'关羽醉倒！':'你醉倒了！';
    const left=official?levelName(s):s.challenge?win?'挑战成功':'挑战未通过':tie?'平局':win?'你赢了':'关羽获胜';
    const lost=official&&s.over==='loss';
@@ -5094,10 +5600,12 @@ function nightSparks(canvas,random){
      if(!touchMotion.matches&&!busy&&action!=='start')$('quote').animate([{opacity:.5},{opacity:1}],{duration:200});
    }
    $('edict').innerHTML=edict(s);
+   pouchBar(s);
    switch(s.mode){
      case 'exchange':
-       title='手牌已满，点一张弃掉';sub='新牌也可弃掉';
-       choices='<div class="newDraw">'+cardFace(s.pending,3,'tradeNew','新牌 · 点此弃掉','fresh')+'</div>';break;
+       title=s.trimming?'上限回到 3 张，弃一张':'手牌已满，点一张弃掉';
+       sub=s.trimming?'选好留牌后再摸牌':s.drawQueue?.length?'还有 '+s.drawQueue.length+' 张待摸':'新牌也可弃掉';
+       choices='<div class="newDraw">'+cardFace(s.pending,s.hand.length,'tradeNew',s.trimming?'第四张 · 点此弃掉':'新牌 · 点此弃掉','fresh')+'</div>';break;
      case 'show':{
        const pioneer=s.ev==='pioneer';
        title=pioneer?'点杯锁定你的位置':'点任意杯，盖杯打乱';
@@ -5113,7 +5621,7 @@ function nightSparks(canvas,random){
        break;
      }
      case 'aim':
-       title=s.first!==null?'再选另一杯':aims[s.request]||'选择酒杯';
+       title=s.request==='jade'?'用玉玺指定关羽的酒':s.first!==null?'再选另一杯':aims[s.request]||'选择酒杯';
        sub=pts;break;
      case 'readMore':title='烧手牌再翻一杯？';sub='点已翻的杯停止';break;
      case 'guess':{
@@ -5198,6 +5706,7 @@ function nightSparks(canvas,random){
      row('rank','无尽排行榜',archive.board.length?'最高 '+archive.board[0].score+' 分':'本地前 10 名')+
      row('record','战报',game===free?levelName(s):s.trial?'试梗':'残局')+
      row('collection','无尽新牌',countNew('cards')+' 手牌 · '+countNew('events')+' 规则')+
+     row('pouchList','席间锦囊','无尽 · '+kits.list.length+' 计')+
      row('minis','小游戏试玩',Object.keys(tableGames.games).length+' 张牌')+
      row('voices','名台词原声',voiceCount+' 段')+
      row('replayIntro','重看开场','换大盏')+
@@ -5264,10 +5773,11 @@ function nightSparks(canvas,random){
    sheet('怎么玩',
     '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
     (game===free?'<p><b>普通模式</b>　连赢两局即可通关。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
-      '<p><b>无尽模式</b>　可从菜单直接挑战。'+extraCards+'。起手 3 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与上限变化，关羽酒量、酒的点数和牌效继续增长。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
+      '<p><b>无尽模式</b>　可从菜单直接挑战。'+extraCards+'。起手 2 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与永久上限变化。下局你的上限 +'+duelLevels.meGrowth+'，关羽 +'+duelLevels.guanGrowth+'，酒的最高点 +1。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
+      '<p><b>席间锦囊</b>　每次击倒关羽，在三计中选一个，点「继续对饮」确认。仅下一局生效。点锦囊看详情，有主动效果时点右侧按钮。菜单可查看全部 '+kits.list.length+' 计。</p>'+
       '<p><b>每次击倒 1000 分</b>　击倒时你的醉意越高，险胜加分越多，累计最多再加 999 分。菜单里可以查本地榜。进度自动保存在这个浏览器，清除网站数据会清空存档。</p>':'')+
     '<p><b>先看酒，再点杯</b>　酒越烈，杯越大。每点酒默认增加 1 点醉意。点任意杯开始打乱。酒罩一样大，揭罩后才看得到杯型和点数。'+(s.challenge?'残局只打一轮。':s.trial?'试梗固定杯位，只打一轮。':'每局备酒时可换酒 1 次，不换规则和牌。')+'</p>'+
-    '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，最多存 3 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
+    '<p><b>点牌出牌，点杯喝酒</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，本局最多存 '+kits.limit(s)+' 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
     '<p>亮边的牌可以用。需要目标的牌可拖到酒杯上，或点牌后再点杯。移出酒桌松手取消拖动。反应牌在选杯后亮起，点亮牌使用，直接点选好的杯就保留牌。</p>'+
     '<p><b>双方选杯</b>　你点杯后，'+(s.trial?'关羽按预设顺序选杯。':opponentRule(s))+'锁定的杯必须喝。已移除的杯双方不能选，已排除的杯只有你不能选。</p>'+
     '<p><b>碰杯结算</b>　比较大小看杯内数字，杯外加减只影响醉意。碰杯后，酒杯分别移向双方。先记基础醉意，再逐项加减。点击本轮分数可查看明细。点任意杯开始下一轮。</p>'+
@@ -5497,6 +6007,10 @@ function nightSparks(canvas,random){
      case 'verdict':return verdict(s);
      case 'rank':return ranking();
      case 'collection':return collection();
+     case 'pouchInfo':return pouchInfo();
+     case 'pouchList':return pouchList();
+     case 'carryInfo':return carryInfo();
+     case 'usePouch':return game.usePouch();
      case 'dismiss':return $('verdict').close();
      case 'challenge':return challengeMenu();
      case 'clue':return sheet(s.challenge.title+' · 提示','<p>'+esc(s.challenge.tip)+'</p>');
@@ -5543,6 +6057,7 @@ function nightSparks(canvas,random){
        return game.decide(pct);
      }
      default:
+       if(a.startsWith('pick-'))return selectPouch(a.slice(5));
        if(a.startsWith('hear-'))return audition(a.slice(5));
        if(a.startsWith('try-')){
          const id=media.voices[a.slice(4)]?.trial;
@@ -5587,7 +6102,8 @@ function nightSparks(canvas,random){
    if(meal||grip)putDown();
    const s=game.s;
    if(a.startsWith('cup')&&s.mode==='result')a=continueKey(s);
-   const before={...s,hand:s.hand.slice(),played:s.played.slice(),info:s.info.map(x=>({...x,mods:x.mods.slice()})),cups:s.cups.slice(),denied:s.denied.slice()};
+   const before={...s,pouch:s.pouch&&{...s.pouch},hand:s.hand.slice(),played:s.played.slice(),info:s.info.map(x=>({...x,mods:x.mods.slice()})),cups:s.cups.slice(),denied:s.denied.slice()};
+   before.pendingShout=game.canCancel();
    if(a.startsWith('hand'))before.guest=s.hand[+a.slice(4)];
    s.changes=[];
    if(dispatch(a,input)!==true)return;

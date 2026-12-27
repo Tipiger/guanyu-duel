@@ -75,6 +75,14 @@ def assets(folder, tmp):
     }, js({"songs": songs, "lines": lines, "stills": stills}), "\n".join(tail)
 
 
+def runtime(name):
+    # 只在在线包省去独占一行的开发注释。保留行号，不处理可能包含多行字符串的文件。
+    text = source(name)
+    if "`" in text or "\\\n" in text:
+        return text
+    return re.sub(r"(?m)^[ \t]*// [^\n]*$", "", text)
+
+
 def html(inline, files, tail):
     # 首个小块先画斟酒场景。其后按 HTML 解析器实际走过的 UTF-8 字节位置更新进度。
     # 同一响应直达可玩状态，省去启动脚本另一次网络往返。媒体不在启动进度的分母里。
@@ -89,9 +97,9 @@ def html(inline, files, tail):
         name = match[1]
         parts.append(raw[end:match.start()])
         if name == "酒局/席间.js":
-            parts.append(script(source("酒局/缓存.js") + "\n" + source("酒局/在线.js") +
+            parts.append(script(runtime("酒局/缓存.js") + "\n" + runtime("酒局/在线.js") +
                                 "\nwindow.SGNetwork=banquetNetwork(" + files + ");"))
-        parts.append(script(inline[name] if name in inline else source(name)))
+        parts.append(script(inline[name] if name in inline else runtime(name)))
         end = match.end()
     parts.append(raw[end:])
     content = "".join(parts)

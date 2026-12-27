@@ -3,7 +3,7 @@
 // 加 --full 后按原速越过回跳点，对照分析器的实际 PCM 与引子、循环段各自的波形。
 // 加 --extras 后另测本机换曲与恢复，最后将原生音频定位到尾部验证回跳。
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const {pathToFileURL}=require('node:url'),{pathByStage}=require('./test-browser.cjs');
+const {pathToFileURL}=require('node:url'),{pathByStage,draftActions}=require('./test-browser.cjs');
 const pw=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const {GAME_FILE,GAME_URL,CHROME_PATH,TEST_BROWSER='chromium',DUMP_TO}=process.env;
 const file=GAME_FILE||path.resolve(__dirname,GAME_URL?'../docs/index.html':'../docs/offline.html');
@@ -176,6 +176,7 @@ async function check(browser,feed){
      assert.deepEqual(errors,[]);
      assert.equal(await page.getAttribute('body','data-result'),i===4?'loss':'win');
      assert.equal((await beds()).length,i<2?1:2);
+     if(draftActions[i])await press(draftActions[i]);
      await press(i===4?'endless':'advance');
    }
    assert.equal((await beds()).length,2);

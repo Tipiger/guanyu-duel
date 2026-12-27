@@ -28,6 +28,8 @@
 !/scripts/test-cache.cjs
 !/scripts/preview.py
 !/scripts/test-progression.cjs
+!/scripts/test-pouches.cjs
+!/scripts/test-pouch-browser.cjs
 !/scripts/test-browser.cjs
 !/scripts/test-endless-music.cjs
 !/scripts/test-night.cjs
@@ -39,6 +41,7 @@
 !/酒局/桌上道具.js
 !/酒局/engine.js
 !/酒局/酒量.js
+!/酒局/锦囊.js
 !/酒局/存档.js
 !/酒局/结算.js
 !/酒局/残局.js
