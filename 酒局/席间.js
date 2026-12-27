@@ -32,7 +32,8 @@
  let game,oldLine,oldPhase,confirmAction;
  function syncSound(){
    $('sound').setAttribute('aria-pressed',String(media.enabled));
-   $('sound').setAttribute('aria-label','声音设置，当前'+(media.enabled?'已开启':'已关闭'));
+   $('sound').toggleAttribute('data-loading',!!window.SGLOADING);
+   $('sound').setAttribute('aria-label','声音设置，当前'+(media.enabled?'已开启':'已关闭')+(window.SGLOADING?'，音乐和台词加载中':''));
    $('speed').textContent=speed+'×';$('speed').setAttribute('aria-label','动画速度 '+speed+' 倍，点按切换');
  }
  // 每次新一轮只自动展开一次。原位规则可再点开，换酒和从试梗返回时不重复弹。
@@ -346,6 +347,7 @@
    replay.hidden=!key||s.mode==='mini';
    if(key){
      const clip=media.voices[key];
+     replay.disabled=!clip.audio;
      replay.dataset.key=key;
      replay.setAttribute('aria-pressed',String(media.voiceKey===key));
      replay.setAttribute('aria-label','听'+clip.actor+'原声，'+clip.title);
@@ -529,7 +531,7 @@
    const muted=!media.enabled?'声音已关闭':!media.volume?'总音量为零':!media.voiceLevel?'台词音量为零':'';
    const tabs=['全部','对饮','出牌','结算','接话'].map((title,i)=>'<button data-group="'+title+'" aria-pressed="'+!i+'">'+title+'</button>').join('');
    const rows=voiceIndex.map(({key,v})=>{
-     const hear='<button class="voicePlay" data-a="hear-'+key+'" aria-pressed="false" style="--length:'+v.ms+'ms">'+
+     const hear='<button class="voicePlay" data-a="hear-'+key+'" '+(v.audio?'':'disabled title="原声加载中"')+' aria-pressed="false" style="--length:'+v.ms+'ms">'+
        '<span class="playMark" aria-hidden="true"></span><span class="voiceText"><span class="voiceActor">'+esc(v.actor)+'</span> '+
        '<b>'+esc(v.title)+'</b><small>'+esc(v.when)+'</small></span></button>';
      const label=v.trial==='intro'?'开场':'试玩';
@@ -539,7 +541,7 @@
    sheet('名台词原声','<div class="voiceBar">'+btn('sound','声音设置 ›')+'</div>'+
      '<div class="voiceFilters"><div class="voiceFind"><input type="search" id="voiceFind" placeholder="搜人物、梗名或台词" aria-label="搜索人物、梗名或台词"><small id="voiceCount" role="status">'+voiceCount+' 段</small></div>'+
      '<div id="voiceTabs" role="group" aria-label="按触发时机筛选">'+tabs+'</div></div>'+
-     '<p id="voiceNote" role="status" '+(muted?'':'hidden')+'>'+muted+(muted?'，可在声音设置里调整。':'')+'</p>'+
+     loadNote()+'<p id="voiceNote" role="status" '+(muted?'':'hidden')+'>'+muted+(muted?'，可在声音设置里调整。':'')+'</p>'+
      '<div id="voiceRows">'+rows+'</div><p id="noVoices" hidden>没有匹配的原声，换个词或切到“全部”试试。</p>');
    const allRows=Array.from($('voiceRows').children);
    function filter(){
@@ -578,6 +580,14 @@
      $('sheetbody').scrollTop=0;
    }
  }
+ function loadNote(){
+   return window.SGLOADING?'<p id="loadingNote" class="soundHint">'+loadText()+'</p>':'';
+ }
+ function loadText(){
+   const key=media.themeKey;
+   if(!media.clips.has(key)&&!window.SGAUDIO[key])return media.clipNames[key]+'加载中，可先选杯出牌。';
+   return '原声已加载 '+voiceIndex.filter(row=>row.v.audio).length+' / '+voiceCount+' 段，可先试听亮起的台词。';
+ }
  function soundSettings(message='',highlight=''){
    const scroll=$('soundMessage')?$('sheetbody').scrollTop:0;
    const range=(key,label,value,max)=>'<div class="inpoint">'+label+' <input type="range" min="0" max="'+max+'" step="0.01" value="'+value+'" data-range="'+key+'" aria-label="'+label+'位置">'+
@@ -589,7 +599,7 @@
      const filled=file||window.SGAUDIO[key];
      const name=file?.name||(remix?'《关羽之歌》无说唱版 · 1 分 54 秒':theme?'赵季平 · 原曲 · 1 分 20 秒':filled?'《刺杀董卓》原声片段':'未导入原声，当前不播放。可选取最长 12 秒。');
      const choose='<label>'+(theme?'本机替换':filled?'换文件':'导入原声')+'<input type="file" data-track="'+key+'" accept="audio/*,video/*,.m4a,.mp4,.mov,.webm,.ogg" aria-label="选择'+media.clipNames[key]+'文件"></label>';
-     const buttons=theme?btn('pauseBgm',media.paused?'继续':'暂停')+btn('preview-theme',file&&!file.intro?'从起点播':'从头播放'):filled?btn('preview-slide','试听选段'):'';
+     const buttons=theme?btn('pauseBgm',media.paused?'继续':'暂停')+btn('preview-theme',file&&!file.intro?'从起点播':'从头播放','',!filled):filled?btn('preview-slide','试听选段'):'';
      return '<section class="audioBox"><b>'+esc(media.clipNames[key])+'</b><span>'+label+'</span><small>'+esc(name)+'</small>'+
       point+'<div>'+buttons+choose+(file?btn('clear-'+key,remix?'恢复内置':theme||window.SGAUDIO.slide?'恢复原曲':'移除'):'')+'</div></section>';
    };
@@ -598,7 +608,7 @@
     '<label>背景乐 <input type="range" min="0" max="100" value="'+Math.round(media.level*100)+'" id="musicLevel"></label>'+
     '<label>台词 <input type="range" min="0" max="100" value="'+Math.round(media.voiceLevel*100)+'" id="voiceLevel"></label></div></div>'+
     btn('voices','<b>名台词原声</b><small>试听 '+voiceCount+' 段 ›</small>','listitem')+
-    block(media.themeKey)+block('slide')+
+    loadNote()+block(media.themeKey)+block('slide')+
     '<p class="soundHint" role="status" id="soundMessage">'+esc(message||'普通与无尽的背景乐可分别替换，仅在当前浏览器生效。视频只播放声音，文件不上传。超过 32 MB 的文件仅本次有效。')+'</p>');
    $('loudness').oninput=ev=>media.setVolume(+ev.target.value/100);
    $('musicLevel').oninput=ev=>media.setLevel(+ev.target.value/100);
@@ -1055,5 +1065,35 @@
    else if($('intro').open)intro.finish();
  });
  window.addEventListener('resize',fit);
+ // 单页边下载边玩。素材到齐时只更新对应的图、试听键和当前曲目，绝不重开已进行的酒局。
+ if(window.SGLOADING)window.SGReceive=({songs,voices,photos,complete})=>{
+   if(songs){
+     Object.assign(window.SGAUDIO,songs);
+     if(songs[media.themeKey]){
+       media.trackReady();
+       const preview=$('sheetbody').querySelector('[data-a="preview-theme"]');
+       if(preview)preview.disabled=false;
+     }
+   }
+   if(voices){
+     for(const [key,audio] of Object.entries(voices))media.voices[key].audio=audio;
+     const replay=$('quoteVoice');
+     if(voices[replay.dataset.key])replay.disabled=false;
+     for(const b of document.querySelectorAll('.voicePlay:disabled')){
+       if(voices[b.dataset.a.slice(5)]){b.disabled=false;b.removeAttribute('title')}
+     }
+   }
+   if(photos){
+     Object.assign(window.SGSTILLS,photos);
+     for(const plate of document.querySelectorAll('[data-await-picture]')){
+       const id=plate.dataset.awaitPicture;
+       if(photos[id]){plate.innerHTML=art.picture(id);delete plate.dataset.awaitPicture}
+     }
+   }
+   if(complete){
+     window.SGLOADING=false;delete window.SGReceive;
+     $('loadingNote')?.remove();syncSound();
+   }else if($('loadingNote'))$('loadingNote').textContent=loadText();
+ };
  syncSound();begin();
 })();

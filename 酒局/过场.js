@@ -188,7 +188,10 @@ function director(){
    if(restart)haltTheme(true);
    if(!allowed())return false;
    if(bed)return true;
-   const key=themeKey,track=clips.get(key)||(key==='remix'?builtInRemix:null);
+   const key=themeKey;
+   // 慢速网络下，玩家可能在内嵌音轨到达前就已入席。此时不创建空播放器。
+   if(!clips.has(key)&&!window.SGAUDIO[key])return false;
+   const track=clips.get(key)||(key==='remix'?remixLoop():null);
    const ticket=++runId,entry={},resumeAt=positions[key];
    bed=entry;
    const offset=track?.offset||0,end=track?.end||Infinity;
@@ -283,12 +286,15 @@ function director(){
      return {start:s/r,end:e/r};
  }
  // 定稿游戏 MP3 的 ID3v2.3 标记已按采样帧对齐。只读标签，避免普通局预解码整首 Remix。
- const builtInRemix=(()=>{
+ let builtInRemix;
+ function remixLoop(){
+   if(builtInRemix)return builtInRemix;
    const prefix=window.SGAUDIO.remix?.slice(0,4*Math.ceil(65536/3));
    if(!prefix)return null;
    const intro=readThemeLoop(Uint8Array.from(atob(prefix),c=>c.charCodeAt(0)).buffer);
-   return intro&&{intro,offset:intro.start,end:intro.end,duration:intro.end};
- })();
+   if(intro)builtInRemix={intro,offset:intro.start,end:intro.end,duration:intro.end};
+   return builtInRemix;
+ }
  function bind(key,file,duration=0,buffer=null,bytes=null){
    if(key===themeKey)haltTheme(true);
    else if(key==='slide')stopTrack();
@@ -551,7 +557,7 @@ function director(){
    try{localStorage.setItem('duel.sound',enabled?'on':'off')}catch{}
  }
  return {run,stop,toggle,sfx,unlock,clips,clipNames,limits,attach,playTrack,stopTrack,tension,setVolume,setOffset,setEnd,setLevel,pauseTheme,visibility,ready,
-   selectTheme,get themeKey(){return themeKey},
+   selectTheme,get themeKey(){return themeKey},trackReady(){return startTheme()},
    voices,replyKey,playVoice,stopVoice,setVoiceLevel,get voiceLevel(){return voiceLevel},get voiceKey(){return voice?.key},
    get unlocked(){return !!master&&interacted&&enabled&&volume>0&&voiceLevel>0},
    get level(){return level},get paused(){return paused},get scene(){return scene},get volume(){return volume},get enabled(){return enabled}};

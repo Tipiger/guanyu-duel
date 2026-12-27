@@ -43,7 +43,9 @@ function banquetArt(){
  }
  function print(x,cls=''){
    if(!x)return '';
-   return '<span aria-hidden="true" class="plate '+cls+'">'+(picture(x.id)||prop(x.op))+'</span>';
+   // null 是清单中尚未到达的图片。没有列入清单的牌始终使用道具图标。
+   const pending=stock[x.id]===null?' data-await-picture="'+x.id+'"':'';
+   return '<span aria-hidden="true" class="plate '+cls+'"'+pending+'>'+(picture(x.id)||prop(x.op))+'</span>';
  }
  return {picture,print,prop,has:key=>!!stock[key]};
 }

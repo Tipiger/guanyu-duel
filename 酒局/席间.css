@@ -217,6 +217,9 @@ body[data-result="win"] .report{background:linear-gradient(115deg,#1e463c,#304c3
 dialog .option{width:100%;margin-bottom:4px}
 #filters{gap:3px}#filters button{font-size:13px}
 #sound{margin-right:0}
+#sound[data-loading]{position:relative}
+#sound[data-loading]::after{content:"";position:absolute;right:4px;top:5px;width:6px;height:6px;border-radius:50%;background:#fac36f}
+#loadingNote{color:#ffcf86;font-size:13px;line-height:1.45}
 #steps .current:last-child:before{right:0}
 .bowl .prop.lidRice{width:100%;left:0}
 #still{inset:0 -4px;background:linear-gradient(180deg,#15382fc9,#12342eff 24%,#12332d 78%,#10322dba);justify-content:flex-start}
