@@ -99,7 +99,8 @@ function settleDrinks(s,ops){
      case 'zhao':add(k,'借子龙 · 下轮还2点',0,-3);break;
      case 'wine':post(k,'双方各加1点',1,1);if(s.played.length>1)add(k,'另出过牌，再劝2点',1,2);break;
      case 'bird':post(k,s.bird[0]?'双方各加1点':'关羽点数更高',...s.bird);break;
-     case 'middle':if(s.shotHit)add(k,'命中靶心',1,3);break;
+     case 'listen':if(s.heardBlade)add(k,'识破两厢伏兵',0,-3);break;
+     case 'middle':if(s.shotHit)add(k,'射中戟上小枝',1,3);break;
      case 'far':if(Math.abs(m-g)===1)add(k,'杯位相邻',0,-2);else add(k,'两杯相隔',1,3);break;
      case 'oath':{
        const hit=(a>=5)===(s.oath==='烈');

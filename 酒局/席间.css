@@ -173,8 +173,6 @@ h1{font-size:clamp(17px,5vw,22px);letter-spacing:.02em}
 .report+.hint{text-wrap:balance}
 body[data-result="win"] #task{color:#ffd681}body[data-result="loss"] #task{color:#ff9771}
 body[data-result="win"] .report{background:linear-gradient(115deg,#1e463c,#304c34);border-color:#c9995f}
-#needle{display:block;position:absolute;left:50%;top:-12px;width:5px;height:40px;transform:translateX(-50%);background:white;box-shadow:0 0 3px 2px #200700a1;border-radius:2px;z-index:2}
-#needle:before{content:"";position:absolute;left:-6px;top:-1px;border:8px solid transparent;border-top-color:white}
 
 
 /* 只有桌面道具进入运动层。原帧静态保留在信息区。 */
@@ -364,9 +362,6 @@ body:is([data-mode=guess],[data-mode=edit],[data-mode=shoot],[data-mode=exchange
 .onTable,.newDraw{position:absolute;z-index:5;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:15px}
 .newDraw{padding-inline:4%}
 .token{background:radial-gradient(circle at 50% 42%,#fdedbc,#e4b575);outline:1px solid #f1c380;border:4px double #794920;border-radius:42px;box-shadow:0 6px #704b2e,0 10px 12px #061614ba;color:#552513;font:700 clamp(16px,4.7vw,21px) var(--serif);min-width:68px;min-height:61px;padding:0 14px}
-.target{width:100%;flex-direction:column;color:#ffe6b2;background:#09241eee;box-shadow:0 4px 7px #0006;border:1px solid #b7975f;border-radius:9px;padding-block:19px 10px}
-#targetLine{display:block;width:89%;height:25px;position:relative;border-radius:5px;margin-block:4px 7px;background:linear-gradient(90deg,#e1b96e 35%,#d13916 35% 65%,#e1b96e 65%);box-shadow:inset 0 1px 4px #7a260c}
-#targetLine>i{position:absolute;top:0;left:50%;width:1px;height:100%;background:#ffcf86}
 
 /* 单张横牌、两三张并排。手牌区只有牌和状态，不需要出牌/结束回合按钮。 */
 #dock{flex:1 0 auto;min-height:clamp(137px,19svh,204px);justify-content:flex-start}
@@ -686,3 +681,141 @@ body.special-mode main{--hero:clamp(78px,13.5svh,140px);--gap:clamp(4px,.76svh,9
 .dragging .cup .foot{visibility:hidden}
 .dragging .carry .prop{width:57px}
 .dragging .carry span{background:#9b351deb;letter-spacing:.02em}
+
+/* 酒盏的触摸区域固定，明杯在内部改变口径，酒罩覆盖整个杯底。 */
+.vessel,.bowl .lid{display:grid;place-items:center;position:absolute;isolation:isolate;container-type:inline-size;aspect-ratio:132/101}
+.vessel{bottom:5%;left:50%;transform:translateX(-50%);transform-origin:50% 78%}
+.bowl .lid{z-index:2;width:100%;inset:0;transform-origin:50% 100%;filter:drop-shadow(0 4px 1px #190e0660)}
+.vessel svg,.bowl .lid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+.cup .vessel .value,.mini .vessel .value{font-size:clamp(17px,30cqw,39px);transform:translateY(-33%);line-height:1}
+.cup .lid .value.secret{font-size:clamp(19px,29cqw,39px);transform:translateY(17%);color:#ffdf9d}
+.cup .bowl .sticker,.bowl .prop.planted{z-index:4}
+.cup .bowl .sticker{top:-2%}
+.bowl .prop.lidRice{z-index:5}
+.cup .vessel{filter:drop-shadow(0 3px 1px #180d0359)}
+
+
+/* 备酒规则。计时结束后只收回金框，背景恢复可操作。 */
+#briefing{padding:0;width:min(87vw,395px);max-height:88svh;overflow:visible;border:0;background:transparent;border-radius:14px;box-shadow:none;outline:none;cursor:pointer;touch-action:manipulation}
+#briefing::backdrop{background:#001815ad;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ruleCard{position:relative;isolation:isolate;color:#392615;filter:drop-shadow(0 14px 26px #0009)}
+.ruleTrim,.ruleTrim:before,.ruleTrim:after{content:"";position:absolute;pointer-events:none}
+.ruleTrim{inset:-4px -3px;z-index:-1;border-radius:13px;background:linear-gradient(118deg,#e4bd71,#b27639 27%,#fff1bc 54%,#c49757 78%,#f0d599);box-shadow:0 4px 0 #593319,0 0 15px #ffcf6333}
+.ruleTrim:before{inset:3px;border-radius:10px;background:linear-gradient(135deg,#fff1ca,#f4d69c);box-shadow:inset 0 0 22px #87462055}
+.ruleTrim:after{inset:8px;border:1px solid #ad7d41;border-radius:7px}
+.ruleHero{margin:0 3px;display:flex;align-items:center;gap:9px;position:relative;background:radial-gradient(circle at 14% 82%,#48735c,transparent 56%),linear-gradient(125deg,#173a30,#0d2b25);border:1px solid #66411c;border-bottom:3px double #d5a151;border-radius:9px 9px 0 0;overflow:hidden}
+.ruleHero:after{content:"";position:absolute;inset:5px;border:1px solid #e9c07b78;border-radius:5px 5px 0 0;pointer-events:none}
+.ruleHero .plate{width:31%;min-height:clamp(95px,14svh,125px);align-self:stretch}
+.ruleHero .plate:before{background:radial-gradient(circle closest-side at 50% 58%,#dfbd74 65%,#fbdca1 92%,transparent 94%)}
+.ruleHero>div{padding:19px 13px 19px 0;flex:1;text-align:left}
+.ruleHero>div>span{font-size:13px;color:#efd49b;font-weight:500;letter-spacing:.055em;display:inline-block}
+#ruleName{margin:7px 0 0;text-shadow:0 2px #080e09;font:800 clamp(22px,6.35vw,31px)/1.24 var(--serif);letter-spacing:.03em;color:#fff5d8;text-wrap:balance}
+#ruleDesc{color:#342719;margin:0;padding:21px 24px 13px;font:550 clamp(18px,5vw,23px)/1.67 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;text-wrap:pretty}
+#ruleDesc em{color:#942e17;font-style:normal;font-weight:800;background:linear-gradient(transparent 68%,#c361203b 68%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ruleCard small{display:block;text-align:center;font-size:13px;letter-spacing:.12em;color:#765332;padding:0 0 17px}
+.ruleCard small:before,.ruleCard small:after{content:"";display:inline-block;width:17px;margin:0 8px 4px;border-top:1px solid #ad814c}
+.ruleTimer{position:absolute;bottom:4px;left:12px;right:12px;height:3px;border-radius:3px;background:#b74223;transform-origin:left;animation:readRule var(--read) linear both}
+.returnRule{position:fixed;pointer-events:none;box-shadow:0 0 13px #f7bc65,inset 0 0 15px #efb75561;border:2px solid #ffe5a4;border-radius:8px}
+@keyframes readRule{to{transform:scaleX(0)}}
+@keyframes ruleFrame{0%{transform:translateY(15px) scale(.78) rotate(-4deg);opacity:.3}62%{transform:translateY(-2px) scale(1.035) rotate(1deg)}100%{transform:none;opacity:1}}
+@keyframes ruleLabel{0%{opacity:0;transform:scale(1.42) rotate(-6deg)}70%{transform:scale(.95) rotate(1deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes ruleLine{from{opacity:.13;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+ #briefing[open] .ruleTrim{animation:ruleFrame .33s ease-out both}
+ #briefing[open] #ruleName{animation:ruleLabel .31s .04s ease-out both}
+ #briefing[open] #ruleDesc{animation:ruleLine .26s .12s ease-out both}
+}
+@media (prefers-reduced-motion:reduce){.ruleTimer{display:none}}
+
+/* 互动牌只借用原来的桌面空间。掀帅案时直接抓住桌沿。 */
+body[data-mini] .tray>.cup{visibility:hidden;pointer-events:none}
+body[data-mini=table] .tray>.cup{visibility:visible}
+body[data-mini=table] .tray .place{visibility:hidden}
+body[data-mini=table] .tray>.desk{border-radius:16px 16px 28px 28px;height:47%;top:36%;border-color:#ffc777}
+body[data-mini=table] .tray:not(.overturn) .desk{box-shadow:inset 0 0 0 4px #673e21,inset 0 0 0 6px #fdce84bd,0 4px #58341e,0 7px #c28744,0 10px 12px #0006,0 0 15px #f9c46788}
+body[data-mini=table] .tray>.desk i{display:block;top:93%;height:31%}
+body[data-mini=table] .tray:not(.overturn) .desk{transform:perspective(450px) rotateX(var(--tilt,0deg)) translateY(var(--rise,0px))}
+body[data-mini=table] .tray:not(.overturn) .cup{transform:translateY(var(--rise,0px)) rotate(var(--lean,0deg))}
+.heave{position:absolute;inset:0;z-index:4;width:100%;height:100%;touch-action:none;cursor:grab;align-items:flex-end;user-select:none;-webkit-user-select:none}
+.heave:active{cursor:grabbing}
+.brace{display:grid;position:relative;place-items:center;width:72px;height:30px;transform:translateY(var(--rise,0px));margin-bottom:2px;background:linear-gradient(180deg,#8f552c,#522e1b);box-shadow:inset 0 1px #ffe3ac70,0 3px 5px #13090077;border:2px solid #d3a054;border-top:0;border-radius:0 0 32px 32px}
+.brace i{position:absolute;top:5px;width:14px;height:14px;border:solid #ffe8b7;border-width:3px 3px 0 0;transform:rotate(-45deg) skew(-12deg,-12deg)}
+.brace i+i{top:12px}
+.overturn .heave{visibility:hidden}
+.feast{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:3;isolation:isolate}
+body[data-mini=listen] .tray>.desk{visibility:hidden}
+.wing{width:49%;height:100%;position:relative;touch-action:manipulation}
+.hall{position:relative;height:96%;width:98%;display:flex;align-items:flex-start;justify-content:center;filter:drop-shadow(0 4px 4px #00110d9c);isolation:isolate}
+.hall>b{position:absolute;color:#ffe4a8;top:6.3%;height:20%;display:flex;align-items:center;font:800 clamp(13px,2.05svh,19px)/1 var(--serif);letter-spacing:.08em}
+.hall svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.veil{position:absolute;inset:27% 21% 17%;overflow:hidden;filter:drop-shadow(3px 2px 1px #91551b6e)}
+.veil .outline{position:absolute;inset:0;display:block}
+.wing.sounding .hall,.wing.chosen .hall{filter:drop-shadow(0 0 6px #ffc36e)}
+.wing.chosen .hall>b{color:#fff9d6}
+.wing.missed .hall{filter:grayscale(.87) brightness(.71)}
+.wing .flank{position:absolute;bottom:1%;padding:1px 8px;white-space:nowrap;font-size:14px;background:#285241;border:1px solid #e0bd7e;border-radius:4px;z-index:2;color:#fff3bc}
+.wing.missed .flank{background:#88321f}
+body[data-mini=deer] .tray>.desk{height:38%;top:54%}
+.hotDish{position:relative;width:100%;height:100%;isolation:isolate;--heat:1;touch-action:none}
+.cookware{position:absolute;inset:6% 0 2%;display:grid;grid-template-rows:1fr 1fr}
+.cookware>button{position:relative;width:95%;margin:auto;min-height:0;height:100%;overflow:visible;touch-action:none;cursor:grab}
+.cookware>button:active{transform:none;cursor:grabbing}
+.liftPot{z-index:2}.liftStove{z-index:1}
+.cookware svg{position:absolute;width:56%;height:118%;top:-5%;left:18%;filter:drop-shadow(0 3px 1px #2714045e);pointer-events:none}
+.liftPot svg{top:-3%}
+.cookware .handle{position:absolute;left:74%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;font:800 clamp(15px,4.4vw,19px)/1.27 var(--serif);color:#ffe2a4;text-shadow:0 2px 4px #171304}
+.cookware .handle:before{content:"";position:absolute;top:44%;height:1px;right:104%;width:clamp(14px,6vw,25px);background:#ffdb8f;box-shadow:0 1px #654521}
+.cookware .handle small{font:500 12px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:#ffe6b7}
+.hotMeter{position:absolute;left:10%;height:92%;top:5%;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;line-height:1.1;color:#ffdea9}
+.hotMeter i{width:11px;flex:1;border-radius:12px;overflow:hidden;border:1px solid #cca46c;box-shadow:0 2px 3px #221811aa;background:#1c3933}
+.hotMeter b{display:block;width:100%;height:100%;transform:scaleY(var(--heat));transform-origin:bottom;background:linear-gradient(#fbe97e,#feb040 38%,#b52b12)}
+.hotMeter span:last-child{color:#d7efef}
+.stoveFire{transform-box:fill-box;transform-origin:center bottom}
+.steam{position:absolute;display:flex;justify-content:center;align-items:flex-end;width:46%;gap:6%;left:23%;top:-18%;height:50%;pointer-events:none}
+.steam i{width:5%;height:82%;border-radius:40% 60% 50% 30%;box-shadow:inset 3px 0 #fff0ce;transform:skew(-10deg);opacity:.65;filter:blur(1px)}
+.steam i+i{height:68%}.steam i+i+i{height:84%}
+.hotDish[data-held=pot] .liftPot svg,.hotDish[data-held=stove] svg{opacity:0}
+.hotDish[data-held] .steam,.wentCold .steam{visibility:hidden}
+.hotDish[data-held=pot] .liftPot .handle,.hotDish[data-held=stove] .liftStove .handle{color:#fff5c8;text-shadow:0 0 6px #ff963d}
+.hotDish[data-held] button{cursor:pointer}
+#line.serving{outline:2px solid #edc67b;border-radius:11px;box-shadow:0 0 12px #fbc76a80;background:#f5bd521c;cursor:pointer}
+#line.receiving{outline-width:3px;box-shadow:0 0 24px #fbc76acf}
+.stew{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 4px 3px #130a0477)}
+.stew span.furnace,.stew .casserole{position:absolute;inset:auto 0 0;height:54%}
+.stew .casserole{top:1%;bottom:auto}
+.stew .casserole:only-child{top:24%}
+.stew .steam{left:27%}
+.stew svg{display:block;width:100%;height:100%;overflow:visible}
+#moving .served{position:fixed;width:clamp(88px,30vw,138px);aspect-ratio:1;pointer-events:none;translate:-50% -50%;z-index:21}
+.served.wentCold{filter:saturate(.58)}
+#game .miniRecap{font-size:clamp(12px,3.61vw,15px);color:#ffdf9c;font-family:inherit}
+.miniMenu .listitem span{display:flex;align-items:center;gap:10px}
+.miniMenu .prop{width:44px;height:44px}
+@media (prefers-reduced-motion:no-preference){
+ .stoveFire{animation:coals .69s ease-in-out infinite alternate}
+ .steam i{animation:simmer 1.6s ease-out infinite}
+ .steam i:nth-child(2){animation-delay:-.48s}
+ .steam i:nth-child(3){animation-delay:-.94s}
+ .brace i{animation:lift 1.2s ease-in-out infinite}
+}
+@keyframes coals{to{transform:scale(.96,1.18);filter:brightness(1.25)}}
+@keyframes simmer{0%{transform:translate(-15%,9%) scale(.94);opacity:0}20%{opacity:.68}100%{transform:translate(25%,-43%) scale(1.23);opacity:0}}
+@keyframes lift{50%{translate:0 -3px}}
+
+/* 辕门射戟。红区边界对应判定用的 35% 与 65%。 */
+body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hidden}
+.target{width:100%;height:98%;max-height:185px;min-height:85px;display:block;overflow:hidden;isolation:isolate;border:1px solid #c99653;border-radius:10px;padding:0;box-shadow:0 5px 10px #07171291;touch-action:none}
+.target .gate{position:absolute;inset:0;width:100%;height:100%}
+.target .postArm{position:absolute;left:50%;top:3%;width:21%;max-width:105px;height:78%;transform:translateX(-50%);transform-origin:25% 100%}
+.target .halberd{width:100%;height:100%;display:block;filter:drop-shadow(2px 2px 2px #3e2112aa)}
+.forkSpot{position:absolute;top:36%;left:50%;width:22px;height:22px;border:2px solid #fff2bc;box-shadow:0 0 0 2px #9f2616,0 0 10px #fff2bd,inset 0 0 6px #741402;border-radius:50%;transform:translate(-50%,-50%);background:#dc311a8a}
+.forkSpot:before,.forkSpot:after{position:absolute;content:"";left:50%;top:50%;width:28px;height:2px;background:#be311d;transform:translate(-50%,-50%);box-shadow:0 0 1px #ffefbc}
+.forkSpot:after{transform:translate(-50%,-50%) rotate(90deg)}
+#targetLine{position:absolute;display:block;left:8%;bottom:11%;width:84%;height:11%;min-height:9px;max-height:16px;border-radius:5px;background:linear-gradient(90deg,#ebc783 35%,#da3117 35% 65%,#ebc783 65%);box-shadow:inset 0 1px 4px #7a260c,0 0 0 1px #f6ca80}
+#targetLine>i{position:absolute;top:-1px;left:35%;width:30%;height:calc(100% + 2px);border:1px solid #fff3b4;border-width:1px 2px;box-shadow:0 0 12px #ff8b2cab}
+#needle{display:block;position:absolute;left:50%;top:50%;width:18px;height:clamp(32px,4.8svh,44px);transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 2px 2px #1f160f)}
+#needle svg{display:block;width:100%;height:100%;transform-origin:50% 0}
+.target[data-fired] #targetLine>i{opacity:.38}
+.target[data-fired=hit] .forkSpot{background:#fff9be;box-shadow:0 0 15px 6px #ff7d20}
+.target[data-fired=miss] .forkSpot{opacity:.45}
+.srShoot{position:absolute;inset:0 auto auto 0;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}

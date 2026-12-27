@@ -1,6 +1,7 @@
 'use strict';
 // 对局只负责随机、选杯、手牌和状态。所有点数按结算明细写入，动画不再补算。
 const banquet=(items,random=Math.random,memory={})=>{
+ const mini=typeof module!=='undefined'&&module.exports?require('./小游戏.js'):tableGames;
  const settle=typeof module!=='undefined'&&module.exports?require('./结算.js'):settleDrinks;
  const ids=[0,1,2],pos=['左','中','右'];
  const pick=pool=>pool[Math.floor(random()*pool.length)];
@@ -12,7 +13,7 @@ const banquet=(items,random=Math.random,memory={})=>{
  const remove=new Set(['cover','love','eat']);
  const lockG=new Set(['sick','flag','pain','four','median','guess']);
  const limits=new Set(['cover','guess','sleep']);
- const revealCards=new Set(['cover','book','letter','guess','duck','edit','fork','veto','joke','deny','listen','median','four']);
+ const revealCards=new Set(['cover','book','letter','guess','duck','edit','fork','veto','joke','deny','median','four']);
  const choose=pool=>pool.slice().sort((a,b)=>(Number(memory[a.id])||0)-(Number(memory[b.id])||0)||a.rank-b.rank)[0];
  const cuesByTag={};
  for(const x of items)if(x.type==='T')(cuesByTag[x.op]??=[]).push(x);
@@ -181,7 +182,7 @@ const banquet=(items,random=Math.random,memory={})=>{
    if(t&&['book','assist'].includes(t.op))s.hand.push(ops.fire);
    Object.assign(s,{menu:set.slice(),cups:set.slice(),info:cupInfo(true),mode:full?'exchange':'show',note:'',mine:null,his:null,request:null,first:null,
       banned:null,forced:null,limit:null,lock:false,order:false,switched:false,hit:null,report:null,upcoming:null,
-      played:[],changes:[],immediate:[],cupChanges:[],initial:[s.me,s.guan],previousDiff:s.prev,pair:null,owedFromLast:s.debt,debt:0,guessed:null,denied:[],shot:null,shotHit:false,
+      played:[],changes:[],immediate:[],cupChanges:[],initial:[s.me,s.guan],previousDiff:s.prev,pair:null,owedFromLast:s.debt,debt:0,guessed:null,denied:[],shot:null,shotHit:false,mini:null,heardBlade:false,
       beforeEdit:null,chosenIndex:null,permutation:[0,1,2],event,ev:event?.op||'plain',guest:full?s.hand[0]:guest,drawn:guest,pending:full?guest:null,
       denyActive:false,snack:0,bird:null,guessHit:false,kiss:false,offered:[]});
    if(event)speak(event);
@@ -307,18 +308,15 @@ const banquet=(items,random=Math.random,memory={})=>{
    const op=x.op;
    const state={...s,hand:s.hand.slice(),played:s.played.slice(),history:s.history.slice(),immediate:s.immediate.slice(),changes:[]};
    const before={state,seen:{...memory}};
-   s.guest=x;s.changes=[];s.request=null;s.first=null;s.chosenIndex=null;s.hit=null;
+   s.guest=x;s.mini=null;s.changes=[];s.request=null;s.first=null;s.chosenIndex=null;s.hit=null;
    note('');pay(x);
    switch(op){
-     case 'table':{
-       s.menu=menu(s.round,s.menu,s.ev);s.mode='show';hide(s.limit);retort(x.line,x.id,x.short);
-       log('新酒杯',s.menu.join('、')+' 点');note('3杯已全部替换。');break;
-     }
+     case 'table':case 'deer':case 'listen':
+       s.mode='mini';s.mini=mini.create(op);break;
      case 'heart':instant(op,s.prev>=3?-3:-1);break;
      case 'sleep':instant(op,-2);s.limit=1;s.lock=true;break;
      case 'calm':s.lock=true;break;
      case 'sick':s.forced=selectForGuan(freePlaces().filter(i=>i!==s.limit));mark(s.forced,'先选');note('关羽已先选'+pos[s.forced]+'杯。');break;
-     case 'deer':instant(op,-2);cue('card');break;
      case 'spring':{
        const was=s.hand.slice();let hand=[];
        for(const _ of was)hand.push(cardFor(s.round,s.event,s.menu,hand,[...s.played,...was]));
@@ -346,11 +344,11 @@ const banquet=(items,random=Math.random,memory={})=>{
      case 'sour':case 'bare':case 'bug':case 'assist':case 'far':case 'mild':case 'wine':break;
      default:target(op);
    }
-   undo=['aim','guess','shoot'].includes(s.mode)&&s.request!==s.ev?before:null;
+   undo=(['aim','guess','shoot'].includes(s.mode)&&s.request!==s.ev||s.mode==='mini')?before:null;
    if(s.mode==='plan')autoPick();
    return true;
  }
- function canCancel(){return Boolean(undo&&['aim','guess','shoot'].includes(s.mode))}
+ function canCancel(){return Boolean(undo&&['aim','guess','shoot','mini'].includes(s.mode))}
  function cancel(){
    if(!canCancel())return false;
    Object.assign(s,undo.state);
@@ -371,14 +369,14 @@ const banquet=(items,random=Math.random,memory={})=>{
  function aimAllowed(op,i,first=null){
    if(!ids.includes(i)||s.banned===i)return false;
    if(['letter','book','guess'].includes(op))return !s.info[i].open;
-   if(['listen','sword'].includes(op))return first!==i;
+   if(op==='sword')return first!==i;
    if(['flag','pain'].includes(op))return i!==s.limit;
    if(remove.has(op))return i!==s.forced&&i!==s.limit;
    return true;
  }
  function dragPlan(key='guest'){
    const op=key==='guest'?s.guest?.op:typeof key==='number'?s.hand[key]?.op:key;
-   const valid=['letter','flag','love','eat','cover','sword','seal','pain','fire','listen','edit','honey','duck','book','create'].includes(op);
+   const valid=['letter','flag','love','eat','cover','sword','seal','pain','fire','edit','honey','duck','book','create'].includes(op);
    return {op,enabled:valid&&!blocked(op)?ids.filter(i=>aimAllowed(op,i)):[]};
  }
  function can(i){
@@ -397,7 +395,7 @@ const banquet=(items,random=Math.random,memory={})=>{
    if(s.mode==='plan')prepare();
    if(s.mode==='take')return take(i);
    const n=s.cups[i],op=s.request;
-   if(op!=='listen'||s.first!==null)undo=null;
+   undo=null;
    s.mode='plan';note('');s.changes=[];
    switch(op){
      case 'letter':reveal(i);mark(i,n===s.menu[2]?'最高':'非最高');cue('peek');note(pos[i]+'杯为'+n+'点。');break;
@@ -418,18 +416,11 @@ const banquet=(items,random=Math.random,memory={})=>{
      case 'seal':modifier(i,'seal',0,'漏半');break;
      case 'fire':modifier(i,'fire',0,'火 ×2');break;
      case 'pain':instant(op,1);s.forced=i;mark(i,'苦肉');break;
-     case 'listen':
-       if(s.first===null){s.first=i;s.mode='aim'}
-       else{
-         const a=s.first;
-         if(s.cups[a]===n){mark(a,'相等');mark(i,'相等');note('两杯点数相同。')}
-         else {const j=s.cups[a]>n?a:i;mark(j,'较高');note(pos[j]+'杯点数较高。')}
-       }break;
      case 'create':ids.forEach(j=>modifier(j,'create',j===i?-2:1));mark(i,'主公');break;
      case 'honey':case 'duck':{
        const v=op==='duck'?Math.max(0,8-n):random()<.5?0:9;
        reveal(i);changeCup(i,v,op);
-       if(op==='honey')retort(v?'公路，你要的蜜水……怎么点着了？':'玉玺没了，倒真换到一碗蜜水。');
+       if(op==='honey')retort(v?'公路，蜜水没有，烈酒倒还有一杯。':'公路，来迟一步，这碗蜜水可就没了。');
        note(pos[i]+'杯由'+n+'点变为'+v+'点。');break;
      }
      case 'guess':reveal(i);s.hit=s.guessHit=s.guessed===n;
@@ -447,7 +438,38 @@ const banquet=(items,random=Math.random,memory={})=>{
    if(s.mode==='plan')autoPick();
    return true;
  }
+ function playMini(value){
+   const m=mini.step(s.mini,value,random);
+   if(!m)return false;
+   undo=null;s.mini=m;
+   if(m.phase!=='done')return true;
+   const op=m.op;
+   if(op==='table'){
+     s.menu=menu(s.round,s.menu,s.ev);s.mode='show';hide(s.limit);
+     retort(ops.table.line,ops.table.id,ops.table.short);
+     log('掀帅案','换酒后为 '+s.menu.join('、')+' 点');note('已换掉 3 杯酒');
+     return true;
+   }
+   if(op==='listen'){
+     const side=['左厢','右厢'][m.blade];
+     s.heardBlade=m.hit;
+     note(m.hit?'听对 · 本轮 −3':'听错 · 无效果');
+     log(ops.listen.short,side+'有人拔刀，'+(m.hit?'辨认正确':'辨认错误'));
+     retort(m.hit?'正是'+side+'！子龙这双耳朵，果然没听错。':'那是羽箭的声音。拔刀的在'+side+'！');
+   }else if(op==='deer'){
+     instant(op,-m.amount);
+     const caption=m.carry==='stove'?'连炉端走':m.hot?'趁热送到':'半道凉了';
+     note(caption+' · 醉意 −'+Math.abs(s.changes[0].delta));
+     log(ops.deer.short,caption);
+     if(s.trial?.type==='T')cue('card');
+     else if(m.carry==='stove')retort('丞相叫你送肉，你连炉子也端来了？');
+     else if(!m.hot)retort('丞相没嘱咐你，连炉子一块端走么？');
+     else cue('card');
+   }
+   s.request=null;s.mode='plan';autoPick();return true;
+ }
  function decide(value){
+   if(s.mode==='mini')return playMini(value);
    const k=s.chosenIndex;s.changes=[];
    switch(s.mode){
      case 'cover':
@@ -467,8 +489,8 @@ const banquet=(items,random=Math.random,memory={})=>{
      case 'shoot':{
        const v=+value;if(!Number.isFinite(v)||v<0||v>100)return false;
        s.hit=s.shotHit=Math.abs(v-50)<=15;s.shot=v;
-       if(s.hit){note('命中靶心，关羽本轮多加3点醉意。');retort('好箭！奉先这回可以收兵了。')}
-       else{note('未命中靶心。');retort('辕门倒是射中了。戟呢？')}
+       if(s.hit){note('射中戟上小枝，关羽本轮多加3点醉意。');retort('好箭！奉先这回可以收兵了。')}
+       else{note('未射中戟上小枝。');retort('辕门倒是射中了。戟呢？')}
        log('放箭',s.hit?'命中':'未命中');break;
      }
      default:return false;
@@ -596,7 +618,7 @@ const banquet=(items,random=Math.random,memory={})=>{
    hide();if(tag==='shuffle')return;
    if(['peek','flag','card'].includes(tag)){
      s.guest=ops[{card:'deer',flag:'flag',peek:'letter'}[tag]];s.hand=[s.guest];
-     use();if(tag!=='card')aim(0);cue(tag);return;
+     use();if(tag==='card')decide({carry:'stove',ms:0});else aim(0);cue(tag);return;
    }
    if(['toast','accept','refuse'].includes(tag)){if(tag!=='toast')order(tag==='accept');cue(tag);return}
    const low=['boostMe','weak','guanHigh','win','round'].includes(tag);

@@ -14,14 +14,14 @@ function director(){
        context=new Context();master=context.createGain();master.gain.value=volume;master.connect(context.destination);
        // 操作音持续很短，用独立增益让杯碰、翻牌在原曲的强奏处也清楚。
        effects=context.createGain();effects.gain.value=2.4;effects.connect(master);
-       decodeTrack('slide').catch(()=>{});
+       if(clips.has('slide')||window.SGAUDIO.slide)decodeTrack('slide').catch(()=>{});
      }
      if(context&&(context.state==='suspended'||context.state==='interrupted'))context.resume().catch(()=>{});
    }catch{}
    startTheme();
  }
  // 短促的非音乐击打音。所有波形在设备内生成。
- function sfx(type){
+ function sfx(type,side=0){
    if(!enabled||!context||context.state!=='running')return;
    try{
      const hit=(frequency,duration,level,delay=0,ratio=.95)=>{
@@ -32,6 +32,16 @@ function director(){
        o.connect(g);g.connect(effects);o.start(t);o.stop(t+duration+.005);
        o.onended=()=>{o.disconnect();g.disconnect()};
      };
+     // 听箭只用噪声模拟风声和木靶的撞击，左右声道随落点移动。
+     if(type==='unsheathe'){
+       noise(.43,1350,5600,.072,2.7,side);
+       noise(.59,3480,3140,.073,35,side,.095);
+       noise(.09,680,260,.10,1.2,side,.32);
+     }
+     if(type==='arrow'){
+       noise(.22,4600,720,.081,1.4,side);
+       noise(.18,940,210,.19,2.8,side,.15);
+     }
      if(type==='glass'){hit(1379,.36,.053,0,.998);hit(3131,.22,.016,.002,.998);hit(168,.095,.045,.007,.66)}
      if(type==='sweep')noise(.27,3800,250,.093);
      if(type==='paper')noise(.21,850,3900,.064);
@@ -43,7 +53,7 @@ function director(){
      if(type==='stamp'){hit(127,.23,.115,0,.45);hit(326,.082,.045,0,.49)}
    }catch{}
  }
- // 内置原曲和提示音均随单页离线运行。本机替换只在当前浏览器生效。
+ // 关羽之歌随单页离线运行。滑动变阻器只使用导入的原声。本机替换只在当前浏览器生效。
  // 常驻背景音乐有独立的播放器。短界面音、过场和跳过动画都不更改它的播放位置。
  let interacted=false,bed=null,runId=0,resumeAt=0,level=.52,paused=false;
  try{
@@ -161,7 +171,7 @@ function director(){
    if(document.hidden)haltTheme();
    else if(interacted&&enabled)unlock();
  }
- const clips=new Map(),clipNames={theme:'关羽之歌',slide:'滑动变阻器'},limits={slide:1.55};
+ const clips=new Map(),clipNames={theme:'关羽之歌',slide:'滑动变阻器'},limits={slide:12};
  const requests={theme:0,slide:0},buffers=new Map(),decoding=new Map();
  let bg,requestDb;
 
@@ -179,7 +189,7 @@ function director(){
    if(clips.has(key))URL.revokeObjectURL(clips.get(key).url);
    clips.delete(key);buffers.delete(key);decoding.delete(key);
    if(file){
-     const item={file,url:URL.createObjectURL(file),name:file.name||clipNames[key],duration,offset:0,end:duration};
+     const item={file,url:URL.createObjectURL(file),name:file.name||clipNames[key],duration,offset:0,end:Math.min(duration,limits[key]||Infinity)};
      item.max=Number.isFinite(duration)?Math.max(0,Math.floor((duration-.1)*100)/100):0;
      clips.set(key,item);
      if(buffer)buffers.set(key,{item,buffer});
@@ -195,12 +205,16 @@ function director(){
    const item=clips.get(key);if(!item)return 0;
    const max=key==='theme'?Math.min(item.max,Math.max(0,item.end-.10)):item.max;
    item.offset=Math.min(max,Math.max(0,Math.round((Number(value)||0)*100)/100));
+   if(key==='slide'){
+     if(item.end<item.offset+.1)item.end=Math.min(item.duration,item.offset+limits.slide);
+     item.end=Math.min(item.end,item.offset+limits.slide);
+   }
    if(save)saveRange(key);return item.offset;
  }
- function setEnd(value,save=true){
-   const item=clips.get('theme');if(!item)return 0;
-   item.end=Math.min(item.duration,Math.max(item.offset+.10,Math.round((Number(value)||0)*100)/100));
-   if(save)saveRange('theme');return item.end;
+ function setEnd(value,save=true,key='theme'){
+   const item=clips.get(key);if(!item)return 0;
+   item.end=Math.min(item.duration,item.offset+(limits[key]||Infinity),Math.max(item.offset+.10,Math.round((Number(value)||0)*100)/100));
+   if(save)saveRange(key);return item.end;
  }
  const ready=dbReady.then(db=>Promise.all(Object.keys(clipNames).map(key=>new Promise(done=>{
    if(!db)return done();
@@ -215,7 +229,7 @@ function director(){
          const file=r instanceof Blob?r:new File([r.bytes],r.name,{type:r.type});
          bind(key,file,r.duration);
          const [name,size,offset,end]=JSON.parse(localStorage.getItem('duel.cue.'+key)||'[]');
-         if(name===file.name&&size===file.size){setOffset(key,offset,false);if(key==='theme'&&end)setEnd(end,false)}
+         if(name===file.name&&size===file.size){setOffset(key,offset,false);if(end)setEnd(end,false,key)}
        }catch{}
        done();
      };
@@ -235,6 +249,7 @@ function director(){
  async function decodeTrack(key){
    if(!context)return;
    const override=clips.get(key);
+   if(!override&&!window.SGAUDIO[key])return;
    // 长录音交给浏览器按需读取，避免一次解码数分钟 PCM 占满手机内存。
    if(override&&(override.duration>125||override.file.size>32*1024*1024))return;
    if(buffers.get(key)?.item===override&&buffers.has(key))return buffers.get(key).buffer;
@@ -271,9 +286,9 @@ function director(){
      paused=false;try{localStorage.setItem('duel.bgm.paused','no')}catch{}
      return startTheme(true);
    }
-   if(!enabled||!clipNames[key]||!volume)return false;
+   if(!enabled||!clipNames[key]||!volume||!clips.has(key)&&!window.SGAUDIO[key])return false;
    stopTrack(.08);const ticket=token;
-   const clip=clips.get(key),duration=limits[key],offset=clip?.offset||0;
+   const clip=clips.get(key),offset=clip?.offset||0,duration=clip?Math.min(limits[key],clip.end-offset):limits[key];
    try{
      const buffer=await decodeTrack(key);
      if(ticket!==token||!enabled)return false;
@@ -304,7 +319,6 @@ function director(){
    const serial=++requests[key],cap=32*1024*1024;
    let duration=0,record=null,buffer=null;
    if(file){
-     if(key==='slide'&&file.size>cap)throw Error('提示音不能超过32 MB。');
      const check=new Audio(),url=URL.createObjectURL(file);
      try{
        await new Promise((ok,fail)=>{
@@ -340,9 +354,9 @@ function director(){
      }catch{ok(false)}
    })
  }
- function noise(seconds,band,end,level=0.045,q=1.6){
+ function noise(seconds,band,end,level=0.045,q=1.6,pan=0,delay=0){
    if(!enabled||context?.state!=='running')return null;
-   const t=context.currentTime,source=context.createBufferSource();
+   const t=context.currentTime+delay,source=context.createBufferSource();
    const buf=context.createBuffer(1,Math.ceil(seconds*context.sampleRate),context.sampleRate);
    const output=buf.getChannelData(0);
    for(let i=0;i<output.length;i++)output[i]=Math.random()*2-1;
@@ -351,8 +365,11 @@ function director(){
    filter.frequency.setValueAtTime(band,t);filter.frequency.exponentialRampToValueAtTime(end,t+seconds);
    vol.gain.setValueAtTime(.0001,t);vol.gain.linearRampToValueAtTime(level,t+.012);
    vol.gain.exponentialRampToValueAtTime(.0001,t+seconds);
-   source.connect(filter);filter.connect(vol);vol.connect(effects);
-   source.start();source.onended=()=>{source.disconnect();filter.disconnect();vol.disconnect()};
+   source.connect(filter);filter.connect(vol);
+   const stereo=pan&&context.createStereoPanner?context.createStereoPanner():null;
+   if(stereo){stereo.pan.value=pan*.91;vol.connect(stereo);stereo.connect(effects)}
+   else vol.connect(effects);
+   source.start(t);source.onended=()=>{source.disconnect();filter.disconnect();vol.disconnect();stereo?.disconnect()};
    return {filter,source,vol};
  }
  let release,scene;
