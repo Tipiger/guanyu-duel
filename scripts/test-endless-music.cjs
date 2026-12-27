@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {pathToFileURL}=require('node:url'),{pathByStage}=require('./test-browser.cjs');
 const pw=require(process.env.PLAYWRIGHT_PATH||'playwright');
 const {GAME_FILE,GAME_URL,CHROME_PATH,TEST_BROWSER='chromium',DUMP_TO}=process.env;
-const file=GAME_FILE||path.resolve(__dirname,'../docs/index.html');
+const file=GAME_FILE||path.resolve(__dirname,GAME_URL?'../docs/index.html':'../docs/offline.html');
 const start=1006942/44100,end=5038942/44100,full=process.argv.includes('--full');
 const near=(a,b,d=.001)=>assert(Math.abs(a-b)<d,a+' vs '+b);
 // 本地单个 HTTP 响应分四次写出，分别停在入席、原曲、Remix 和完整素材库。
@@ -37,11 +37,14 @@ async function slowPage(){
 }
 async function check(browser,feed){
  const url=feed?.url||GAME_URL||pathToFileURL(file).href;
+ // 原速验收耗时约两分钟。对照启动时的构建，避免中途重新打包改变本次参照。
+ const expected=GAME_URL||feed?fs.readFileSync(file,'utf8'):null;
  const ctx=await browser.newContext({isMobile:true,hasTouch:true,reducedMotion:'reduce',viewport:{width:375,height:667}});
  const page=await ctx.newPage(),errors=[];
  if(!GAME_URL&&!feed)await page.route(/^https?:/,r=>r.abort());
  page.setDefaultTimeout(12500);
  if(GAME_URL)page.setDefaultNavigationTimeout(600000);
+ if(process.argv.includes('--low'))await page.addInitScript(()=>localStorage.setItem('duel.bgm.kbps','96'));
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)errors.push(r.url().slice(0,150))});
  await page.addInitScript(({rate,full})=>{
@@ -104,6 +107,8 @@ async function check(browser,feed){
  },{full,rate:process.argv.includes('--48k')?48000:0});
  const press=async name=>{
    await page.evaluate(name=>{
+     const downloads=document.getElementById('assetDialog');
+     if(downloads?.open)document.getElementById('assetMinimize').click();
      const rule=document.getElementById('briefing');if(rule.open)rule.click();
      const btn=[...document.querySelectorAll('[data-a="'+name+'"]:not(:disabled)')].find(n=>n.getClientRects().length&&!n.closest('dialog:not([open])'));
      if(!btn)throw Error([name,document.body.dataset.mode,document.getElementById('task').textContent].join(' '));
@@ -121,6 +126,10 @@ async function check(browser,feed){
    const response=await page.goto(url,options);
    if(GAME_URL)assert(response.ok());
    const enter=async()=>{
+     if(GAME_URL){
+       await page.waitForSelector('#assetDialog[open],#briefing[open]',{timeout:90000});
+       await page.evaluate(()=>document.querySelector('#assetDialog[open] #assetMinimize')?.click());
+     }
      const first=page.locator('#briefing[open]');
      await first.waitFor({timeout:GAME_URL?90000:12500});
      await page.evaluate(()=>restoreRandom());
@@ -190,7 +199,7 @@ async function check(browser,feed){
    if(GAME_URL||feed){
      await page.waitForLoadState('load',{timeout:600000});
      // 大单页可能超过浏览器调试缓存容量。直接对照页面实际执行过的脚本及内嵌素材。
-     const bundle=[...fs.readFileSync(file,'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\0');
+     const bundle=[...expected.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\0');
      const hash=await page.evaluate(async()=>{
        const data=new TextEncoder().encode([...document.scripts].map(s=>s.textContent).join('\0'));
        return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)));
@@ -236,7 +245,7 @@ async function check(browser,feed){
        window.AudioContext=window.webkitAudioContext=undefined;
        const play=HTMLMediaElement.prototype.play;
        HTMLMediaElement.prototype.play=function(...args){
-         if(this.src.startsWith('data:audio/mpeg'))window.nativeBed=this;
+         if(this.src.startsWith('data:audio/mpeg')||this.src.startsWith('blob:'))window.nativeBed=this;
          return play.apply(this,args);
        };
      });

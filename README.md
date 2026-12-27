@@ -1,6 +1,6 @@
 # 二爷，换大盏！
 
-[和关羽对饮](https://tipiger.github.io/guanyu-duel/)　·　[听名台词](https://tipiger.github.io/guanyu-duel/#voices)　·　[四张小游戏牌](https://tipiger.github.io/guanyu-duel/#minis)　·　[下载离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/index.html)
+[和关羽对饮](https://tipiger.github.io/guanyu-duel/)　·　[听名台词](https://tipiger.github.io/guanyu-duel/#voices)　·　[四张小游戏牌](https://tipiger.github.io/guanyu-duel/#minis)　·　[下载离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/offline.html)
 
 **把最烈的酒点着，再插上标。这杯就归关羽了。**
 
@@ -88,9 +88,9 @@
 
 ## 离线与声音
 
-下载[离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/index.html)，用浏览器打开即可玩。对局、普通通关记录、战绩和排行榜自动保存在当前浏览器。用同一浏览器和原地址再打开，可继续上次进度。离线文件建议保留原路径。隐私窗口、禁止本地存储或清除网站数据都会影响续档，存档状态可在菜单中查看。
+下载[离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/offline.html)，用浏览器打开即可玩。对局、普通通关记录、战绩和排行榜自动保存在当前浏览器。用同一浏览器和原地址再打开，可继续上次进度。离线文件建议保留原路径。隐私窗口、禁止本地存储或清除网站数据都会影响续档，存档状态可在菜单中查看。
 
-网页版先加载酒桌和开场原声。右上角喇叭有金点时，配乐、台词和牌面插图还在加载，已经可以选杯出牌。慢网下，当前模式的配乐就绪后会自动接入，静音或手动暂停时保持安静。台词列表中亮起的条目可以试听。想离线游玩，请把整个单页下载完。
+离线单页也可以边下载边玩。右上角喇叭有金点时，配乐、台词和牌面插图还在加载，已经可以选杯出牌。慢网下，当前模式的配乐就绪后会自动接入，静音或手动暂停时保持安静。台词列表中亮起的条目可以试听。想保存单页，请把整个文件下载完。
 
 **171 段原声随单页离线播放。** 44 张特殊牌、24 条本轮规则和 99 条情境接话都有录音，共 167 个梗。包括 131 段原声短句、39 段相关场景和 1 段扣碗声。外号和二创梗有些配的是相关场景对白。可查[逐条来源与时间码](docs/台词来源.md)。 声音设置可以单独调整台词音量，调到零保留音乐和操作声。同轮同一句只自动播放一次。台词响起时音乐暂时变轻，台词结束后恢复。切换到 2× 时台词保持原速，跳过动画会停止当前台词。
 
@@ -104,9 +104,24 @@
 
 普通和无尽的背景音乐可以分别在[声音设置](https://tipiger.github.io/guanyu-duel/#sound)中替换。自选文件只在当前浏览器内读取，不会上传。超过 32 MB 或无法写入浏览器存储的文件只在本次打开时可用。选择「恢复原曲」或「恢复内置」即可切回对应模式的默认音乐。
 
+## 在线版素材下载
+
+第一次进入普通或无尽模式，游戏会自动下载该模式的整包素材。弹窗显示已下载的字节数、百分比，以及台词、插图和配乐的完成数量。选 **收起到菜单** 就能边下边玩。菜单按钮下方的金线会随下载推进，打开 **菜单 → 素材下载** 可以查看两种模式的进度、暂停、继续或重试。切换查看不会切换对局，也不会启动另一个包。
+
+| 当前音质 | 普通模式 · 175 项 | 无尽模式 · 242 项 | 从普通补到无尽 | 两种模式合计 |
+| --- | ---: | ---: | ---: | ---: |
+| 标准 128 kbps | 7.12 MB | 10.05 MB | 4.21 MB | 11.33 MB |
+| 省流 96 kbps | 6.80 MB | 9.59 MB | 3.75 MB | 10.55 MB |
+
+上表只统计外置素材，两包共享 133 段台词和 41 张图，另有三句原声随网页内置。无尽模式多 35 段台词、32 张图，并使用独立的配乐。普通包未完成时也可进入无尽，游戏会优先下载当前模式和桌上需要的素材。暂停整包下载后，仍会按需加载当轮内容和手动点播的台词。试梗、残局和图鉴可能使用另一包的内容，可在联网时按需补齐。
+
+右上角喇叭可切换配乐音质、缓存两种模式或清理素材。静音只影响播放，已启动的整包下载仍会备齐音频。下载完成后再进入同一模式会跳过弹窗。等提示「本模式可离线游玩」后，即可用同一浏览器从原地址断网重开。清理素材会保留入口、对局、排行榜和本机替换曲。隐私模式、存储空间不足或清除网站数据可能影响离线使用。
+
+已有可用首页时，如果新首页在 0.8 秒内没传完，会先打开本地版本。下载在后台继续，校验完整后供下次访问使用。无法持久缓存的浏览器默认按需加载，仍可从菜单下载到当前页面。
+
 ## 开发
 
-用浏览器打开 `二爷换大盏.html` 可以运行分文件版。抽牌和对局状态在 `酒局/engine.js`，难度、卡池、得分和无尽牌效在 `酒局/酒量.js`，存档和榜单在 `酒局/存档.js`，逐笔结算在 `酒局/结算.js`，基础牌面在 `酒局/牌库.js`，小游戏和器物在 `酒局/小游戏.js` 和 `酒局/桌上道具.js`，音轨和过场在 `酒局/过场.js`。在项目根目录运行以下命令可重新生成单页，仅需 Python 3 标准库。
+用浏览器打开 `二爷换大盏.html` 可以运行分文件版。抽牌和对局状态在 `酒局/engine.js`，难度、卡池、得分和无尽牌效在 `酒局/酒量.js`，存档和榜单在 `酒局/存档.js`，逐笔结算在 `酒局/结算.js`，基础牌面在 `酒局/牌库.js`，小游戏和器物在 `酒局/小游戏.js` 和 `酒局/桌上道具.js`，音轨和过场在 `酒局/过场.js`。在项目根目录运行以下命令可单独生成离线版 `docs/offline.html`，仅需 Python 3 标准库。
 
 ```sh
 python3 scripts/build.py
@@ -120,6 +135,25 @@ python3 scripts/build.py
 
 用 `node scripts/test-endless-music.cjs --stream` 在本机分段发送同一份 HTML，测试素材尚未到齐时的出牌、暂停、补图、台词试听状态和无尽续档。测试结束后自动关闭本机服务。
 
-GitHub Pages 从 `main` 分支的 `docs/` 发布。修改源码后，一并更新 `docs/index.html`。
+GitHub Pages 从 `main` 分支的 `docs/` 发布。网页入口为 `docs/index.html`，下载链接指向 `docs/offline.html`。修改游戏源码或素材后，使用下方在线构建命令同步更新两版。
+
+### 生成和预览在线版
+
+在线构建需要 Python 3 和带 libmp3lame 的 FFmpeg。素材均来自仓库。以下命令在本机更新 `docs/` 中的在线入口、资源目录、Service Worker 和完整离线单页，并生成内容相同的在线目录 `output/在线版/` 和可独立部署的 `output/二爷换大盏-在线版.zip`。压缩包只包含在线版，构建不会推送到 GitHub。
+
+```sh
+python3 -B scripts/build_online.py
+python3 -B scripts/preview.py --port 18632 --open
+```
+
+预览服务只监听本机。复用同一端口即可沿用本机进度和缓存。加 `--kbps 540` 可模拟较慢的入口传输。直接双击在线版的 HTML 会受到本地文件读取限制，建议通过预览服务试玩。
+
+将整个在线目录部署在同一个 HTTPS 路径下，保留 `sw.js` 和资源子目录。建议为 HTML 和 JS 开启 gzip 或 Brotli，入口与 `sw.js` 使用 `Cache-Control: no-cache`，带指纹的媒体可设 `public, max-age=31536000, immutable`。媒体先发布，再更新入口。浏览器无法使用持久存储时仍可按需联网玩。
+
+用 `node scripts/test-mode-download.cjs` 检查两种模式的下载、收起、出牌、切换和续档，用 `node scripts/test-online.cjs` 检查慢网、点播、音质切换和重试，用 `node scripts/test-cache.cjs` 检查缓存与离线重开。三个脚本都会临时启动本地服务。预览运行时可用下列命令验证无尽配乐的真实回跳，附加 `--low` 检查省流档。以上浏览器测试都可设置 `TEST_BROWSER=webkit`。
+
+```sh
+GAME_URL=http://127.0.0.1:18632/ node scripts/test-endless-music.cjs --full --extras
+```
 
 本作是爱好者制作的三国题材小游戏。片段选自[新三国各种梗及名场面出处](https://www.bilibili.com/video/BV1b94y1X7am/)、[新三国的名梗名场面一览](https://www.bilibili.com/video/BV1EjhuzHEVT/)等社区合集及单独片段，另有落日七号、复读机长整理的[新三国语音梗片段](https://github.com/luori7hao/astrbot_plugin_xinsanguo_voice/tree/main/data/sound)，另有一声来自 [SoundMemes 的曹操片段](https://soundboard.pro/sounds/sound-610c14470d18/)。扣碗声来自[新三国百科「曹操盖饭」](https://newthreekingdoms.miraheze.org/wiki/曹操盖饭)。片段经裁剪和音量调整。原剧《三国》（2010）的画面、对白和音乐权利归相关权利人所有。

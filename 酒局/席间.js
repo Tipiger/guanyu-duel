@@ -4,6 +4,7 @@
  const esc=s=>String(s??'').replace(/[<>&"']/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
  const btn=(a,text,cls='',off=false)=>'<button data-a="'+a+'" class="'+cls+'" '+(off?'disabled':'')+'>'+text+'</button>';
  const items=window.SGDATA.items, media=director(),art=banquetArt();
+ const net=window.SGNetwork;
  const byId=new Map(items.map(x=>[x.id,x]));
  const read=(k,init)=>{try{return JSON.parse(localStorage.getItem('duel.v4.'+k))??init}catch{return init}};
  const store=(k,v)=>{try{localStorage.setItem('duel.v4.'+k,JSON.stringify(v))}catch{}};
@@ -34,6 +35,7 @@
    $('sound').setAttribute('aria-pressed',String(media.enabled));
    $('sound').toggleAttribute('data-loading',!!window.SGLOADING);
    $('sound').setAttribute('aria-label','声音设置，当前'+(media.enabled?'已开启':'已关闭')+(window.SGLOADING?'，音乐和台词加载中':''));
+   net?.music();
    $('speed').textContent=speed+'×';$('speed').setAttribute('aria-label','动画速度 '+speed+' 倍，点按切换');
  }
  // 每次新一轮只自动展开一次。原位规则可再点开，换酒和从试梗返回时不重复弹。
@@ -59,7 +61,7 @@
  }
  function showRule(auto=false){
    const s=game.s,x=s.event,box=$('briefing');
-   if(!x||busy||pulse||$('sheet').open||$('verdict').open||$('intro').open)return;
+   if(!x||busy||pulse||$('sheet').open||$('verdict').open||$('intro').open||$('assetDialog')?.open)return;
    if(auto&&(!['exchange','show'].includes(s.mode)||announced.get(s)===s.round))return;
    const desc=effect(x);
    const ms=auto?Math.min(4650,1820+desc.length*57):0;
@@ -79,6 +81,7 @@
  $('briefing').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();closeRule()}});
  function begin(reset=false,endless=false,fromHash=false){
    const firstVisit=!game;
+   net?.dismiss();
    intro.finish(false);
    if($('sheet').open)$('sheet').close();
    if($('verdict').open)$('verdict').close();
@@ -100,16 +103,22 @@
      else if(game===free&&game.s.over&&!$('sheet').open)verdict(game.s);
      else{fx.start(game.s);showRule(true)}
    }
-   if(firstVisit&&((!resumed&&!location.hash&&!touchMotion.matches)||location.hash==='#intro')){
-     return intro.start(resume);
+   function start(){
+     if(firstVisit&&((!resumed&&!location.hash&&!touchMotion.matches)||location.hash==='#intro')){
+       return intro.start(resume);
+     }
+     if(firstVisit||fromHash){
+       if(location.hash==='#sound')soundSettings();
+       if(location.hash==='#voices')voiceMenu();
+       if(location.hash==='#minis')miniMenu();
+     }
+     resume();
+     if(t?.type==='T'&&media.unlocked)media.playVoice(media.replyKey(t));
    }
-   if(firstVisit||fromHash){
-     if(location.hash==='#sound')soundSettings();
-     if(location.hash==='#voices')voiceMenu();
-     if(location.hash==='#minis')miniMenu();
-   }
-   resume();
-   if(t?.type==='T'&&media.unlocked)media.playVoice(media.replyKey(t));
+   // 仅正式模式入席时提示。快捷链接、试玩和残局保持直达，换局不重复打断。
+   if(net&&game===free&&!game.s.over&&(!location.hash||!firstVisit&&!fromHash))
+     net.enter(game.s.endless?'endless':'normal',start);
+   else start();
  }
  function go(hash){
    if($('sheet').open)$('sheet').close();
@@ -349,7 +358,8 @@
    replay.hidden=!key||s.mode==='mini';
    if(key){
      const clip=media.voices[key];
-     replay.disabled=!clip.audio;
+     replay.disabled=!clip.audio&&!net;
+     if(replay.dataset.key!==key)replay.removeAttribute('aria-busy');
      replay.dataset.key=key;
      replay.setAttribute('aria-pressed',String(media.voiceKey===key));
      replay.setAttribute('aria-label','听'+clip.actor+'原声，'+clip.title);
@@ -460,7 +470,7 @@
      btn('reset','<b>普通模式</b><small>从第一局开始</small>')+
      btn('endless','<b>无尽模式</b><small>'+(current?.endless&&current.over!=='loss'?'重新挑战':'全卡池 · 冲榜')+'</small>')+'</div>'+
      '<p class="saveStatus">'+(!archive.available?'浏览器未能存档，进度仅本次有效':current?'已自动存档 · '+levelName(current)+' · 第 '+current.round+' 轮':'任选一种模式开始对饮')+'</p>';
-   sheet('对局菜单','<div class="gameMenu">'+modes+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
+   sheet('对局菜单','<div class="gameMenu">'+modes+(net?.menu()||'')+'<div class="options">'+(game===free?'':row('free','返回对局','保留原进度'))+
      row('rank','无尽排行榜',archive.board.length?'最高 '+archive.board[0].score+' 分':'本地前 10 名')+
      row('record','战报',game===free?levelName(s):s.trial?'试梗':'残局')+
      row('collection','无尽新牌',countNew('cards')+' 手牌 · '+countNew('events')+' 规则')+
@@ -509,6 +519,7 @@
    const block=(title,list)=>'<h3>'+title+' · '+list.length+'</h3>'+list.map(x=>'<div class="cardInfo">'+art.print(x)+'<p><b>'+esc(x.short)+'</b><br>'+formatted(duelLevels.text(view,x))+'</p></div>').join('');
    sheet('无尽新牌','<p>以下是无尽第 '+(view.stage?view.stage-2:1)+' 局的牌效。上限变化保持到本次无尽结束。</p>'+
      block('改变酒量',cards.filter(special))+block('其他手牌',cards.filter(x=>!special(x)))+block('本轮规则',group('E')));
+   net?.collection();
  }
  function ranking(){
    const s=free.s,board=archive.board;
@@ -563,7 +574,7 @@
    const muted=!media.enabled?'声音已关闭':!media.volume?'总音量为零':!media.voiceLevel?'台词音量为零':'';
    const tabs=['全部','对饮','出牌','结算','接话'].map((title,i)=>'<button data-group="'+title+'" aria-pressed="'+!i+'">'+title+'</button>').join('');
    const rows=voiceIndex.map(({key,v})=>{
-     const hear='<button class="voicePlay" data-a="hear-'+key+'" '+(v.audio?'':'disabled title="原声加载中"')+' aria-pressed="false" style="--length:'+v.ms+'ms">'+
+     const hear='<button class="voicePlay" data-a="hear-'+key+'" '+(v.audio||net?'':'disabled title="原声加载中"')+' aria-pressed="false" style="--length:'+v.ms+'ms">'+
        '<span class="playMark" aria-hidden="true"></span><span class="voiceText"><span class="voiceActor">'+esc(v.actor)+'</span> '+
        '<b>'+esc(v.title)+'</b><small>'+esc(v.when)+'</small></span></button>';
      const label=v.trial==='intro'?'开场':'试玩';
@@ -605,7 +616,7 @@
      $('sheetbody').scrollTop=0;
      $('voiceNote').hidden=false;return;
    }
-   const started=media.playVoice(key,()=>button.setAttribute('aria-pressed','false'));
+   const started=media.playVoice(key,()=>button.setAttribute('aria-pressed','false'),true);
    if(started)button.setAttribute('aria-pressed','true');
    else{
      const note=$('voiceNote');note.textContent='当前无法播放，请稍后再试。';note.hidden=false;
@@ -640,11 +651,12 @@
     '<label>背景乐 <input type="range" min="0" max="100" value="'+Math.round(media.level*100)+'" id="musicLevel"></label>'+
     '<label>台词 <input type="range" min="0" max="100" value="'+Math.round(media.voiceLevel*100)+'" id="voiceLevel"></label></div></div>'+
     btn('voices','<b>名台词原声</b><small>试听 '+voiceCount+' 段 ›</small>','listitem')+
-    loadNote()+block(media.themeKey)+block('slide')+
+    loadNote()+(net?.panel()||'')+block(media.themeKey)+block('slide')+
     '<p class="soundHint" role="status" id="soundMessage">'+esc(message||'普通与无尽的背景乐可分别替换，仅在当前浏览器生效。视频只播放声音，文件不上传。超过 32 MB 的文件仅本次有效。')+'</p>');
-   $('loudness').oninput=ev=>media.setVolume(+ev.target.value/100);
-   $('musicLevel').oninput=ev=>media.setLevel(+ev.target.value/100);
-   $('voiceLevel').oninput=ev=>media.setVoiceLevel(+ev.target.value/100);
+   net?.plan();
+   $('loudness').oninput=ev=>{media.setVolume(+ev.target.value/100);net?.plan()};
+   $('musicLevel').oninput=ev=>{media.setLevel(+ev.target.value/100);net?.music()};
+   $('voiceLevel').oninput=ev=>{media.setVoiceLevel(+ev.target.value/100);net?.plan()};
    for(const r of $('sheetbody').querySelectorAll('[data-range]')){
      const key=r.dataset.range,n=r.nextElementSibling;
      const set=value=>{
@@ -675,6 +687,7 @@
      media.unlock();
      if($('soundMessage'))$('soundMessage').textContent='正在读取本机音轨…';
      const saved=await media.attach(key,file);
+     net?.music();
      const hint=media.clips.get(key)?.intro?'已读取循环点，前奏只播一次。':'可设置循环起点和终点。';
      if($('soundMessage')&&$('sheet').open&&(key==='slide'||key===media.themeKey))soundSettings((saved?'已保存在本机浏览器。':'仅本次打开时有效。')+(key!=='slide'?(media.enabled?hint:'请开启声音。'):'设定原声起止时间后可试听，最长 12 秒。'),key);
    }catch(err){if($('soundMessage')&&$('sheet').open){input.value='';$('soundMessage').textContent=err.message;$('soundMessage').scrollIntoView({block:'nearest'})}}
@@ -711,6 +724,7 @@
    filter();
  }
  function checkpoint(){
+   net?.plan(game.s);
    if(game!==free)return;
    archive.save(free);
    document.body.classList.toggle('storageOff',!archive.available);
@@ -743,6 +757,7 @@
    switch(a){
      case 'expandRule':return showRule();
      case 'menu':return menu();
+     case 'assets':return net?.downloads();
      case 'replayIntro':
        $('sheet').close();media.stopVoice();media.stopTrack();
        intro.start();return;
@@ -750,7 +765,7 @@
        const key=$('quoteVoice').dataset.key;
        if(media.voiceKey===key)media.stopVoice();
        else if(!media.enabled||!media.volume||!media.voiceLevel)soundSettings('请先开启声音并调高台词音量。');
-       else media.playVoice(key);
+       else media.playVoice(key,null,true);
        return;
      }
      case 'played':return played();
@@ -776,6 +791,9 @@
      case 'speed':speed=speed===2?1:2;syncSound();store('speed',speed);media.sfx('tap');return;
      case 'sound':media.stopTrack();media.stopVoice();return soundSettings();
      case 'pauseBgm':media.pauseTheme(!media.paused);soundSettings();return;
+     case 'music128':case 'music96':net?.quality(+a.slice(5));return;
+     case 'retryMedia':net?.retry();return;
+     case 'cacheAll':case 'cacheClear':net?.cache(a);return;
      case 'mute':media.toggle();syncSound();soundSettings();if(media.enabled)media.sfx('glass');return;
      case 'free':return go('');
      case 'nextT':return go(items[s.trial.rank].id);
@@ -827,7 +845,7 @@
          $('soundMessage').textContent=a==='preview-theme'?hint:'正在试听提示音。';
          media.playTrack(a.slice(8),true).then(ok=>{if(!ok&&$('soundMessage')&&$('sheet').open)$('soundMessage').textContent='试听未开始，请重试或更换音频。'});return;
        }
-       if(a.startsWith('clear-')){media.attach(a.slice(6),null).then(()=>{if($('soundMessage')&&$('sheet').open)soundSettings(a==='clear-remix'?'已恢复《换大盏 Remix》。':a==='clear-theme'?'已恢复《关羽之歌》原曲。':window.SGAUDIO.slide?'已恢复原声。':'已移除，提示音不再播放。')});return}
+       if(a.startsWith('clear-')){media.attach(a.slice(6),null).then(()=>{net?.music();if($('soundMessage')&&$('sheet').open)soundSettings(a==='clear-remix'?'已恢复《换大盏 Remix》。':a==='clear-theme'?'已恢复《关羽之歌》原曲。':window.SGAUDIO.slide?'已恢复原声。':'已移除，提示音不再播放。')});return}
    }
  }
  async function run(a,el,input){
@@ -1094,11 +1112,12 @@
  });
  window.addEventListener('resize',fit);
  // 单页边下载边玩。素材到齐时只更新对应的图、试听键和当前曲目，绝不重开已进行的酒局。
- if(window.SGLOADING)window.SGReceive=({songs,voices,photos,complete})=>{
+ if(window.SGLOADING||net)window.SGReceive=({songs,voices,photos,complete})=>{
    if(songs){
+     const replacing=!!window.SGAUDIO[media.themeKey];
      Object.assign(window.SGAUDIO,songs);
      if(songs[media.themeKey]){
-       media.trackReady();
+       media.trackReady(replacing);
        const preview=$('sheetbody').querySelector('[data-a="preview-theme"]');
        if(preview)preview.disabled=false;
      }
@@ -1123,6 +1142,8 @@
      $('loadingNote')?.remove();syncSound();
    }else if($('loadingNote'))$('loadingNote').textContent=loadText();
  };
+ net?.bind(media);
  banquetNight({$,motion:touchMotion});
  syncSound();begin();
+ window.SGPour?.ready();
 })();

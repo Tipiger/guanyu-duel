@@ -1,0 +1,44 @@
+<dialog id="assetDialog" aria-labelledby="assetTitle" aria-describedby="assetHint" data-mode="normal">
+ <h2 id="assetTitle">素材下载</h2>
+ <div class="assetTabs" role="group" aria-label="查看模式下载进度">
+   <button id="assetNormal" aria-pressed="true">普通模式</button>
+   <button id="assetEndless" aria-pressed="false">无尽模式</button>
+ </div>
+ <div class="assetScene">
+  <svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="assetSky" x2="0" y2="1"><stop stop-color="var(--skyA)"/><stop offset="1" stop-color="var(--skyB)"/></linearGradient>
+    <path id="assetStar" d="M0-5 Q0 0 4 0 Q0 0 0 5 Q0 0-4 0 Q0 0 0-5Z"/>
+   </defs>
+   <path fill="url(#assetSky)" d="M0 0H400V138H0Z"/>
+   <g fill="var(--sun)">
+    <circle class="assetDay" cx="68" cy="67" r="26"/>
+    <path class="assetNight" d="M78 32A24 24 0 1 0 96 65A22 22 0 0 1 78 32Z"/>
+    <g class="assetNight"><use href="#assetStar" x="32" y="46"/><use href="#assetStar" x="123" y="22"/><use href="#assetStar" x="327" y="14"/><use href="#assetStar" x="376" y="31"/></g>
+   </g>
+   <path fill="var(--ridge)" d="M0 44L25 59L37 52L70 78L88 65L98 70L139 52L201 99L274 70L299 78L332 48L342 51L383 29L400 35V124H0Z"/>
+   <path fill="var(--hill)" d="M0 62L31 74L38 69L83 94L102 81L125 87L165 76L235 101L291 79L307 84L326 66L356 78L400 50V118H0Z"/>
+   <path fill="var(--shore)" d="M0 82L15 78L43 90L69 91L100 108L24 111L0 108ZM260 107L300 97L315 86L343 89L367 74L400 76V112L350 109Z"/>
+   <g fill="var(--shore)">
+    <path d="M307 96V71H337V92ZM298 71Q317 68 322 57Q326 68 346 71L341 76H303ZM303 57Q317 54 322 44Q327 54 341 57L336 61H308ZM312 58H332V70H312ZM321 39H323V48H321Z"/>
+    <path d="M0 126L127 128L47 132L0 131M400 127L282 129L340 131L400 131"/>
+   </g>
+   <path d="M315 79V85M322 79V86M329 79V85M319 63V66M325 63V66" stroke="var(--sun)" stroke-width="3"/>
+   <g fill="none" stroke-linecap="round" stroke="var(--sun)">
+    <path d="M7 38H25Q32 38 33 33Q38 24 46 30Q54 30 54 38H68M80 48H101Q112 48 113 42Q115 38 124 40H144M260 35H286Q297 35 296 30Q302 21 310 26H329M353 56H385" opacity=".6"/>
+    <g class="assetWaves" opacity=".8"><path d="M25 116H68M79 116H95M5 121H25M51 121H87M64 125H74M300 114H344M356 114H373M326 119H364M380 120H395M313 125H338"/><path d="M115 65q-2-5-8-5q7-1 8 5q2-7 9-7M101 58q-2-4-6-4q5-1 6 4q2-5 7-5"/></g>
+   </g>
+  </svg>
+  <div id="assetMeter" role="progressbar" aria-label="素材下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <strong id="assetPercent">0%</strong><span id="assetState" role="status">准备中</span>
+  </div>
+ </div>
+ <div class="assetNumbers"><span id="assetBytes"></span><span id="assetCount"></span></div>
+ <div class="assetDetails">
+   <span>台词<b id="asset-lines"></b></span>
+   <span>插图<b id="asset-art"></b></span>
+   <span>配乐<b id="asset-music"></b></span>
+ </div>
+ <p id="assetHint"></p>
+ <div class="assetActions"><button id="assetToggle">暂停下载</button><button id="assetMinimize">收起到菜单</button></div>
+</dialog>

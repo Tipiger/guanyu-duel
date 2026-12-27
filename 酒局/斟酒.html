@@ -1,0 +1,163 @@
+<style>
+html,body{margin:0;background:#071e20}
+#pourScene{--lit:#f5d092;--fill:0;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;color:#ffedc5;isolation:isolate;text-align:center;background:radial-gradient(ellipse 62% 62% at 50% 45%,#154d45 0,#0a2d2d 52%,#05191e 100%);font:15px/1.4 "Songti SC","STSong",SimSun,serif}
+#pourScene *{box-sizing:border-box}
+#pourScene .fold{display:grid;justify-items:center;position:relative;width:min(100%,490px,68vh);width:min(100%,490px,68dvh);padding:0 5px;container-type:inline-size}
+#pourScene .fold:before,#pourScene .fold:after{content:"";width:1px;height:93%;top:3%;position:absolute;background:linear-gradient(transparent,#d1b57a54,transparent)}
+#pourScene .fold:before{left:4%}#pourScene .fold:after{right:4%}
+#pourScene .caption{font:700 clamp(24px,8vw,37px)/1.3 "Songti SC","STSong",SimSun,serif;letter-spacing:.09em;white-space:nowrap;text-shadow:0 3px 0 #051f20}
+#pourScene .hall{display:flex;align-items:center;gap:12px;color:var(--lit);font-size:13px;letter-spacing:.3em;margin-bottom:13px}
+#pourScene .hall:before,#pourScene .hall:after{content:"";display:block;width:35px;height:1px;background:linear-gradient(90deg,transparent,#ddb16b)}
+#pourScene .hall:after{transform:rotate(180deg)}
+#pourScene .scene{width:100%;overflow:visible;display:block;margin:1% 0 0}
+#pourScene .pourRow{display:flex;align-items:baseline;justify-content:space-between;width:61%;color:var(--lit);font-weight:600;font-size:15px;letter-spacing:.15em}
+#pourScene .num{font:italic 20px/1.3 Georgia,serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#pourScene .meterRail{position:relative;margin:12px 0 8px;width:61%;height:3px;background:#31544a;box-shadow:0 1px #011817}
+#pourScene .meterRail:before,#pourScene .meterRail:after{content:"";position:absolute;width:6px;height:6px;top:-2.5px;background:#c28345;border:1px solid #f0d89d;transform:rotate(45deg)}
+#pourScene .meterRail:before{left:-9px}#pourScene .meterRail:after{right:-9px}
+#pourScene .meterRail i{height:100%;display:block;transform:scaleX(var(--fill));transform-origin:left;background:linear-gradient(90deg,#b3612c,#f7bc60 52%,#ffefb7);box-shadow:0 0 9px #fbc05270}
+#pourScene .nectar{transform:scale(var(--wine,.19));transform-origin:194px 253px}
+#pourScene .stalled{position:absolute;width:100%;top:103%;font:14px/1.4 sans-serif;color:#dae5ce}
+#pourScene .stalled[hidden]{display:none}
+#pourScene .stalled button{min-height:40px;border:0;background:none;color:#ffd785;padding:0 7px;text-decoration:underline;cursor:pointer;font:inherit}
+@media(prefers-reduced-motion:no-preference){
+ #pourScene .meterRail i,#pourScene .nectar{transition:transform .26s ease-out}
+ #pourScene .flow{stroke-dasharray:12 45 4 38;animation:cellarWine .88s linear infinite}
+ #pourScene .echo{transform-origin:190px 253px;animation:cellarEcho 1.55s ease-out infinite}
+ #pourScene .echo.late{animation-delay:-.76s}
+ #pourScene .cloud{animation:cellarMist 9s ease-in-out infinite alternate}
+ #pourScene .glow{animation:cellarGlint 2.7s ease-in-out infinite alternate}
+ #pourScene .spark{transform-origin:190px 253px;animation:cellarSplash .82s ease-out infinite}
+ #pourScene .spark.late{animation-delay:-.41s}
+ @keyframes cellarWine{to{stroke-dashoffset:-198}}
+ @keyframes cellarEcho{0%{opacity:0;transform:scale(.08)}22%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+ @keyframes cellarMist{to{transform:translateX(13px)}}
+ @keyframes cellarGlint{from{opacity:.35}to{opacity:1}}
+ @keyframes cellarSplash{0%{opacity:0;transform:scale(.4) translateY(13px)}45%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5) translateY(11px)}}
+}
+@media(max-height:460px){
+ #pourScene .hall{display:none}#pourScene .caption{font-size:20px}
+ #pourScene .fold{width:min(95%,63vh)}
+ #pourScene .pourRow,#pourScene .meterRail{width:78%}
+ #pourScene .pourRow{font-size:12px}#pourScene .num{font-size:16px}
+ #pourScene .meterRail{margin:6px 0}
+ #pourScene .stalled{font-size:12px;top:99%}
+}
+</style>
+<div id="pourScene">
+ <div class="fold">
+  <div class="hall">江 上 酒 宴</div>
+  <div class="caption">二爷，换大盏！</div>
+  <svg viewBox="0 0 390 354" class="scene" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <defs>
+    <linearGradient id="pcMoon" x2=".2" y2="1"><stop stop-color="#ffeab5"/><stop offset=".53" stop-color="#efb35f"/><stop offset="1" stop-color="#c66535"/></linearGradient>
+    <linearGradient id="pcBronze"><stop stop-color="#965026"/><stop offset=".2" stop-color="#ffdb87"/><stop offset=".47" stop-color="#e3a349"/><stop offset=".71" stop-color="#ffe999"/><stop offset="1" stop-color="#935526"/></linearGradient>
+    <linearGradient id="pcGlaze" x2=".87" y2=".3"><stop stop-color="#4c9879"/><stop offset=".28" stop-color="#25685a"/><stop offset=".67" stop-color="#073d3a"/><stop offset="1" stop-color="#082828"/></linearGradient>
+    <linearGradient id="pcLacquer" x2=".5" y2="1"><stop stop-color="#ef7344"/><stop offset=".55" stop-color="#ac3223"/><stop offset="1" stop-color="#47161b"/></linearGradient>
+    <radialGradient id="pcSurface" cx=".36" cy=".3"><stop stop-color="#ffdc73"/><stop offset=".44" stop-color="#d56222"/><stop offset="1" stop-color="#8d151b"/></radialGradient>
+    <radialGradient id="pcHalo"><stop stop-color="#ffda8c" stop-opacity=".28"/><stop offset="1" stop-color="#f7ad4a" stop-opacity="0"/></radialGradient>
+    <clipPath id="pcSky"><circle cx="195" cy="157" r="126"/></clipPath>
+    <path id="pcEar" d="M112 244Q72 236 69 252Q67 267 91 271L124 277 126 267 95 263Q78 262 80 254Q83 248 111 255Z"/>
+    <path id="pcShine" d="M0 -8Q1 -1 6 0Q1 1 0 8Q-1 1 -6 0Q-1 -1 0 -8" fill="#ffe8a6"/>
+    <path id="pcSpiral" d="M0 0h20v-12H6v7h8M-1-6v-12h26V1"/>
+    <path id="pcPour" d="M171 118C170 126 184 131 187 149C191 173 188 213 190 252"/>
+   </defs>
+   <circle cx="165" cy="139" r="160" fill="url(#pcHalo)"/>
+   <circle cx="195" cy="157" r="132" stroke="#f1c577" opacity=".3"/>
+   <circle cx="195" cy="157" r="126" fill="#23564b" stroke="#e6b767"/>
+   <g clip-path="url(#pcSky)">
+    <circle cx="148" cy="128" r="77" fill="url(#pcMoon)"/>
+    <circle cx="148" cy="128" r="82" stroke="#ffc16e" opacity=".6"/>
+    <path d="M42 133L82 107 102 128 111 119 151 158 166 148 188 163 211 143 228 153 267 113 300 126 343 105V207H42Z" fill="#c0804f"/>
+    <path d="M52 155L84 129 100 143 118 137 160 169 179 160 200 176 219 158 237 162 270 138 291 147 327 122V248H52Z" fill="#729073"/>
+    <path d="M46 146L102 185 125 171 152 191 186 202 212 183 231 186 257 167 281 178 323 146V244H46Z" fill="#376858"/>
+    <path d="M32 173Q68 185 105 194L144 205 196 217 268 206 333 179V288H32Z" fill="#155049"/>
+    <g stroke="#ffeab1" opacity=".58" stroke-width="1.3">
+     <path d="M76 203h51m-25 5h61m-16-4h24m42 2h35m-9 4h43m-153 6h36m-12 5h27m24 1h13m-101 7h54m52 1h49"/>
+    </g>
+    <g fill="#0d3935">
+     <path d="M45 181L95 173 132 193 149 196 160 201 35 200ZM230 218Q264 209 283 190L313 163 340 181 336 218Z"/>
+     <path d="M88 170V144H114V181ZM79 145Q100 143 101 131Q104 140 123 145L117 149H84ZM84 133Q98 132 101 120Q106 132 118 133L114 136H87ZM92 135H110V146H92Z"/>
+     <path d="M101 115V132" stroke="#0c3530" stroke-width="2"/>
+     <path d="M93 154V162M100 154V162M107 154V162M101 138V141" stroke="#ffcb72" stroke-width="2.7"/>
+    </g>
+    <path d="M131 102q7-2 10 4q4-8 12-8m-34 13q4-1 6 2q2-5 6-5" stroke="#765139" stroke-width="1.5"/>
+   </g>
+   <g class="cloud" stroke="#f9d594" stroke-width="1.6" opacity=".75">
+    <path d="M24 99h66q15-1 12-9q-2-6-9-4q-5-18-20-3q-9-3-12 5H42m-4 18h21m9 0h41m-35-13h17"/>
+    <path d="M269 187h84q8 0 6-6q-1-4-9-3q-4-13-16-7q-6-15-19-5q-5 3-6 10h-16m20 4h24m-31 13h44"/>
+   </g>
+   <g class="glow"><use href="#pcShine" x="93" y="49"/><use href="#pcShine" x="337" y="108"/><use href="#pcShine" x="58" y="212"/><use href="#pcShine" x="263" y="227"/></g>
+   <!-- 青釉提梁壶，壶嘴与酒线在同一坐标系内。 -->
+   <g stroke="#102d26" stroke-width="2.5">
+    <path d="M260 74C257 29 291 13 312 26C347 48 335 88 300 118L290 106C321 86 334 44 305 35C283 28 268 50 274 74" fill="url(#pcBronze)"/>
+    <path d="M221 127Q208 149 188 129L180 119 167 122 162 116 184 104Q195 118 212 105" fill="url(#pcGlaze)"/>
+    <path d="M183 104L163 116M166 121L184 110" stroke="#f4c477" stroke-width="3"/>
+    <g transform="rotate(-32 255 98)">
+     <path d="M234 64L231 53H278L275 64C275 73 310 72 310 113Q307 145 283 151H228Q200 140 200 112C200 78 234 72 234 64Z" fill="url(#pcGlaze)"/>
+     <path d="M224 52Q228 42 249 42V36Q243 26 255 26Q267 26 261 36V42Q281 42 285 52Z" fill="#18705b"/>
+     <path d="M227 51H282V58H227ZM222 144Q251 149 288 144L285 154H225Z" fill="url(#pcBronze)"/>
+     <path d="M234 67Q253 70 275 67M212 88Q254 96 298 88M205 122Q255 134 306 122" stroke="#f9cf75" stroke-width="2"/>
+     <path d="M208 96Q252 103 303 96M206 116Q254 127 308 116" stroke="#e9ae57" stroke-width="1"/>
+     <g transform="translate(216 115) scale(.94 .78)" stroke="#e7ad56" stroke-width="2">
+      <use href="#pcSpiral"/><use href="#pcSpiral" x="29" y="2"/><use href="#pcSpiral" x="58"/>
+     </g>
+     <path d="M228 77Q218 81 213 91M211 100L210 106M237 46L245 44" stroke="#beebc6" stroke-width="3" opacity=".8"/>
+     <path d="M250 33Q254 29 259 32" stroke="#ffda86"/>
+    </g>
+   </g>
+   <ellipse cx="195" cy="317" rx="114" ry="12" fill="#041917" opacity=".62"/>
+   <g fill="url(#pcBronze)" stroke="#512b16" stroke-width="2">
+    <use href="#pcEar"/><use href="#pcEar" transform="translate(390 0) scale(-1 1)"/>
+    <path d="M157 297L153 312Q195 323 237 312L233 297Z"/>
+    <path d="M103 252Q111 307 195 308Q279 307 287 252Z" fill="url(#pcLacquer)"/>
+    <path d="M112 275Q195 304 278 275L266 289Q195 311 124 289Z" fill="#162b25" stroke="#f1a756"/>
+    <ellipse cx="195" cy="252" rx="94" ry="24"/>
+    <ellipse cx="195" cy="251" rx="85" ry="18" fill="#431822" stroke="#8b431e"/>
+    <ellipse cx="195" cy="254" rx="81" ry="15.5" fill="#81191c" stroke="none"/>
+    <ellipse class="nectar" cx="195" cy="253" rx="82" ry="15" fill="url(#pcSurface)" stroke="#fab257" stroke-width="1.4"/>
+   </g>
+   <path d="M123 245Q143 237 172 237M144 263L151 264M131 279Q153 287 170 288" stroke="#ffed9a" stroke-width="2.3"/>
+   <path d="M186 293L195 286 204 293 195 300Z" fill="#e3aa5a" stroke="#ffd786"/>
+   <use href="#pcPour" stroke="#923e20" stroke-width="6"/>
+   <use href="#pcPour" stroke="#ffbe4e" stroke-width="4.6"/>
+   <use href="#pcPour" stroke="#fff3b0" stroke-width="2" class="flow"/>
+   <g stroke="#ffedaa" stroke-width="1.6">
+    <ellipse class="echo" cx="190" cy="253" rx="63" ry="10"/>
+    <ellipse class="echo late" cx="190" cy="253" rx="63" ry="10"/>
+    <path class="spark" d="M179 245L174 239M200 241L204 237"/>
+    <path class="spark late" d="M162 238l-3-2M210 232l3-5"/>
+   </g>
+  </svg>
+  <div class="pourRow"><span id="pourWord">温盏</span><span class="num" id="pourCount">0%</span></div>
+  <div class="meterRail" role="progressbar" aria-label="酒局加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <div class="stalled" hidden role="status"><span>连接较慢，还在等候。</span><button type="button">重新加载</button></div>
+ </div>
+</div>
+<script>
+window.SGPour=(()=>{
+ const scene=document.getElementById('pourScene'),note=scene.querySelector('.stalled');
+ let timer;
+ function slow(failed=false){
+   note.querySelector('span').textContent=failed?'酒局未能载入。':'连接较慢，还在等候。';
+   note.hidden=false;
+ }
+ note.querySelector('button').onclick=()=>location.reload();
+ function step(n){
+   n=Number(n);clearTimeout(timer);note.hidden=true;
+   timer=setTimeout(slow,12000);
+   scene.style.setProperty('--fill',n/100);
+   scene.style.setProperty('--wine',.19+.0081*n);
+   scene.querySelector('.meterRail').setAttribute('aria-valuenow',String(n));
+   document.getElementById('pourCount').textContent=n+'%';
+   document.getElementById('pourWord').textContent=n<24?'温盏':n<49?'摆席':n<84?'斟酒':'请二爷入席';
+ }
+ function failed(){clearTimeout(timer);slow(true)}
+ document.addEventListener('DOMContentLoaded',failed);
+ function ready(){
+   clearTimeout(timer);document.removeEventListener('DOMContentLoaded',failed);
+   scene.remove();delete window.SGPour;
+ }
+ return {step,ready};
+})();
+</script>

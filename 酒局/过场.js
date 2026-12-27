@@ -3,6 +3,7 @@
 const cues=window.BANQUET_CUES||{};
 function director(){
  const stage=document.getElementById('stage'),screen=document.getElementById('screen');
+ const net=window.SGNetwork;
  let enabled=true,playing=[],music,revision=0,idle,context;
  try{enabled=localStorage.getItem('duel.sound')!=='off'}catch{}
  function unlock(){
@@ -97,6 +98,7 @@ function director(){
  function stopVoice(){
    const old=voice;if(!old)return;
    voice=null;
+   if(old.pending){clearTimeout(old.timer);net.waiting(old.key,false)}
    if(old.node){
      const now=context.currentTime;
      old.gain.gain.setTargetAtTime(.0001,now,.003);
@@ -106,12 +108,25 @@ function director(){
    syncLevel();old.done?.(false);
  }
  // 先占位再解码。跳过、切关、静音或连续点试听都会令旧请求失效。
- function playVoice(key,done){
+ function playVoice(key,done,manual=false){
    const clip=voices[key];
-   if(!clip?.audio||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
+   if(!clip||(!clip.audio&&!net)||!enabled||!volume||!voiceLevel||!master||document.hidden||playing.length)return 0;
    stopVoice();
    const entry=voice={key,done};
-   decodeTrack('voice/'+key).then(buffer=>{
+   const pending=!clip.audio;
+   async function read(){
+     if(pending){
+       entry.pending=true;net.waiting(key,true);
+       // 自动对白错过动作就略过。手动试听可一直等到成功、失败或再次点按。
+       if(!manual)entry.timer=setTimeout(()=>{if(voice===entry)stopVoice()},600);
+       const ok=await net.voice(key,manual);
+       if(voice!==entry)return;
+       clearTimeout(entry.timer);entry.pending=false;net.waiting(key,false,!ok&&manual);
+       if(!ok)return;
+     }
+     return decodeTrack('voice/'+key);
+   }
+   read().then(buffer=>{
      if(voice!==entry)return;
      if(!buffer||!enabled||!volume||!voiceLevel||document.hidden){stopVoice();return}
      const node=context.createBufferSource(),gain=context.createGain();
@@ -125,7 +140,8 @@ function director(){
      // 切关和换试听都会先停旧句。即使新片段已缓存，也让上一句先淡出。
      syncLevel();node.start(Math.max(context.currentTime,silenceAt));
    }).catch(()=>{if(voice===entry)stopVoice()});
-   return clip.ms;
+   // 还在等网络时不按整段对白的长度延迟结算。
+   return pending&&!manual?1:clip.ms;
  }
  function setLevel(n){
    level=Math.max(0,Math.min(1,+n||0));
@@ -147,6 +163,7 @@ function director(){
    if(old.el){
      clearInterval(old.timer);old.el.ontimeupdate=old.el.onended=null;
      old.el.pause();old.el.removeAttribute('src');old.el.load();
+     if(old.objectUrl)URL.revokeObjectURL(old.objectUrl);
    }
    if(fade&&old.node&&!old.el&&context.state==='running'){
      const now=context.currentTime;
@@ -215,7 +232,9 @@ function director(){
    }catch{
      // 长音频和长视频用浏览器的原生音频通道播放，只读本机文件。
      if(!current())return false;
-     const el=entry.el=new Audio(track?.url||'data:audio/mpeg;base64,'+window.SGAUDIO[key]);
+     const data=window.SGAUDIO[key];
+     if(!track?.url&&data instanceof ArrayBuffer)entry.objectUrl=URL.createObjectURL(new Blob([data],{type:'audio/mpeg'}));
+     const el=entry.el=new Audio(track?.url||entry.objectUrl||'data:audio/mpeg;base64,'+data);
      el.preload='auto';el.playsInline=true;
      el.loop=!track||offset===0&&Math.abs(end-track.duration)<.02;
      if(context&&master&&context.createMediaElementSource){
@@ -291,7 +310,7 @@ function director(){
    if(builtInRemix)return builtInRemix;
    const prefix=window.SGAUDIO.remix?.slice(0,4*Math.ceil(65536/3));
    if(!prefix)return null;
-   const intro=readThemeLoop(Uint8Array.from(atob(prefix),c=>c.charCodeAt(0)).buffer);
+   const intro=readThemeLoop(prefix instanceof ArrayBuffer?prefix:Uint8Array.from(atob(prefix),c=>c.charCodeAt(0)).buffer);
    if(intro)builtInRemix={intro,offset:intro.start,end:intro.end,duration:intro.end};
    return builtInRemix;
  }
@@ -389,6 +408,7 @@ function director(){
  async function readAudio(key,override,audio){
    let data;
    if(override)data=await override.file.arrayBuffer();
+   else if(audio instanceof ArrayBuffer)data=audio.slice(0);
    else{
      const raw=atob(audio),bytes=new Uint8Array(raw.length);
      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -396,7 +416,7 @@ function director(){
    }
    const buffer=await context.decodeAudioData(data);
    if(key==='theme'&&!override)joinTheme(buffer);
-   if(clips.get(key)===override&&(!(key in positions)||key===themeKey)){
+   if(clips.get(key)===override&&(!(key in positions)||key===themeKey&&(override||audio===window.SGAUDIO[key]))){
      buffers.set(key,{item:override,buffer});
      // 试听整本台词时，手机只保留最近 12 段解码后的对白。常驻音乐和自选音轨不淘汰。
      if(key.startsWith('voice/')){
@@ -557,7 +577,13 @@ function director(){
    try{localStorage.setItem('duel.sound',enabled?'on':'off')}catch{}
  }
  return {run,stop,toggle,sfx,unlock,clips,clipNames,limits,attach,playTrack,stopTrack,tension,setVolume,setOffset,setEnd,setLevel,pauseTheme,visibility,ready,
-   selectTheme,get themeKey(){return themeKey},trackReady(){return startTheme()},
+   selectTheme,get themeKey(){return themeKey},trackReady(replacing=false){
+     if(replacing&&!clips.has(themeKey)){
+       // 切音质时等新文件到齐才接管，保留正在播放的时间点和暂停状态。
+       haltTheme(false,true);buffers.delete(themeKey);decoding.delete(themeKey);
+     }
+     return startTheme();
+   },
    voices,replyKey,playVoice,stopVoice,setVoiceLevel,get voiceLevel(){return voiceLevel},get voiceKey(){return voice?.key},
    get unlocked(){return !!master&&interacted&&enabled&&volume>0&&voiceLevel>0},
    get level(){return level},get paused(){return paused},get scene(){return scene},get volume(){return volume},get enabled(){return enabled}};

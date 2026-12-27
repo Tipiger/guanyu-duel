@@ -1,0 +1,124 @@
+/* 整个酒局随时可操作，提示附着在喇叭、牌画或正在试听的一行。 */
+#sound{position:relative}
+#sound[data-loading]::after{
+ inset:50% auto auto 50%;width:33px;height:33px;transform:translate(-50%,-50%);border-radius:50%;
+ background:conic-gradient(#ffcf74 var(--music-progress,0%),#e7c37739 0);
+ -webkit-mask:radial-gradient(circle closest-side,transparent 85%,#000 88%);mask:radial-gradient(circle closest-side,transparent 85%,#000 88%)
+}
+#sound[data-loading]::before{content:"";position:absolute;top:5px;left:calc(50% - 2px);width:4px;height:4px;border-radius:100%;background:#ffe6a9;box-shadow:0 0 7px #ffcd75;transform-origin:2px 17px}
+#sound[data-missing]:not([data-loading])::after{content:"!";position:absolute;right:1px;top:4px;font:700 11px/15px sans-serif;color:#2a1c11;background:#ffca72;border-radius:50%;width:15px;height:15px}
+#netPanel{margin:12px 0 4px;padding:10px 11px 9px;border-radius:8px;background:#092823;border:1px solid #b9ac6f50}
+.netChoice{display:flex;gap:6px}
+.netChoice button{min-width:0;flex:1;font-size:14px;gap:6px;font-weight:600;white-space:nowrap;border-radius:5px;border:1px solid #6592835e;background:#103731;color:#ccdbcd}
+.netChoice button[aria-pressed=true]{background:#58422a;border-color:#e6b863;color:#ffdf99;box-shadow:inset 0 0 0 2px #382819}
+.netChoice button:disabled{opacity:.55}
+.netChoice small{font:12px/1.2 sans-serif}
+.netRead,#netError{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;line-height:1.4}
+.netRead{padding:8px 1px 0;color:#c5dac7}
+#netSize{font-variant-numeric:tabular-nums;color:#efcb88}
+#netBar{height:3px;border-radius:4px;background:#315046;margin-top:8px;overflow:hidden}
+#netBar i{background:linear-gradient(90deg,#d6813a,#ffdc91);height:100%;display:block;transform-origin:left}
+#netError{color:#ffc099}
+#netRetry{min-width:64px;color:#ffda8b;font-weight:600}
+@media(max-width:355px){
+ #netPanel{padding-inline:7px}
+ .netChoice button{flex-direction:column;gap:1px}
+}
+.voicePlay[aria-busy=true]:after{display:none}
+.voicePlay[aria-busy=true] .playMark,#quoteVoice[aria-busy=true]{background:#48351a}
+.voicePlay[aria-busy=true] .playMark:before,#quoteVoice[aria-busy=true]:after{
+ content:"";margin:0;width:14px;height:14px;display:block;border:2px solid #ffde9a55;border-top-color:#ffdc95;border-radius:50%;background:none
+}
+#quoteVoice[aria-busy=true] svg{display:none}
+.voicePlay[data-failed] .playMark:before{content:"↻";border:0;margin:0;width:auto;height:auto;color:#ffc478;font-size:20px}
+@media(prefers-reduced-motion:no-preference){
+ #netBar i{transition:transform .2s ease}
+ #sound[data-loading]::before,.voicePlay[aria-busy=true] .playMark:before,#quoteVoice[aria-busy=true]:after{animation:pourSpin 1.3s linear infinite}
+ .plate[data-await-picture] .prop{animation:pourWax 1.2s ease-in-out 4 alternate}
+ .plate .print{animation:pourInk .24s ease-out}
+ @keyframes pourSpin{to{transform:rotate(360deg)}}
+ @keyframes pourWax{from{opacity:.54}to{opacity:.95}}
+ @keyframes pourInk{from{opacity:.4}to{opacity:1}}
+}
+#cachePanel{padding:9px 2px 12px;border-bottom:1px solid var(--line)}
+.cacheRead,.cacheChoices{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cacheRead{color:#f3d6a2;font-size:14px}
+#cacheSize{font-variant-numeric:tabular-nums}
+.cacheChoices{margin:8px 0 6px}
+.cacheChoices button{flex:1;border:1px solid #b39b68;border-radius:5px;font-size:14px;min-height:41px;color:#ffe0a4}
+#cacheAll{background:#284f43}
+#cacheClear{color:#dae5d7;border-color:#81958277}
+.cacheChoices button:disabled{opacity:.55}
+#cacheNote{display:block;color:#bdd3bf;line-height:1.5;font-size:12px}
+
+/* 模式下载进度。两种景色切换时，下载队列和实际酒局都保持原样。 */
+#assetDialog{
+ --rim:#efc77d;--fg:#ffe3ac;--mist:#c0daca;--felt:#18463c;--ink:#0b2626;
+ --skyA:#18463c;--skyB:#b48a4d;--sun:#ffe193;--ridge:#797849;--hill:#395e48;--shore:#153d35;
+ --pad:clamp(14px,4.85vw,22px);--dial:clamp(100px,min(32vw,18svh),134px);
+ width:min(92vw,409px);max-height:94svh;padding:var(--pad);color:var(--fg);
+ background:linear-gradient(var(--felt),var(--ink));border-radius:16px;border:1px solid var(--rim);
+ box-shadow:inset 0 0 0 3px #120f1580,inset 0 0 0 4px #efc07665,0 16px 55px #020d0f9c;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-variant-numeric:tabular-nums;
+}
+#assetDialog[data-mode=endless]{
+ --rim:#ebbe79;--fg:#ffe4bb;--mist:#c6cddd;--felt:#32243e;--ink:#121e30;
+ --skyA:#32243e;--skyB:#825275;--sun:#fff1bf;--ridge:#543657;--hill:#373256;--shore:#191e38;
+}
+#assetDialog::backdrop{background:#061215ba;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#assetTitle{display:flex;align-items:center;justify-content:center;gap:13px;letter-spacing:.12em;color:var(--fg);font-size:clamp(20px,5.6vw,24px);line-height:1.4;margin-bottom:12px}
+#assetTitle:before,#assetTitle:after{content:"";width:23%;height:10px;background:linear-gradient(90deg,transparent,var(--rim));clip-path:polygon(0 43%,73% 43%,79% 18%,84% 43%,90% 43%,95% 0,100% 50%,95% 100%,90% 57%,84% 57%,79% 82%,73% 57%,0 57%)}
+#assetTitle:after{transform:scaleX(-1)}
+.assetTabs,.assetActions{display:flex;gap:8px}
+.assetTabs{border-radius:9px;padding:3px;background:#0312165e;border:1px solid #c7cb9829}
+.assetTabs button,.assetActions button{border:1px solid transparent;border-radius:6px;flex:1;font-size:15px;min-width:0;font-weight:600}
+.assetTabs button{color:var(--mist);min-height:39px;letter-spacing:.04em}
+.assetTabs button[aria-pressed=true]{color:#ffe4aa;border-color:#e9bc72;background:linear-gradient(#785027,#483221);box-shadow:inset 0 0 0 2px #311f15}
+#assetEndless[aria-pressed=true]{background:linear-gradient(#654665,#35263d);box-shadow:inset 0 0 0 2px #22192d}
+.assetScene{display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;height:calc(var(--dial) + 36px);margin:3px calc(6px - var(--pad)) 0}
+.assetScene svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(#000 67%,transparent 97%)}
+#assetDialog[data-mode=normal] .assetNight,#assetDialog[data-mode=endless] .assetDay{display:none}
+#assetMeter{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;width:var(--dial);aspect-ratio:1;border-radius:50%;color:var(--fg);background:var(--ink);box-shadow:0 0 0 1px #fdd98782,0 0 0 5px #10303040,0 4px 20px #0004}
+#assetMeter:before,#assetMeter:after{position:absolute;content:"";inset:5px;border-radius:50%;background:conic-gradient(var(--rim) var(--download),#849c9638 0);mask:radial-gradient(circle closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+#assetMeter:after{inset:13px;background:none;border:1px solid #e2c47538;mask:none}
+#assetPercent{font:700 calc(var(--dial)*.265)/1.2 Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+#assetState{font-size:13px;color:var(--mist);letter-spacing:.06em}
+.assetNumbers{display:flex;justify-content:space-between;font-size:14px;gap:4px;margin:0 1px 12px}
+#assetCount{color:var(--mist)}
+.assetDetails{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 9px;background:#020c1542;border:1px solid #cfbb8445;border-radius:7px}
+.assetDetails span{display:grid;justify-items:center;line-height:1.5;font-size:13px;color:var(--mist)}
+.assetDetails span+span{border-left:1px solid #e4c5854d}
+.assetDetails b{font-size:14px;color:var(--fg)}
+#assetHint{text-align:center;font-size:13px;line-height:1.42;color:var(--mist);margin:12px 0}
+.assetActions button{color:var(--fg);min-height:47px;border-color:#af9765}
+#assetMinimize{flex:1.32;background:linear-gradient(#ca5433,#9a321e);color:#fff3cb;border-color:#f2bd76;box-shadow:inset 0 0 0 2px #692616}
+#assetToggle:disabled{opacity:.6}
+#assetDialog button:focus-visible{outline:2px solid #fff1c8;outline-offset:-4px}
+.tools [data-a=menu][data-downloading]{position:relative}
+.tools [data-a=menu][data-downloading]:after{position:absolute;content:"";bottom:4px;left:12%;right:12%;height:2px;border-radius:5px;background:linear-gradient(90deg,#ffd483 var(--download),#d6dfc331 0)}
+.gameMenu #assetMenu{width:100%;display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px;align-items:center;min-height:55px;margin:0 0 var(--gap);padding:5px 11px;border-radius:7px;background:#061b2054;border:1px solid #dfc0787a}
+.gameMenu #assetMenu:before{display:none}
+#assetMenu b{font:700 16px var(--serif);color:#ffe6a4}
+#assetMenu i{font:24px/1 Georgia;color:#f4c574}
+#assetMenu span{display:grid;text-align:center;font-size:12px;gap:1px;color:var(--hint)}
+#assetMenu small{font-size:12px;color:#ffe9bb;white-space:nowrap;font-variant-numeric:tabular-nums}
+#assetMenu small:after{content:"";display:block;width:100%;height:2px;margin-top:2px;background:linear-gradient(90deg,#edc782 var(--download),#c9cfbd35 0)}
+@media(prefers-reduced-motion:no-preference){
+ #assetDialog[data-active] .assetWaves{animation:assetRipples 3s ease-in-out infinite alternate}
+ @keyframes assetRipples{to{transform:translateX(7px)}}
+}
+@media(max-width:355px){
+ .assetNumbers,.assetDetails b{font-size:13px}
+ #assetHint{font-size:12px}
+ .gameMenu #assetMenu{padding-inline:6px;gap:5px}
+ #assetMenu b{font-size:14px}
+ #assetMenu small{font-size:11px}
+}
+@media(max-height:475px){
+ #assetDialog{--dial:84px;--pad:12px}
+ .assetScene{height:96px}.assetDetails{display:none}
+ #assetTitle{font-size:17px;margin-bottom:5px}
+ .assetTabs button{min-height:34px}.assetNumbers{margin-bottom:4px}
+ #assetHint{margin:6px 0}.assetActions button{min-height:38px}
+ #assetMeter:after{display:none}
+}

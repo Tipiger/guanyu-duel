@@ -80,8 +80,8 @@ def main():
     page = build()
     SITE.mkdir(exist_ok=True)
     (SITE / ".nojekyll").touch()
-    (SITE / "index.html").write_bytes(page.encode("utf-8"))
-    print("已生成 docs/index.html")
+    (SITE / "offline.html").write_bytes(page.encode("utf-8"))
+    print("已生成离线单页 docs/offline.html")
 
 
 if __name__ == "__main__":

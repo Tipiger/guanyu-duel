@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const pw=require(process.env.PLAYWRIGHT_PATH||'playwright');
-const file=pathToFileURL(process.env.GAME_FILE||path.resolve(__dirname,'../docs/index.html')).href;
+const file=pathToFileURL(process.env.GAME_FILE||path.resolve(__dirname,'../docs/offline.html')).href;
 const images=process.env.DUMP_TO;
 const pathByStage=[
  'cup0 cup1 cup1 cup0 cup1 cup1 cup1 cup0 cup1 cup1 cup1 trade0 cup0 cup2 cup2 cup1 trade0 cup0 cup2 cup2 cup1 trade0 cup0 cup2 cup2',

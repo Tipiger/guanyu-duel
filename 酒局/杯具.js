@@ -9,6 +9,7 @@ function banquetArt(){
    const {d,add,orig}=item;
    const detail={SG006:[366,16,326,345],SG006ask:[340,12,342,369],SG002:[388,0,497,453],SG001:[220,2,460,444],SG036:[309,0,513,469],SG026:[211,0,419,436],SG164:[249,52,541,497]};
    const box=!cls&&detail[key]||item.box;
+   if(!urls.has(key)&&item.url.startsWith('blob:'))urls.set(key,item.url);
    if(!urls.has(key)){
      const raw=atob(item.url.split(',')[1]),bytes=new Uint8Array(raw.length);
      for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {pathToFileURL}=require('node:url');
 const {GAME_FILE,PLAYWRIGHT_PATH,TEST_BROWSER='chromium',CHROME_PATH,DUMP_TO}=process.env;
 const pw=require(PLAYWRIGHT_PATH||'playwright');
-const file=pathToFileURL(GAME_FILE||path.resolve(__dirname,'../docs/index.html')).href;
+const file=pathToFileURL(GAME_FILE||path.resolve(__dirname,'../docs/offline.html')).href;
 const banquet=require('../酒局/engine.js'),archive=require('../酒局/存档.js');
 global.window={};require('../酒局/牌库.js');
 function fixture(){
