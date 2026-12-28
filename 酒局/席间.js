@@ -191,8 +191,8 @@
    if(mode==='aim')return {fire:'点火',flag:'插标',seal:'刺穿',sword:'斩这杯',cover:'扣碗',create:'立主公',eat:'下酒菜',honey:'换这杯',pain:'给关羽',edit:'改点数'}[s.request]||'选这杯';
    return '喝这杯';
  }
- function cup(s,i){
-   const inf=s.info[i],secret=!inf.open,n=s.cups[i],banned=s.banned===i,action=cupAction(s,i),covered=s.mode==='cover'&&s.chosenIndex===i;
+ function cup(s,i,showNext){
+   const inf=s.info[i],secret=!inf.open,n=s.cups[i],banned=s.banned===i,action=showNext?'':cupAction(s,i),covered=s.mode==='cover'&&s.chosenIndex===i;
    let title=pos[i],state='',gear='';
    const r=s.report;
    if(!['show','exchange'].includes(s.mode)){
@@ -220,7 +220,7 @@
      p?.id==='SG075'&&p.prev===i?'伏':p?.id==='SG027'&&p.prev!=null&&Math.abs(p.prev-i)===2?'渡':'';
    const aria=(title===pos[i]?title:pos[i]+' '+title)+' '+points+' '+esc(label)+' '+signet+' '+action;
    const seal=signet?'<i class="seatSeal">'+signet+'</i>':'';
-   return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+seal+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1?action+' ›':'':action||'')+'</span></button>';
+   return '<button data-a="cup'+i+'" aria-label="'+aria+'" class="cup '+state+(action?' selectable':'')+'" '+(action?'':'disabled')+'><span class="place">'+seal+title+'</span><span class="bowl">'+face+sticker+gear+'</span><span class="foot">'+(s.mode==='result'?i===1&&action?action+' ›':'':action||'')+'</span></button>';
  }
  function formatted(text){return esc(text).replace(/([＋+−]?\d+(?:至\d+)?(?:点|杯|张|次|轮|%)?)/g,'<em>$1</em>')}
  function effect(x){
@@ -441,12 +441,13 @@
        if(!s.played.length)return ['hand0','点「火烧茅庐」'];
        return ['hand0','点「插标卖首」'];
      case 'aim':return s.request==='fire'?['cup0','点燃左杯']:['cup0','左杯给关羽'];
-     case 'result':return ['cup1',first?'点中杯继续':'你赢了！点中杯开局'];
+     case 'result':return first?['next','点「下一轮」继续']:['cup1','你赢了！点中杯开局'];
    }
  }
  function render(action){
    const s=game.s,t=s.trial,c=challengeIndex(),e=s.say,phase=stateStage(s);
    const show=s.mode==='show',done=s.mode==='result';
+   const showNext=done&&continueKey(s)==='next';
    let title='',sub='',panel='',choices='',utility='';
    const pts='点数　'+s.menu.join(' · ');
    if(s.mode==='mini')document.body.dataset.mini=s.mini.op;
@@ -530,7 +531,7 @@
      case 'host':title='点杯指定关羽的酒';sub=pts;break;
      case 'opponent':title=t&&t.op==='pick'?'点自己的杯继续':'关羽正在选杯';sub=pts;break;
      case 'chosen':title='举杯对饮';sub='你喝'+pos[s.mine]+'，关羽喝'+pos[s.his];break;
-     case 'result':title=roundTitle(s);sub='点任意杯，'+continueLabel(s);break;
+     case 'result':title=roundTitle(s);sub=showNext?'点击酒杯区继续':'点任意杯，'+continueLabel(s);break;
    }
    if(s.challenge&&!done&&!['opponent','chosen'].includes(s.mode))utility=btn('clue','提示','clue');
    const guide=s.tutorial&&lesson(s);
@@ -542,11 +543,12 @@
    else if(inPlay(s)&&s.mode!=='readMore'||['reconsider','reply'].includes(s.mode))panel=focusPanel(s);
    else panel=cardRack(s);
    $('table').innerHTML='<div class="table-title"><span><b id="task"></b><small id="detail"></small></span>'+utility+'</div>'+
-     '<div class="tray"><div class="desk" aria-hidden="true"><i></i><i></i></div>'+[0,1,2].map(i=>cup(s,i)).join('')+choices+'</div>';
+     '<div class="tray"><div class="desk" aria-hidden="true"><i></i><i></i></div>'+[0,1,2].map(i=>cup(s,i,showNext)).join('')+choices+
+     (showNext?btn('next','<span>下一轮</span>','nextRound'):'')+'</div>';
    stage(phase,title,sub);
    $('panel').innerHTML=panel;
    if(guide){
-     for(const b of document.querySelectorAll('.cup, #panel [data-drag]')){
+     for(const b of document.querySelectorAll('.cup, .nextRound, #panel [data-drag]')){
        b.removeAttribute('data-drag');
        if(b.dataset.a===guide[0]){
          b.classList.add('lessonTarget');
@@ -683,7 +685,7 @@
     '<p><b>出牌或选杯</b>　每轮摸 1 张牌，可以不出，也可以连出多张。未出的牌留到下轮，本局最多存 '+kits.limit(s)+' 张。手牌已满，点要弃的那张，新牌也能弃。</p>'+
     '<p>亮边的牌可以用。需要目标的牌可拖到酒杯上，或点牌后再点杯。移出酒桌松手取消拖动。反应牌在选杯后亮起，点亮牌使用，直接点选好的杯就保留牌。</p>'+
     '<p><b>双方选杯</b>　你点杯后，'+(s.trial?'关羽按预设顺序选杯。':opponentRule(s))+'锁定的杯必须喝。已移除的杯双方不能选，已排除的杯只有你不能选。</p>'+
-    '<p><b>碰杯结算</b>　比较大小看杯内数字，杯外加减只影响醉意。碰杯后，酒杯分别移向双方。先记基础醉意，再逐项加减。点击本轮分数可查看明细。点任意杯开始下一轮。</p>'+
+    '<p><b>碰杯结算</b>　比较大小看杯内数字，杯外加减只影响醉意。碰杯后，酒杯分别移向双方。先记基础醉意，再逐项加减。点击本轮分数可查看明细。点击酒杯区的「下一轮」继续。</p>'+
     '<p><b>本轮规则</b>　备酒时自动展开一次，点任意处收起。点规则牌可重看。除「换大盏」可点规则牌开启，其余自动生效或提示选杯。没有固定轮数，越往后越容易抽到烈酒和高风险效果。</p>'+
     '<p class="example"><b>换大盏</b>　你选 5 点，关羽选 3 点，剩余 4 点。若开启，你增加 5 点，关羽补喝后增加 7 点。同点不补喝。</p>'+
     '<p>菜单可试梗、挑战残局或查看战报。试玩和残局使用基础牌效，不影响正式进度。在菜单中可切换动画倍速。出牌或结算时可点「定格」细看，点「跳过动画」直接继续。</p>');

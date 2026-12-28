@@ -20,12 +20,12 @@ const file=pathToFileURL(process.env.GAME_FILE||__dirname+'/../docs/offline.html
    await tap('speed1');await tap('close');
    const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('duel.v5.campaign')));
    const target=p.locator('body:not(.busy) .lessonTarget:enabled');
-   for(const [i,key] of ['cup1','cup0','cup1','cup1','hand0','cup0','hand0','cup0','cup2','cup1'].entries()){
+   for(const [i,key] of ['cup1','cup0','next','cup1','hand0','cup0','hand0','cup0','cup2','cup1'].entries()){
     if(i===5)await p.reload();
     await target.waitFor();
     if(i===0)assert.match(await p.innerText('#quote'),/醉意满了就倒/);
     assert.equal(await target.getAttribute('data-a'),key);
-    assert.equal(await p.locator('.cup:enabled, #panel [data-a^=hand]:enabled').count(),1);
+    assert.equal(await p.locator('.cup:enabled, .nextRound:enabled, #panel [data-a^=hand]:enabled').count(),1);
     const box=await target.boundingBox();
     assert.ok(box.y>=0&&box.y+box.height<=height+1,JSON.stringify(box));
     assert.equal(await p.locator('#line + #score .finishMark').count(),1);

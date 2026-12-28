@@ -158,7 +158,12 @@ async function run(ctx,width,height){
      let j=0;
      for(const a of words.split(' ')){
        j++;
-       await click(a);await dismiss();await check([i+1,j,a]);
+       if(a.startsWith('cup')&&await p.locator('.nextRound').isVisible()){
+         await p.locator('.nextRound').tap({position:{x:10,y:10}});
+         await p.waitForFunction(()=>!document.body.classList.contains('busy'));
+         assert.equal(await p.locator('.nextRound').count(),0);
+       }else await click(a);
+       await dismiss();await check([i+1,j,a]);
        const v=await state();
        if(i===0&&j===1){
          await click('hand0');assert.equal((await state()).mode,'mini');
