@@ -149,6 +149,8 @@ async function run(ctx,width,height){
      assert.deepEqual([entry.me,entry.guan,entry.stage,entry.round],[0,0,i+1,1]);
      if(i>=3)assert.deepEqual(entry.hand.slice(0,prevHand.length),prevHand);
      assert.equal(await p.locator('#portrait.silver').count(),Number(i>0));
+     assert.equal(await p.locator('#player [data-a=rank],.profile .goal,.profile .playername').count(),0);
+     assert.equal(await p.locator('#line + #score .finishMark,#player .finishMark').count(),2);
      assert.equal(await p.getAttribute('.opponent .meter','aria-valuemax'),String(entry.guanMax));
      assert.equal(await p.getAttribute('.me .meter','aria-valuemax'),String(entry.meMax));
      if(i===2){assert.equal(entry.hand.length,2);await click('menu');await click('collection');await shot('新牌');assert.equal(await p.locator('#sheet .cardInfo').count(),34);await click('close')}

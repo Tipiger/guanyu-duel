@@ -11,6 +11,13 @@ const file=pathToFileURL(process.env.GAME_FILE||__dirname+'/../docs/offline.html
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    await p.goto(file);
+   const tap=a=>p.locator('[data-a="'+a+'"]:visible').first().tap();
+   assert.deepEqual(await p.locator('header button').evaluateAll(bs=>bs.map(b=>b.dataset.a)),['menu','sound']);
+   await tap('menu');await tap('speed2');await tap('help');
+   assert.equal(await p.innerText('#dialogTitle'),'怎么玩');
+   await tap('close');await p.reload();await tap('menu');
+   assert.equal(await p.getAttribute('[data-a=speed2]','aria-pressed'),'true');
+   await tap('speed1');await tap('close');
    const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('duel.v5.campaign')));
    const target=p.locator('body:not(.busy) .lessonTarget:enabled');
    for(const [i,key] of ['cup1','cup0','cup1','cup1','hand0','cup0','hand0','cup0','cup2','cup1'].entries()){
@@ -21,8 +28,8 @@ const file=pathToFileURL(process.env.GAME_FILE||__dirname+'/../docs/offline.html
     assert.equal(await p.locator('.cup:enabled, #panel [data-a^=hand]:enabled').count(),1);
     const box=await target.boundingBox();
     assert.ok(box.y>=0&&box.y+box.height<=height+1,JSON.stringify(box));
-    assert.match(await p.innerText('#score'),/先醉你赢/);
-    assert.match(await p.innerText('#player'),/先醉就输/);
+    assert.equal(await p.locator('#line + #score .finishMark').count(),1);
+    assert.equal(await p.locator('#player .finishMark').count(),1);
     if(process.env.SHOTS)await p.screenshot({path:'/tmp/lesson'+width+'-'+i+'.png'});
     if(i===9){
      const {stats,progress}=await save();

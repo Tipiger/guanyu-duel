@@ -15,7 +15,7 @@ button:not(:disabled):not(.entry):active{filter:brightness(1.18);transform:scale
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f6cd84;outline-offset:2px}
 button:disabled{cursor:default}
 h1,h2,h3,p{margin:0}
-header,.tools,#score,.playername,.trialnav,#line,.table-title,.card-header,.report,.listitem,.log,#filters{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.tools,#score,.trialnav,#line,.table-title,.card-header,.report,.listitem,.log,#filters{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{border-bottom:1px solid var(--line);flex-shrink:0}
 h1{display:flex;align-items:center;gap:9px;font:700 clamp(18px,5.2vw,23px)/1.2 var(--serif);letter-spacing:.04em;white-space:nowrap}
 h1 span{display:grid;place-items:center;height:28px;width:27px;border:1px solid #f0ab80;border-radius:3px;box-shadow:inset 0 0 0 2px #b24229,inset 0 0 0 3px #ffd29b;color:#fff0cf;font:700 17px/1 var(--serif);background:#b24229;transform:rotate(-6deg)}
@@ -28,12 +28,10 @@ h1 span{display:grid;place-items:center;height:28px;width:27px;border:1px solid 
 .trialnav button{flex:none;font-size:13px;color:var(--brass)}.trialnav button:disabled{opacity:.44}
 #score{gap:16px;margin-top:1px}
 .profile{min-width:0;flex:1}
-.playername{justify-content:flex-start;gap:6px;line-height:1.2}
-.playername b{font-family:var(--serif);font-size:18px}.playername>span{font-size:12px;color:var(--sage)}
 .score{position:relative;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}.score strong{font-size:23px;color:var(--paper);font-weight:650}
 .meter{height:7px;border-radius:4px;overflow:hidden;background:#091e1b;margin-top:6px;box-shadow:inset 0 1px 2px #020e0d4d}.meter i{display:block;height:100%;background:linear-gradient(90deg,#4eb39a,#ade6b8);border-radius:inherit}
 .opponent .meter i{background:linear-gradient(90deg,#cd633d,#ffbb70)}
-.danger .score strong{color:#ffa984}
+
 .round{font:600 15px/1.28 var(--serif);letter-spacing:.08em;color:var(--brass);white-space:nowrap;text-align:center;padding:4px;border-block:1px solid #c59f615e}
 /* 人物区只保留关羽和他的台词 */
 #line{flex:1 1 143px;min-height:99px;max-height:196px;justify-content:center;gap:0;position:relative}
@@ -104,9 +102,7 @@ main{
 header{height:43px}
 h1{font-size:clamp(17px,5vw,22px);letter-spacing:.02em}
 .tools{margin-left:auto}.tools button{min-width:40px;font-weight:500}
-#speed{font:600 14px Georgia,serif;font-variant-numeric:tabular-nums}
 #trial:empty,#panel:empty{display:none}
-.playername>span{font-size:12px}
 .score strong{display:inline-block}
 #line{flex:none;height:var(--hero);min-height:0;max-height:180px}
 #line #portrait{width:43%;left:-4%;overflow:visible}
@@ -285,12 +281,10 @@ header{height:44px}
 #score,#player{display:flex;gap:10px;min-height:var(--row)}
 #player{padding-block:3px 0;border-top:1px solid #e7c88436}
 .profile{display:flex;align-items:center;gap:10px;position:relative;min-height:var(--row);flex:1}
-.playername{white-space:nowrap;gap:5px}.playername b{font:700 clamp(16px,4.6vw,20px) var(--serif)}
-.playername>span{color:#bfcec0;font-size:12px}
 .round{font-size:14px;color:#ffe1a6;font-weight:700;letter-spacing:0;padding:4px 7px;background:#84633642;border-radius:5px;border:1px solid #bf9b606b}
 .score{display:inline-flex;gap:5px;align-items:baseline;font-size:14px;line-height:1;color:#d1dbc7;font-family:Georgia,serif}
 .score strong{font-size:25px;font-weight:bold;font-variant-numeric:tabular-nums}
-.profile.danger .score strong{color:#ff9d71}
+
 .meter{flex:1;height:11px;border-radius:7px;box-shadow:inset 0 1px 4px #0008,0 1px #d3cc8d36;background:#041f1b;margin:0;position:relative}
 .meter:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0a17182e 0 1px,transparent 1px var(--unit))}
 .opponent .meter{--unit:5.555556%}.me .meter{--unit:6.666667%}
@@ -899,8 +893,6 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 #portrait.silver #sun stop:last-child{stop-color:#628b9b}
 .round:has(small){padding:2px 8px;line-height:1.17}
 .round small{display:block;font:600 11px/1.35 -apple-system,"PingFang SC",sans-serif;color:#e9c384}
-.scoreRank{align-self:center;min-height:var(--row);font:500 13px/1.2 -apple-system,"PingFang SC",sans-serif;padding:0 7px;white-space:nowrap;border:1px solid #daa96d73;border-radius:5px;color:#f8dba4;background:#102525}
-.scoreRank b{color:#ffce80;margin-inline:6px 4px;padding-left:6px;border-left:1px solid #daa96d73}
 .playcard.changesMax .filigree{border-color:#6ec2c7;box-shadow:inset 0 0 8px #5fcbd350}
 .hand:not([data-count="1"]) .changesMax:not(.ready) .state{background:#164c51;color:#c3f5f5}
 .closing button{display:block;margin:auto;min-height:34px;color:#ffcd7e;font-weight:600}
@@ -943,8 +935,6 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 @media(max-width:370px),(max-height:625px){
  .round:has(small){font-size:12px;padding:1px 5px}
  .round small{line-height:1.1}
- .scoreRank{font-size:12px;padding:0 5px}
- [data-campaign="endless"] #player .meterLabel{display:none}
  #player,.profile{gap:6px}
  .ranking{font-size:13px}
  .ranking td:last-child{font-size:11px}
@@ -1020,7 +1010,6 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
 [data-campaign=endless] #portrait #sun stop:last-child{stop-color:#ed702d}
 [data-campaign=endless] #portrait>circle[fill=none]{stroke:#ffe395;stroke-width:2}
 [data-campaign=endless] #player{border-color:#e3aa6a70}
-[data-campaign=endless] .scoreRank{background:linear-gradient(110deg,#2e1724,#451925);border-color:#d49b58b8}
 [data-campaign=endless] .cup:enabled .place{color:#fff0bf}
 [data-campaign=endless] .cup:enabled .foot{color:#ffe9ba}
 [data-campaign=endless]:not([data-mini]) .desk:not(.overturn .desk){
@@ -1396,6 +1385,98 @@ body:not(.busy) :is(.cup,.playcard).lessonTarget{
 }
 body:not(.busy) .lessonTarget :is(.foot,.state){background:#ffda80;color:#352008;text-shadow:none}
 
-.playername .goal{font-weight:700;color:#ffda82}
-.me .playername .goal{color:#ffb29a}
-.meterLabel{font:12px/1.2 -apple-system,"PingFang SC",sans-serif;color:#c7d9ca}
+/* 普通局用青玉与鎏金，无尽局沿用夜宴的朱漆与琥珀。 */
+#game{--badgeWidth:clamp(55px,14vw,67px);--trim:#dab879;--ink:#102c26}
+[data-campaign=endless] #game{--trim:#f0bc74;--ink:#211824}
+#score,#player{gap:9px;align-items:center}
+#score .round,.selfLabel{width:var(--badgeWidth);text-align:center;padding-inline:0}
+#score .round{border-color:var(--trim);border-radius:4px;box-shadow:inset 0 0 0 2px #150c0952,0 2px 4px #0003}
+body:not([data-campaign=endless]) #score .round{background:linear-gradient(115deg,#1f5848,#113c34);color:#fff1cc}
+.selfLabel{display:flex;align-items:center;justify-content:center;gap:7px;font:700 19px var(--serif);color:#ffeac4}
+.selfLabel:before,.selfLabel:after{content:"";width:4px;height:4px;transform:rotate(45deg);background:var(--trim);box-shadow:0 0 0 2px var(--ink),0 0 0 3px #c7965570}
+.profile{--seal:#302314;--mark:#ffda79;--track:#343426;--fill:#a7641d,#e1a22d 55%,#ffe38b;gap:0}
+.profile.me{--seal:#11382f;--mark:#ffede0;--track:#123e37;--fill:#147468,#26a68a 60%,#99f5c4}
+[data-campaign=endless] .profile{--track:#3a2621;--fill:#c45417,#f49b32 65%,#ffde7a}
+[data-campaign=endless] .profile.me,.profile.me.danger{--seal:#4b1821;--mark:#ffdad1;--track:#341c2b;--fill:#982036,#d63d39 65%,#ff9473}
+.profile .meter{
+ height:clamp(23px,3.1svh,31px);border:2px solid transparent;border-radius:5px 0 0 5px;
+ background:linear-gradient(#0006,#ffffff06 30%,#0001 80%,#0006) padding-box,
+ linear-gradient(var(--track),var(--track)) padding-box,
+ linear-gradient(#ffe6ac,#a6743b 15%,#724526 48%,#c99a5b 90%,#ffe9b0) border-box;
+ box-shadow:0 0 0 1px #221509b0,0 2px 4px #0005,inset 0 0 0 1px #100d07a6
+}
+.profile .meter i{
+ background:linear-gradient(#fff6,transparent 17%,transparent 54%,#2f0e0036 58%,transparent 92%,#fff4),linear-gradient(90deg,var(--fill));
+ box-shadow:inset -2px 0 #fff7,0 0 7px #ffdc8566
+}
+.profile .meter:after{
+ background:repeating-linear-gradient(90deg,transparent 0 calc(var(--unit) - 1px),#ffe8af88 calc(var(--unit) - 1px) var(--unit)) top/100% 3px no-repeat,
+ repeating-linear-gradient(90deg,transparent 0 calc(var(--unit) - 1px),#ffe8af70 calc(var(--unit) - 1px) var(--unit)) bottom/100% 3px no-repeat;
+}
+.profile .score{
+ position:absolute;inset:0;align-items:center;justify-content:center;z-index:1;
+ font:700 clamp(13px,1.7svh,16px)/1 "Times New Roman",serif;color:#ffedc8;
+ text-shadow:0 1px 2px #0a0a06,0 0 3px #090c09;
+ background:linear-gradient(90deg,transparent, #080d0c85 36%,#080d0c85 64%,transparent) center/172px 100% no-repeat
+}
+.profile .score small{font:600 12px/1 var(--serif);letter-spacing:.08em;margin-right:2px}
+.profile .score em{font-weight:400;color:var(--trim)}
+.profile .score strong{font:700 clamp(17px,2.4svh,22px)/1 "Times New Roman",serif;color:#fffaf0}
+.finishMark{position:relative;z-index:1;width:clamp(29px,4.1svh,40px);aspect-ratio:1;margin-left:-10px;color:var(--mark);filter:drop-shadow(0 2px 2px #0007)}
+.danger .finishMark{filter:drop-shadow(0 0 4px #ffb14aaa)}
+.table-title b:before{background:#ffe8a8;box-shadow:0 0 0 2px var(--ink),0 0 0 3px var(--trim)}
+.table-title .renew{border-radius:5px;border-color:#dfbb7e77;background:linear-gradient(#e7c47a12,#24120021);color:#ffe1a3}
+.table-title>span:has(#detail:empty) #task{font-size:clamp(20px,5.6vw,26px);line-height:1.2}
+@media(max-width:370px){.table-title:has(.clue) #task{font-size:18px}}
+
+[data-campaign=normal] #game{
+ background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 270'%3E%3Cdefs%3E%3ClinearGradient id='mist' x2='0' y2='1'%3E%3Cstop offset='.32' stop-color='white'/%3E%3Cstop offset='.67' stop-color='black'/%3E%3C/linearGradient%3E%3Cmask id='fade'%3E%3Cpath fill='url(%23mist)' d='M0 0H520V270H0Z'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23fade)'%3E%3Cg fill='%23c6d4aa' opacity='.09'%3E%3Cpath d='M0 85l29-10 17 1 35-22 10 4 23-9 22 13 12-1 49 29 37-6 56 16 54-32 20 3 34-25 17-2 25 13 28-5 36-23 16 6v147H0Z'/%3E%3Cpath d='M0 65l34 19 16-2 31 19 51 8 34 16 60-11 43 7 23-9 37 4 41-19 31 2 32-18 13 3 56-19 18 1v110H0Z'/%3E%3C/g%3E%3Cpath fill='%23062726' opacity='.5' d='M0 83l18 6 26 19 8-2 42 26 63 22 104 6 64-13 39 5 66-42 29-4 39-24 22-6v194H0Z'/%3E%3Cg fill='none' stroke='%23f4d396' opacity='.28' stroke-linecap='round'%3E%3Cpath d='M-4 107h63a4 4 0 1 0-4-4m-26 9h68m-27-5h17m357-38h40a4 4 0 1 0-4-4m-14 9h58m-32-5h34M0 128h49m386-9h87'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center 62%/100% auto no-repeat,
+ radial-gradient(ellipse at 48% 45%,#295645 0%,transparent 63%),
+ linear-gradient(170deg,#143b31,#153c34 46%,#0a2626 74%,#091f20);
+ box-shadow:0 0 52px #030f10a8,inset 0 0 0 1px #e2c18436
+}
+[data-campaign=normal] #steps{background:#082522cc;border-color:#dec78a5e}
+[data-campaign=normal] #steps .current{color:#2a1d11;text-shadow:0 1px #ffeec288}
+[data-campaign=normal] #steps .current:before{background:linear-gradient(125deg,#f5dfad,#d8af68);border-color:#ffe9b3}
+[data-campaign=normal] header,[data-campaign=normal] #player{border-image:linear-gradient(90deg,transparent,#ebd19975,transparent) 1}
+
+/* 按钮外层保留触控范围，内圈与醉意条的铜边呼应。 */
+header .tools{--cap:clamp(28px,4.2svh,35px);--lacquer:#215545;--shade:#0a2926;gap:4px;margin-right:-4px}
+[data-campaign=endless] .tools{--lacquer:#773128;--shade:#381825}
+.tools button{min-width:44px}
+.toolFace{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ height:var(--cap);padding:0 13px;border:1px solid transparent;border-radius:6px;
+ font:700 clamp(14px,4vw,16px)/1 var(--serif);letter-spacing:.07em;color:#ffedc5;text-shadow:0 1px 2px #140c09;
+ background:linear-gradient(165deg,var(--lacquer),var(--shade)) padding-box,linear-gradient(135deg,#ffdfa0,#af7339 48%,#f9d392) border-box;
+ box-shadow:inset 0 0 0 2px #120d0c77,inset 0 0 0 3px #ffe0a42b,0 2px 3px #05070757
+}
+.toolFace svg{color:#ffda8a;filter:drop-shadow(0 1px 1px #0e0b0a99)}
+#sound .toolFace{width:var(--cap);padding:0;border-radius:50%}
+#sound[aria-pressed=false] .toolFace{--lacquer:#512822;--shade:#2b1419}
+#sound[aria-pressed=false] svg{color:#ffc4ae}
+@media(hover:hover){.tools button:hover .toolFace{filter:brightness(1.2)}}
+.tools button:active .toolFace{box-shadow:inset 0 2px 5px #0008}
+@media(max-width:350px){
+ header .tools{gap:1px}
+ .toolFace{padding:0 9px;gap:5px}
+ .toolFace svg{width:17px}
+}
+.menuTools{display:grid;grid-template-columns:2fr 3fr;gap:var(--gap);margin-bottom:var(--gap)}
+.gameMenu .menuTools button:before{content:none}
+.gameMenu .menuTools button,.speedChoice{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;
+ font:700 15px/1 var(--serif);color:#ffebc0;border-radius:7px
+}
+.menuTools [data-a=help],.speedChoice{background:#061a1c50;border:1px solid #e8c17a63}
+.menuTools [data-a=help] svg,.menuTools [data-a=help] span{color:#f6c577}
+.menuTools [data-a=help] span{font:20px/1 Georgia}
+.gameMenu .speedChoice button{min-height:34px;width:30%;font:700 16px/1 Georgia;color:var(--hint);border-radius:5px}
+.gameMenu .speedChoice button[aria-pressed=true]{color:#40220a;background:linear-gradient(#ffe5a1,#e8b665);box-shadow:inset 0 0 0 1px #ffda91,0 1px 3px #0006}
+.gameMenu [data-a=pouchList]{--glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round' d='M9 7 6 3l4 1 2-2 2 2 4-1-3 4M7 7h10m-8 0C3 11 0 22 12 22S21 11 15 7m-3 5 3 3-3 3-3-3Z'/%3E%3C/svg%3E")}
+@media(max-height:620px){
+ #sheet:has(.gameMenu){--gap:5px}
+ .gameMenu .listitem{min-height:45px;padding-block:3px;row-gap:1px}
+ .gameMenu .modeChoices button{min-height:59px;padding-block:5px}
+}
