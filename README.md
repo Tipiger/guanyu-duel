@@ -2,7 +2,7 @@
 
 [和关羽对饮](https://tipiger.github.io/guanyu-duel/)　·　[听名台词](https://tipiger.github.io/guanyu-duel/#voices)　·　[四张小游戏牌](https://tipiger.github.io/guanyu-duel/#minis)　·　[下载离线单页](https://github.com/Tipiger/guanyu-duel/raw/refs/heads/main/docs/offline.html)
 
-**把最烈的酒点着，再插上标。这杯就归关羽了。**
+**关羽先醉你赢，你先醉就输。** 自己尽量喝淡酒，把烈酒留给关羽。
 
 你和关羽各选一杯，每点酒默认增加 1 点醉意。整轮算完，先达到醉意上限的人喝吐。想直接挑战白发关羽，打开「菜单」选「无尽模式」就能开局。
 

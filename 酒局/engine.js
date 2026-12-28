@@ -193,6 +193,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    else if(stage===2)retort('须发虽白，关某的酒量可没老。再来！');
    else if(carry)retort('周仓，满上！方才那盏，权当漱口了。');
    else if(s.endless)retort('今日不封坛。倒要看看，你能让关某醉几回！');
+   else if(tutorial)retort('醉意满了就倒。关某先倒，便算你赢！');
    else if(!trial)cue(again?'restart':'open');
    else if(trial.type==='T')demo(trial);
    else if(trial.type!=='E')hide();

@@ -12,13 +12,17 @@ function director(){
    try{
      const Context=window.AudioContext||window.webkitAudioContext;
      if(Context&&!context){
-       context=new Context();master=context.createGain();master.gain.value=volume;master.connect(context.destination);
+       context=new Context();
+       context.addEventListener('statechange',()=>{
+         if(allowed()&&interrupted())recoverAudio();
+       });
+       master=context.createGain();master.gain.value=volume;master.connect(context.destination);
        // 操作音持续很短，用独立增益让杯碰、翻牌在原曲的强奏处也清楚。
        effects=context.createGain();effects.gain.value=2.4;effects.connect(master);
        prompts=context.createGain();prompts.connect(master);
        if(clips.has('slide')||window.SGAUDIO.slide)decodeTrack('slide').catch(()=>{});
      }
-     if(context&&(context.state==='suspended'||context.state==='interrupted'))context.resume().catch(()=>{});
+     if(interrupted()&&!document.hidden)context.resume().catch(()=>{});
    }catch{}
    startTheme();
  }
@@ -269,10 +273,35 @@ function director(){
    try{localStorage.setItem('duel.bgm.paused',paused?'yes':'no')}catch{}
    if(paused)haltTheme();else return startTheme();
  }
- function visibility(){
-   if(document.hidden){stopVoice();haltTheme()}
-   else if(interacted&&enabled)unlock();
+ // 页面回到前台和系统释放音频的先后顺序不固定。复用当前循环，避免重复起播。
+ const interrupted=()=>context?.state==='suspended'||context?.state==='interrupted';
+ let retryAudio;
+ function recoverAudio(){
+   clearTimeout(retryAudio);
+   if(!allowed())return;
+   const delays=[150,400,900,1800];
+   function attempt(){
+     if(!allowed())return;
+     const el=bed?.el;
+     if(el?.paused)el.play().catch(()=>{});
+     unlock();
+     if(delays.length&&(interrupted()||el?.paused||!context))
+       retryAudio=setTimeout(attempt,delays.shift());
+   }
+   attempt();
  }
+ function visibility(){
+   if(document.hidden){clearTimeout(retryAudio);stopVoice();haltTheme()}
+   else recoverAudio();
+ }
+ window.addEventListener('pageshow',recoverAudio);
+ window.addEventListener('focus',recoverAudio);
+ // 部分浏览器只允许在用户手势中恢复，包括点在按钮以外的空白处。
+ function retryOnGesture(){
+   if(allowed()&&(interrupted()||bed?.el?.paused||!bed))recoverAudio();
+ }
+ document.addEventListener('pointerup',retryOnGesture,true);
+ document.addEventListener('keydown',retryOnGesture,true);
  const clips=new Map(),clipNames={theme:'关羽之歌',remix:'换大盏 Remix',slide:'滑动变阻器'},limits={slide:12};
  const requests={theme:0,remix:0,slide:0},buffers=new Map(),decoding=new Map();
  let bg,requestDb;

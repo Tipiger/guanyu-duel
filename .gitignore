@@ -32,6 +32,7 @@
 !/scripts/test-pouch-browser.cjs
 !/scripts/test-browser.cjs
 !/scripts/test-tutorial.cjs
+!/scripts/test-audio-return.cjs
 !/scripts/test-endless-music.cjs
 !/scripts/test-night.cjs
 !/酒局/

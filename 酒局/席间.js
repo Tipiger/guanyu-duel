@@ -137,10 +137,11 @@
  }
  function scores(s){
    const player=(name,v,max,side)=>{
-     const small=s.stage>1&&side==='opponent'?'':'<span>醉意</span>';
+     const goal=side==='opponent'?'先醉你赢':'先醉就输';
+     const small=s.trial?'':'<span class="goal">'+goal+'</span>';
      return '<div class="profile '+side+(v>=max-s.level.three?' danger':'')+'"><div class="playername"><b>'+name+'</b>'+small+'</div>'+
       '<div class="meter" role="meter" aria-label="'+name+'醉意" aria-valuemin="0" aria-valuemax="'+max+'" aria-valuenow="'+Math.min(v,max)+'" style="--unit:'+100/Math.min(30,max)+'%"><i style="width:'+Math.min(100,v*100/max)+'%"></i></div>'+
-      '<span class="score"><strong>'+v+'</strong> / '+max+'</span></div>';
+      '<span class="score"><span class="meterLabel">醉意</span><strong>'+v+'</strong> / '+max+'</span></div>';
    };
    const badge=s.tutorial?'教学 '+s.round+'/2':s.endless?'无尽 '+(s.stage-2):'普通 '+s.stage+'/2';
    $('score').innerHTML='<div class="round">'+(game===free?'<small>'+badge+'</small>':'')+'第 '+s.round+' 轮</div>'+player(s.stage>1?'白发关羽':'关羽',s.guan,s.guanMax,'opponent');
@@ -423,16 +424,16 @@
  function lesson(s){
    const first=s.round===1;
    switch(s.mode){
-     case 'show':return first?['cup1','先点中杯，盖杯打乱','点数越高越容易醉，先醉就输']:
+     case 'show':return first?['cup1','先点中杯，盖杯打乱','自己少喝，让关羽先醉就赢']:
        ['cup1','点中杯，再打乱一次','上轮留的牌和新牌可以连用'];
      case 'plan':
-       if(first)return ['cup0','点左杯，自己喝','暗杯都是 1 点，手牌留到下轮'];
+       if(first)return ['cup0','点左杯，自己喝','选 1 点少涨醉意，烈酒留给关羽'];
        if(s.forced!==null)return ['cup2','点右杯，自己喝','左杯已归关羽，剩下都是 1 点'];
        if(!s.played.length)return ['hand0','点下方「火烧茅庐」','先出牌，再选要点燃的酒'];
        return ['hand0','点下方「插标卖首」','用这张牌指定关羽喝哪杯'];
      case 'aim':return s.request==='fire'?['cup0','点左杯，点燃烈酒','7 点翻倍，再加龙印共 15 点']:
-       ['cup0','再点左杯，给关羽插标','让关羽喝下这杯烈酒'];
-     case 'result':return first?['cup1','点中杯，进入下一轮','你加 1 点，关羽喝了龙印杯加 3 点']:
+       ['cup0','再点左杯，给关羽插标','关羽再加 15 点就醉了'];
+     case 'result':return first?['cup1','点中杯，进入下一轮','你只加 1 点，关羽加 3 点，你占优']:
        ['cup1','教学完成，点中杯开局','关羽醉意达到 18 点，你赢了！'];
    }
  }
@@ -481,7 +482,7 @@
      case 'show':{
        const pioneer=s.ev==='pioneer';
        title=pioneer?'点杯锁定你的位置':'点任意杯，盖杯打乱';
-       sub=pioneer?'先锁定，再打乱':s.challenge?'本轮让关羽先醉':t?'试梗 · 杯位固定':s.endless?'酒力 1–'+s.level.top+' 点，先让关羽喝吐':s.round===1?'杯越大，点数越高。先醉者输':'罩住后看不见杯子大小';
+       sub=pioneer?'先锁定，再打乱':s.challenge?'本轮让关羽先醉':t?'试梗 · 杯位固定':s.endless?'酒力 1–'+s.level.top+' 点，先让关羽喝吐':s.round===1?'自己少喝，让关羽先醉就赢':'罩住后看不见杯子大小';
        if(s.roll&&!s.challenge&&!t)utility=btn('renew','<span aria-hidden="true">↻</span> 换酒 ×1','renew');
        break;
      }
@@ -663,7 +664,7 @@
  function help(){
    const s=game.s;
    sheet('怎么玩',
-    '<p class="example"><b>让关羽先醉</b>　你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
+    '<p class="example"><b>关羽先醉你赢，你先醉就输。</b>　醉意条满了就会醉倒。尽量自己喝淡酒，把烈酒留给关羽。你的醉意上限是 '+s.meMax+' 点，关羽是 '+s.guanMax+' 点。整轮算完才判胜负。'+(s.endless?'你达到上限就结束，同轮都喝吐也不计击倒。':'同轮都达到上限算平局。')+'</p>'+
     (game===free?'<p><b>普通模式</b>　连赢两局即可通关。首局关羽上限 18，第二局白发关羽上限 27。平局重打当前局，落败从第一局开始。</p>'+
       '<p><b>无尽模式</b>　可从菜单直接挑战。'+extraCards+'。起手 2 张，你的上限 '+duelLevels.endlessMe+'，关羽上限 '+duelLevels.guanBase(3)+'。每击倒一次，双方醉意归零，保留手牌与永久上限变化。下局你的上限 +'+duelLevels.meGrowth+'，关羽 +'+duelLevels.guanGrowth+'，酒的最高点 +1。'+vessels.strongAt+' 点及以上用金色兽耳盏。你喝吐时结束，同时喝吐也算输。</p>'+
       '<p><b>席间锦囊</b>　每次击倒关羽，在三计中选一个，点「继续对饮」确认。仅下一局生效。点锦囊看详情，有主动效果时点右侧按钮。菜单可查看全部 '+kits.list.length+' 计。</p>'+

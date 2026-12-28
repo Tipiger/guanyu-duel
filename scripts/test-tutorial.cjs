@@ -16,10 +16,13 @@ const file=pathToFileURL(process.env.GAME_FILE||__dirname+'/../docs/offline.html
    for(const [i,key] of ['cup1','cup0','cup1','cup1','hand0','cup0','hand0','cup0','cup2','cup1'].entries()){
     if(i===5)await p.reload();
     await target.waitFor();
+    if(i===0)assert.match(await p.innerText('#quote'),/醉意满了就倒/);
     assert.equal(await target.getAttribute('data-a'),key);
     assert.equal(await p.locator('.cup:enabled, #panel [data-a^=hand]:enabled').count(),1);
     const box=await target.boundingBox();
     assert.ok(box.y>=0&&box.y+box.height<=height+1,JSON.stringify(box));
+    assert.match(await p.innerText('#score'),/先醉你赢/);
+    assert.match(await p.innerText('#player'),/先醉就输/);
     if(process.env.SHOTS)await p.screenshot({path:'/tmp/lesson'+width+'-'+i+'.png'});
     if(i===9){
      const {stats,progress}=await save();
