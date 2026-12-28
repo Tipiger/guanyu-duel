@@ -29,7 +29,7 @@
  const touchMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const intro=banquetIntro({$,media,reduced:()=>touchMotion.matches});
  let speed=read('speed',1)===2?2:1,gauge=null,busy=false;
- const fx=makeTimeline({$,art,media,esc,pouchIcon,reduced:()=>touchMotion.matches,speed:()=>speed,stage,render,cup,stats:updateStats,checkpoint,current:()=>game});
+ const fx=makeTimeline({$,art,media,esc,pouchIcon,reduced:()=>touchMotion.matches,speed:()=>speed/2,stage,render,cup,stats:updateStats,checkpoint,current:()=>game});
  let game,oldLine,oldPhase,confirmAction;
  function syncSound(){
    $('sound').setAttribute('aria-pressed',String(media.enabled));
