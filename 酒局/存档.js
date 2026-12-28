@@ -23,7 +23,7 @@ function duelArchive(items,storage,oldStats={}){
    const progress=game.snapshot();
    if(!progress)return;
    const s=game.s,r=s.report;
-   if(s.over&&r&&!r.recorded){
+   if(!s.tutorial&&s.over&&r&&!r.recorded){
      r.recorded=true;
      if(!s.endless){
        records[s.over]++;

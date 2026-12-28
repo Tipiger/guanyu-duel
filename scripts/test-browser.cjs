@@ -33,7 +33,7 @@ async function directEntry(browser,blocked){
    assert.equal(await p.getAttribute('body','data-campaign'),'normal');
  };
  try{
-   await p.goto(file);await p.locator('#briefing[open]').tap();
+   await p.goto(file);await p.locator('[data-a=finishLesson]').tap();await p.locator('#briefing[open]').tap();
    await tap('cup0');await p.waitForSelector('body[data-mode=plan],body[data-mode=aim]');
    const before=blocked?null:await read();
    await tap('menu');
@@ -127,7 +127,7 @@ async function run(ctx,width,height){
    assert.deepEqual(errors,[]);
  };
  try{
-   await p.goto(file);await p.locator('#game .cup').first().waitFor();await dismiss();
+   await p.goto(file);await p.locator('[data-a=finishLesson]').tap();await p.locator('#game .cup').first().waitFor();await dismiss();
    assert.equal((await state()).stage,1);assert(!(await read()).unlocked);
    await shot('普通首局');
    await click('menu');assert(await p.locator('#sheet [data-a=endless]').isEnabled());

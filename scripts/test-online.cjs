@@ -62,6 +62,7 @@ async function check(browser){
  const layout=async()=>assert(await p.evaluate(()=>[document.documentElement,document.getElementById('sheetbody')].filter(Boolean).every(n=>n.scrollWidth<=n.clientWidth+1)));
  try{
    const entry=hold('index'),tail=hold('tail'),art=hold('art/'),bgm=hold('music/');
+   await p.addInitScript(()=>localStorage.getItem('duel.v4.seen')||localStorage.setItem('duel.v4.seen','{"SG168":1}')); // 老玩家直接入席
    await p.goto(url,{waitUntil:'commit'});
    await p.waitForSelector('#pourScene');
    await p.waitForFunction(()=>+document.querySelector('[role=progressbar]').getAttribute('aria-valuenow')>0);

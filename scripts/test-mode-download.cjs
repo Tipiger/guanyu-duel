@@ -94,6 +94,7 @@ async function check(browser){
    await tap('#assetMenu');return read(mode);
  };
  try{
+   await p.addInitScript(()=>localStorage.getItem('duel.v4.seen')||localStorage.setItem('duel.v4.seen','{"SG168":1}')); // 老玩家直接入席
    await p.goto(url);
    await p.waitForSelector('#assetDialog[open][data-mode=normal]');
    await until(async()=>requested('music/theme128.')&&(await cache()).length>=10,'普通包应自动下载首轮以外的素材');
@@ -164,6 +165,7 @@ async function recovery(browser){
  p.on('pageerror',e=>errors.push(e.message));
  allowance=0;holdMusic=false;failTheme=true;
  try{
+   await p.addInitScript(()=>localStorage.getItem('duel.v4.seen')||localStorage.setItem('duel.v4.seen','{"SG168":1}')); // 老玩家直接入席
    await p.goto('http://127.0.0.1:'+server.address().port+prefix);
    await p.waitForSelector('#assetDialog[open]');
    if(TEST_BROWSER==='chromium'){

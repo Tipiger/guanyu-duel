@@ -123,6 +123,7 @@ async function check(browser,feed){
  const remix=r=>{near(r.lo,start);near(r.hi,end);near(r.hi-r.lo,4032000/44100);assert.equal(r.channels,2)};
  try{
    const options=feed||GAME_URL?{waitUntil:'commit'}:{};
+   await page.addInitScript(()=>localStorage.getItem('duel.v4.seen')||localStorage.setItem('duel.v4.seen','{"SG168":1}')); // 老玩家直接入席
    const response=await page.goto(url,options);
    if(GAME_URL)assert(response.ok());
    const enter=async()=>{

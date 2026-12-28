@@ -1388,3 +1388,10 @@ body[data-mode=shoot] .tray>.cup,body[data-mode=shoot] .tray>.desk{visibility:hi
  [data-pouch] #game[data-tight="2"]{--gap:1px;--hstep:20px;--hero:57px;--bowl:61px}
  [data-pouch] #game[data-tight="2"] .newDraw .card-desc{padding-block:2px}
 }
+
+/* 教学局沿用桌面的操作区，短屏也能同时看见牌和杯。 */
+body:not(.busy) :is(.cup,.playcard).lessonTarget{
+ outline:2px solid #ffda80;outline-offset:-2px;border-radius:10px;
+ box-shadow:inset 0 0 18px #ffc45142,0 0 9px #ffb64265;
+}
+body:not(.busy) .lessonTarget :is(.foot,.state){background:#ffda80;color:#352008;text-shadow:none}

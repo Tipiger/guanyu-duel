@@ -163,10 +163,13 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  // 「蛐蛐都有情有义」的试梗桌留两杯奇数。点左杯能替喝，点右杯不生效。
  const trialMenu=k=>k==='bug'?[1,3,4]:['shark','last','identical','pair','dance','couple','two'].includes(k)?[2,2,6]:k==='poem'?[1,5,6]:['dragon','seven','water','half'].includes(k)?[1,4,7]:k==='alone'?[1,4,6]:[1,4,5];
  // 沿用旧存档字段 unlocked 记录普通通关。直接开始或恢复无尽都不改变这项记录。
- function newGame(trial=null,again=false,{challenge=null,endless=false}={}){
-   return openStage(trial||challenge?1:endless?3:1,trial,challenge,again);
+ function lessonDeal(round){
+   return {menu:[1,1,round===1?2:7],event:ops.dragon,guest:round===1?ops.fire:ops.flag};
  }
- function openStage(stage,trial=null,challenge=null,again=false,carry=null){
+ function newGame(trial=null,again=false,{challenge=null,endless=false,tutorial=false}={}){
+   return openStage(trial||challenge?1:endless?3:1,trial,challenge,again,null,tutorial&&!trial&&!challenge&&!endless);
+ }
+ function openStage(stage,trial=null,challenge=null,again=false,carry=null,tutorial=false){
    undo=null;
    const base=carry?levels.nextMe(carry):levels.baseMe;
    const pouch=kits.create(carry?.report.choice,base);
@@ -175,6 +178,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
       knockouts:carry?.knockouts||0,drunkSum:carry?.drunkSum||0,score:carry?.score||0,
       round:0,me:0,guan:0,roll:1,history:[],prev:carry?.prev||0,over:'',
       drawHistory:carry?.drawHistory.slice(-4)||[],hand:carry?.hand.slice()||[],debt:carry?.debt||0,lastPlayed:carry?.lastPlayed||null,played:[]};
+   if(tutorial)Object.assign(s,{tutorial:true,roll:0});
    if(challenge)Object.assign(s,{me:challenge.me,guan:challenge.guan,round:challenge.round-1,prev:challenge.prev||0,roll:0});
    else if(trial){
      Object.assign(s,{me:9,guan:11,prev:3,lastPlayed:ops.seal});
@@ -235,7 +239,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
      if(op==='ha')s.hand=[ops.seal];
      const showBig=['toast','accept','refuse','boostG','boostMe'].includes(op);
      plan={menu:trialMenu(op),event:t.type==='E'?t:showBig?ops.big:null,guest:t.type==='A'?ops.table:t.type==='C'?t:null};
-   }else plan=s.upcoming||deal(s.round);
+   }else plan=s.upcoming||(s.tutorial?lessonDeal(s.round):deal(s.round));
    const {menu:set,event,guest,returned}=plan;
    s.drawQueue=[returned,guest].filter(Boolean);
    if(returned)log(kits.byId.SG133.short,'收回「'+returned.short+'」');
@@ -316,7 +320,8 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
  function hide(place=null){
    if(s.mode!=='show'||s.ev==='pioneer'&&!ids.includes(place))return false;
    let p=[0,1,2];
-   if(s.challenge){
+   if(s.tutorial)p=s.round===1?[1,2,0]:[2,0,1];
+   else if(s.challenge){
      const pool=s.menu.slice();p=s.challenge.cups.map(v=>{const j=pool.indexOf(v);pool[j]=null;return j});
    }else if(!s.trial){
      for(let i=2;i>0;i--){const k=Math.floor(random()*(i+1));[p[i],p[k]]=[p[k],p[i]]}
@@ -681,6 +686,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
    retort(s.denied.length===1?'不可能？那便重选。':'绝对不可能？只给你剩一杯了。');return true;
  }
  function selectForGuan(pool){
+   if(s.tutorial&&pool.includes(1))return 1;
    if(s.challenge)return pool.slice().sort((a,b)=>s.cups[a]-s.cups[b])[0];
    if(active('SG106')&&pool.length>1&&s.pouch.left>0){
      s.pouch.left--;
@@ -757,7 +763,7 @@ const banquet=(items,random=Math.random,memory={},unlocked=false)=>{
        case 'SG027':p.prev=r.m;break;
        case 'SG089':if(r.rescued)p.used=true;break;
      }
-     s.upcoming=deal(s.round+1,s.menu,returned);
+     s.upcoming=s.tutorial?lessonDeal(s.round+1):deal(s.round+1,s.menu,returned);
    }
    for(const step of r.steps)log(step.source?.short||'首杯',step.caption+'　'+step.rows.map(z=>(z.side?'关羽':'你')+' '+z.from+' → '+z.to).join('，'));
    log('结算','你 '+s.me+'/'+s.meMax+'　关羽 '+s.guan+'/'+s.guanMax);
